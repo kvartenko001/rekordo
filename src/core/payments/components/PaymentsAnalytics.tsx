@@ -15,21 +15,12 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
 import { useTranslation } from "react-i18next";
-import { NeonDonut } from "@/shared/ui/charts/NeonDonut";
+import { DonutChart, donutShade } from "@/shared/ui/charts/DonutChart";
 import { formatMoney } from "@/shared/lib/money";
 import type { DateRange } from "react-day-picker";
 
 type PresetKey = "today" | "week" | "month" | "3m" | "year" | "custom";
 
-// Neon palette for payment methods
-const METHOD_COLORS: Record<string, string> = {
-  card: "#22d3ee",   // cyan
-  online: "#c084fc", // violet
-  cash: "#a3e635",   // lime (brand accent)
-  gift: "#f472b6",   // pink
-  crypto: "#fbbf24", // amber
-  other: "#94a3b8",
-};
 const METHODS = ["cash", "card", "crypto", "online", "gift", "other"];
 function methodKey(m: string | null) {
   if (!m) return "other";
@@ -181,12 +172,15 @@ export function PaymentsAnalytics() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {byMethod.length === 0 ? (
           <Card className="col-span-full"><CardContent className="py-6 text-center text-muted-foreground">{t("payments.noneInRange")}</CardContent></Card>
-        ) : byMethod.map((m) => (
+        ) : byMethod.map((m, i) => (
           <Card key={m.key}>
             <CardContent className="py-4">
               <div className="text-xs text-muted-foreground">{m.name}</div>
               <div className="text-lg font-semibold text-foreground">{formatMoney(m.value)}</div>
-              <div className="text-xs" style={{ color: METHOD_COLORS[m.key] }}>{m.pct.toFixed(1)}%</div>
+              <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="h-2 w-2 rounded-sm" style={{ background: donutShade(i) }} />
+                {m.pct.toFixed(1)}%
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -218,8 +212,8 @@ export function PaymentsAnalytics() {
             {byMethod.length === 0 ? (
               <div className="h-72 flex items-center justify-center text-muted-foreground">{t("common.noData")}</div>
             ) : (
-              <NeonDonut
-                data={byMethod.map((m) => ({ key: m.key, label: m.name, value: m.value, color: METHOD_COLORS[m.key] }))}
+              <DonutChart
+                data={byMethod.map((m) => ({ key: m.key, label: m.name, value: m.value }))}
                 format={(v) => formatMoney(v, undefined, 0)}
                 totalLabel={t("payments.total")}
               />

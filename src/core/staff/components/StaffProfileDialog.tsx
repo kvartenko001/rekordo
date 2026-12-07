@@ -9,7 +9,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent } from "@/shared/ui/card";
-import { Clock, Car, Crown, Sparkles, ThumbsUp, TrendingUp, Target, Timer, Wallet } from "lucide-react";
+import { Clock, Car, Crown, Timer, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { cn } from "@/shared/lib/utils";
@@ -265,7 +265,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
               </Card>
 
               <div className="space-y-4">
-                <Section title={t("staffCard.skills")} icon={Sparkles}>
+                <Section title={t("staffCard.skills")}>
                   {staff.skills?.length ? (
                     <div className="flex flex-wrap gap-1.5">
                       {staff.skills.map((x) => <Badge key={x} variant="secondary">{x}</Badge>)}
@@ -273,19 +273,19 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                   ) : <Empty />}
                 </Section>
                 <div className="grid grid-cols-2 gap-4">
-                  <Section title={t("staffCard.strengths")} icon={ThumbsUp} tone="text-emerald-500">
+                  <Section title={t("staffCard.strengths")}>
                     {staff.personality_traits_positive?.length ? (
-                      <ul className="space-y-1 text-sm">{staff.personality_traits_positive.map((x) => <li key={x}>+ {x}</li>)}</ul>
+                      <ul className="list-disc space-y-1 pl-4 text-sm marker:text-muted-foreground">{staff.personality_traits_positive.map((x) => <li key={x}>{x}</li>)}</ul>
                     ) : <Empty />}
                   </Section>
-                  <Section title={t("staffCard.toImprove")} icon={TrendingUp} tone="text-amber-500">
+                  <Section title={t("staffCard.toImprove")}>
                     {staff.personality_traits_negative?.length ? (
-                      <ul className="space-y-1 text-sm">{staff.personality_traits_negative.map((x) => <li key={x}>– {x}</li>)}</ul>
+                      <ul className="list-disc space-y-1 pl-4 text-sm marker:text-muted-foreground">{staff.personality_traits_negative.map((x) => <li key={x}>{x}</li>)}</ul>
                     ) : <Empty />}
                   </Section>
                 </div>
                 {(staff.ambitions || staff.admin_comments) && (
-                  <Section title={t("staffCard.goalsNotes")} icon={Target}>
+                  <Section title={t("staffCard.goalsNotes")}>
                     {staff.ambitions && <p className="text-sm"><span className="text-muted-foreground">{t("staffCard.goal")}: </span>{staff.ambitions}</p>}
                     {staff.admin_comments && <p className="mt-1 text-sm"><span className="text-muted-foreground">{t("staffCard.note")}: </span>{staff.admin_comments}</p>}
                   </Section>
@@ -351,12 +351,10 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
   );
 }
 
-function Section({ title, icon: Icon, tone, children }: { title: string; icon: React.ElementType; tone?: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-border p-4">
-      <div className={cn("mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground", tone)}>
-        <Icon className="h-3.5 w-3.5" />{title}
-      </div>
+      <div className="mb-2 text-sm font-medium text-muted-foreground">{title}</div>
       {children}
     </div>
   );
