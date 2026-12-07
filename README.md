@@ -3,7 +3,9 @@
 CRM для сервисного бизнеса: одно ядро и нишевые версии поверх него.
 Первая ниша — **Rekordo Detail** (детейлинг-студии). Следующие: Beauty, Fitness, Auto Service, Auto Dealer.
 
-## Запуск
+**Живая версия:** https://kvartenko001.github.io/rekordo/ — публикуется автоматически при каждом пуше в `main` (GitHub Actions → Pages).
+
+## Запуск локально
 
 ```bash
 npm install
