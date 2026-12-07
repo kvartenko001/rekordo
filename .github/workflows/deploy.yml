@@ -1,4 +1,7 @@
-# Build Rekordo and publish it to GitHub Pages: https://kvartenko001.github.io/rekordo/
+# Publish the Rekordo Detail site and the CRM to GitHub Pages:
+#   https://kvartenko001.github.io/rekordo/      – product site (site/)
+#   https://kvartenko001.github.io/rekordo/app/  – the CRM (Vite build)
+# With a custom domain: set SITE_BASE=/ and BASE_PATH=/app/.
 name: Deploy to GitHub Pages
 
 on:
@@ -19,7 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      BASE_PATH: /rekordo/
+      SITE_BASE: /rekordo/
+      BASE_PATH: /rekordo/app/
       # Public by design: the publishable key returns nothing without sign-in (RLS).
       VITE_SUPABASE_URL: https://jrdfvxvqdwxhcjlkalmo.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_xYL6u9fUPpogyw7eUzes8w_1WxFAWKL
@@ -34,11 +38,20 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:db
       - run: npm run build
-      # GitHub Pages has no SPA fallback: serve the app for every unknown path
-      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      # Site at the root, CRM under /app/
+      - name: Assemble site + app
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          rm -f _site/README.md
+          cp -r dist _site/app
+          # GitHub Pages has no SPA fallback: unknown paths under /app/ open the CRM,
+          # anything else goes back to the site.
+          sed "s#<head>#<head><script>if(!location.pathname.startsWith('${BASE_PATH}'))location.replace('${SITE_BASE}')</script>#" dist/index.html > _site/404.html
+          touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build
