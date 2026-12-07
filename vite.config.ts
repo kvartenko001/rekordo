@@ -7,7 +7,7 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig(() => ({
   server: {
     host: "::",
-    port: 8080,
+    port: 3000, // matches Supabase default Site URL (auth email links)
   },
   plugins: [
     react(),

@@ -8,7 +8,7 @@ CRM для сервисного бизнеса: одно ядро и нишев�
 ```bash
 npm install
 cp .env.example .env        # вписать URL и ключ нового Supabase-проекта
-npm run dev                 # http://localhost:8080
+npm run dev                 # http://localhost:3000
 ```
 
 | Команда | Что делает |
