@@ -167,6 +167,18 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .stat b sup{font-size:.4em;color:var(--lime);margin-left:4px;vertical-align:1.3em}
 .stat span{display:block;margin-top:12px;color:var(--mute);font-size:14.5px;max-width:26ch}
 @media(max-width:900px){.origin{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+.fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);margin-top:clamp(44px,6vw,72px);padding-top:clamp(36px,5vw,56px);border-top:1px solid var(--line)}
+.fit h3{font-size:clamp(22px,2.2vw,28px)}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tags span{font:600 15px/1 Inter;padding:12px 16px;border-radius:999px;background:var(--lime);color:var(--limeink)}
+.tags span.o{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.fit .alt{margin-top:18px;color:var(--mute);font-size:15px}
+.wins{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;font-size:17px;color:#d4d4d8}
+.wins li{display:flex;gap:12px;align-items:baseline}
+.wins li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--lime);transform:translateY(-2px)}
+.wins b{color:var(--lime);font-weight:600}
+@media(max-width:900px){.fit{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <section>
   <div class="wrap">
@@ -182,6 +194,17 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
       <div class="stat"><b>10<sup>sec</sup></b><span>life of a check-in QR code on the studio screen</span></div>
       <div class="stat"><b>4</b><span>app languages: English, German, Ukrainian, Russian</span></div>
       <div class="stat"><b>14<sup>days</sup></b><span>free, with every feature and your whole team</span></div>
+    </div>
+    <div class="fit rv">
+      <div>
+        <h3>Made for</h3>
+        <div class="tags"><span>Detailing studios</span><span>Premium car washes</span><span>Tuning ateliers</span><span class="o">Mobile detailers</span><span class="o">Wrap and PPF shops</span></div>
+        <p class="alt">Running a different kind of car business? Tell us how you work and we will set Rekordo up around it.</p>
+      </div>
+      <div>
+        <h3>What changes</h3>
+        <ul class="wins"><li><span>Clients get a <b>better experience</b> every visit</span></li><li><span>Repeat visits bring <b>more revenue</b></span></li><li><span>Every booking and payment is <b>on record</b></span></li><li><span>The team <b>saves time</b> and nerves</span></li><li><span>Everything important is <b>in one place</b>, not in Excel or a notebook</span></li></ul>
+      </div>
     </div>
   </div>
 </section>
