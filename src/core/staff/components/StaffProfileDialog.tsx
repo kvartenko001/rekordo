@@ -8,15 +8,24 @@ import {
 } from "@/shared/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Separator } from "@/shared/ui/separator";
-import { Calendar, Mail, MapPin, Phone, User, Clock, Car, ChevronRight } from "lucide-react";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Clock, Car, Crown, Sparkles, ThumbsUp, TrendingUp, Target, Timer, Wallet } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { cn } from "@/shared/lib/utils";
+import { formatMoney, currentLocaleTag } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
+import { InviteAccessButton } from "@/core/staff/components/InviteAccessButton";
 import { StaffDocumentsSection } from "@/core/staff/components/StaffDocumentsSection";
 import { EditAppointmentDialog } from "@/modules/appointments/components/EditAppointmentDialog";
 
 interface StaffMember {
   id: number;
+  staff_code?: string | null;
+  payment_type?: string | null;
+  hourly_rate?: number | null;
+  daily_rate?: number | null;
+  monthly_salary?: number | null;
   name: string;
   email: string | null;
   phone: string | null;
@@ -154,238 +163,177 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
     }
   };
 
+  const { t } = useTranslation();
+  const isOwner = (staff.role || "").toLowerCase() === "owner";
+  const revenue = appointments.reduce((sum, a) => sum + Number(a.actual_cost || 0), 0);
+  const [hoursMonth, setHoursMonth] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!open || !staff.id) return;
+    const from = new Date(); from.setDate(1);
+    supabase
+      .from("shifts")
+      .select("start_time, end_time")
+      .eq("staff_id", staff.id)
+      .gte("shift_date", from.toISOString().slice(0, 10))
+      .lte("shift_date", new Date().toISOString().slice(0, 10))
+      .then(({ data }) => {
+        const mins = (data ?? []).reduce((sum, r: { start_time: string; end_time: string }) => {
+          const [sh, sm] = r.start_time.split(":").map(Number);
+          const [eh, em] = r.end_time.split(":").map(Number);
+          return sum + Math.max(0, eh * 60 + em - sh * 60 - sm);
+        }, 0);
+        setHoursMonth(Math.round(mins / 6) / 10);
+      });
+  }, [open, staff.id]);
+
+  const pay =
+    staff.payment_type === "monthly" && staff.monthly_salary ? `${formatMoney(staff.monthly_salary, undefined, 0)} / ${t("staffCard.month")}`
+    : staff.payment_type === "daily" && staff.daily_rate ? `${formatMoney(staff.daily_rate, undefined, 0)} / ${t("staffCard.shift")}`
+    : staff.hourly_rate ? `${formatMoney(staff.hourly_rate)} / ${t("staffCard.hour")}` : "—";
+
+  const rows: [string, React.ReactNode][] = [
+    [t("staffCard.number"), <span className="font-mono">{staff.staff_code || "—"}</span>],
+    [t("staffCard.phone"), staff.phone || "—"],
+    [t("staffCard.email"), staff.email || "—"],
+    [t("staffCard.address"), staff.address || "—"],
+    [t("staffCard.since"), staff.date_of_employment ? new Date(staff.date_of_employment).toLocaleDateString(currentLocaleTag()) : "—"],
+    [t("staffCard.pay"), pay],
+    [t("staffCard.idDocument"), staff.id_number || "—"],
+  ];
+
+  const stats = [
+    { icon: Clock, label: t("staffCard.appointments"), value: appointments.length },
+    { icon: Car, label: t("staffCard.cars"), value: uniqueCarCount },
+    { icon: Wallet, label: t("staffCard.revenue"), value: formatMoney(revenue, undefined, 0) },
+    { icon: Timer, label: t("staffCard.hoursMonth"), value: hoursMonth ?? "…" },
+  ];
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center space-x-4">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={staff.profile_photo || undefined} />
-              <AvatarFallback>{staff.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-            </Avatar>
-            <div>
-              <h2 className="text-2xl font-bold">{staff.name}</h2>
-              <p className="text-muted-foreground">{staff.job_position}</p>
-              <h2 className="text-2xl font-bold">{staff.name}</h2>
-              <p className="text-muted-foreground">{staff.job_position}</p>
+          <DialogTitle asChild>
+            <div className="flex flex-wrap items-center gap-4 pr-6">
+              <Avatar className={cn("h-16 w-16", isOwner && "ring-2 ring-accent ring-offset-2 ring-offset-background")}>
+                <AvatarImage src={staff.profile_photo || undefined} className="object-cover" />
+                <AvatarFallback>{staff.name.split(" ").map((n) => n[0]).join("")}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-2xl font-bold">{staff.name}</h2>
+                  {staff.staff_code && <Badge variant="outline" className="font-mono">№ {staff.staff_code}</Badge>}
+                  {isOwner && <Badge className="gap-1 bg-accent text-accent-foreground"><Crown className="h-3 w-3" />{t("role.owner")}</Badge>}
+                </div>
+                <p className="text-muted-foreground">{staff.job_position}{staff.role && !isOwner ? ` · ${staff.role}` : ""}</p>
+              </div>
+              <InviteAccessButton staffId={staff.id} defaultEmail={staff.email} />
             </div>
           </DialogTitle>
-          <DialogDescription className="sr-only">
-            Employee profile and details for {staff.name}
-          </DialogDescription>
+          <DialogDescription className="sr-only">{staff.name}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <User className="h-4 w-4 text-muted-foreground" />
-                <span>ID: {staff.id_number || 'Not provided'}</span>
-              </div>
-              
-              {staff.phone && (
-                <div className="flex items-center space-x-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span>{staff.phone}</span>
-                </div>
-              )}
-              
-              {staff.email && (
-                <div className="flex items-center space-x-2">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{staff.email}</span>
-                </div>
-              )}
-              
-              {staff.address && (
-                <div className="flex items-center space-x-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{staff.address}</span>
-                </div>
-              )}
-              
-              {staff.date_of_employment && (
-                <div className="flex items-center space-x-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>Employed since {new Date(staff.date_of_employment).toLocaleDateString()}</span>
-                </div>
-              )}
-
-              <div className="pt-2">
-                <Badge variant="outline">{staff.role}</Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Skills */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Skills & Capabilities</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {staff.skills && staff.skills.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {staff.skills.map((skill, index) => (
-                    <Badge key={index} variant="secondary">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground">No skills listed</p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Personality Traits */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Personality Traits</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {staff.personality_traits_positive && staff.personality_traits_positive.length > 0 && (
-                <div>
-                  <h4 className="font-medium text-green-600 mb-2">Strengths</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {staff.personality_traits_positive.map((trait, index) => (
-                      <Badge key={index} variant="default" className="bg-green-100 text-green-800">
-                        {trait}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-              
-              {staff.personality_traits_negative && staff.personality_traits_negative.length > 0 && (
-                <div>
-                  <h4 className="font-medium text-orange-600 mb-2">Areas for Improvement</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {staff.personality_traits_negative.map((trait, index) => (
-                      <Badge key={index} variant="secondary" className="bg-orange-100 text-orange-800">
-                        {trait}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Ambitions & Comments */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Additional Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {staff.ambitions && (
-                <div>
-                  <h4 className="font-medium mb-2">Ambitions</h4>
-                  <p className="text-muted-foreground">{staff.ambitions}</p>
-                </div>
-              )}
-              
-              {staff.admin_comments && (
-                <div>
-                  <h4 className="font-medium mb-2">Admin Comments</h4>
-                  <p className="text-muted-foreground">{staff.admin_comments}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {stats.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="rounded-lg border border-border p-3">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="h-3.5 w-3.5" />{label}</div>
+              <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
+            </div>
+          ))}
         </div>
 
-        <Separator className="my-6" />
+        <Tabs defaultValue="profile" className="mt-2">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="profile">{t("staffCard.tabProfile")}</TabsTrigger>
+            <TabsTrigger value="history">{t("staffCard.tabHistory")} ({appointments.length})</TabsTrigger>
+            <TabsTrigger value="documents">{t("staffCard.tabDocuments")}</TabsTrigger>
+          </TabsList>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-                <Clock className="h-3 w-3" /> Appointments
-              </div>
-              <p className="text-2xl font-bold mt-1">{appointments.length}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-                <Car className="h-3 w-3" /> Unique Cars
-              </div>
-              <p className="text-2xl font-bold mt-1">{uniqueCarCount}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-                <Car className="h-3 w-3" /> Total Cars Serviced
-              </div>
-              <p className="text-2xl font-bold mt-1">{appointments.length}</p>
-              <p className="text-xs text-muted-foreground mt-1">Counted per appointment</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Appointment History */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Clock className="h-5 w-5" />
-              <span>Appointment History</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loadingAppointments ? (
-              <p className="text-muted-foreground">Loading appointment history...</p>
-            ) : appointments.length > 0 ? (
-              <div className="space-y-4 max-h-60 overflow-y-auto">
-                {appointments.map((appointment) => (
-                  <button
-                    key={appointment.id}
-                    type="button"
-                    onClick={() => openAppointment(appointment.id)}
-                    className="w-full text-left border rounded-lg p-4 hover:bg-accent hover:border-primary/50 transition-colors group"
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex items-center space-x-2">
-                        <Car className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">
-                          {appointment.vehicle?.brand} {appointment.vehicle?.model}
-                          {appointment.vehicle?.license_plate && ` (${appointment.vehicle.license_plate})`}
-                        </span>
+          <TabsContent value="profile" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card>
+                <CardContent className="p-0">
+                  <dl className="divide-y divide-border">
+                    {rows.map(([k, v]) => (
+                      <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
+                        <dt className="text-muted-foreground">{k}</dt>
+                        <dd className="text-right font-medium">{v}</dd>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={appointment.status === 'completed' ? 'default' : 'secondary'}>
-                          {appointment.status}
-                        </Badge>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    ))}
+                  </dl>
+                </CardContent>
+              </Card>
+
+              <div className="space-y-4">
+                <Section title={t("staffCard.skills")} icon={Sparkles}>
+                  {staff.skills?.length ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {staff.skills.map((x) => <Badge key={x} variant="secondary">{x}</Badge>)}
+                    </div>
+                  ) : <Empty />}
+                </Section>
+                <div className="grid grid-cols-2 gap-4">
+                  <Section title={t("staffCard.strengths")} icon={ThumbsUp} tone="text-emerald-500">
+                    {staff.personality_traits_positive?.length ? (
+                      <ul className="space-y-1 text-sm">{staff.personality_traits_positive.map((x) => <li key={x}>+ {x}</li>)}</ul>
+                    ) : <Empty />}
+                  </Section>
+                  <Section title={t("staffCard.toImprove")} icon={TrendingUp} tone="text-amber-500">
+                    {staff.personality_traits_negative?.length ? (
+                      <ul className="space-y-1 text-sm">{staff.personality_traits_negative.map((x) => <li key={x}>– {x}</li>)}</ul>
+                    ) : <Empty />}
+                  </Section>
+                </div>
+                {(staff.ambitions || staff.admin_comments) && (
+                  <Section title={t("staffCard.goalsNotes")} icon={Target}>
+                    {staff.ambitions && <p className="text-sm"><span className="text-muted-foreground">{t("staffCard.goal")}: </span>{staff.ambitions}</p>}
+                    {staff.admin_comments && <p className="mt-1 text-sm"><span className="text-muted-foreground">{t("staffCard.note")}: </span>{staff.admin_comments}</p>}
+                  </Section>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="history">
+            {loadingAppointments ? (
+              <p className="py-6 text-center text-muted-foreground">{t("common.loading")}</p>
+            ) : appointments.length === 0 ? (
+              <p className="py-6 text-center text-muted-foreground">{t("staffCard.noHistory")}</p>
+            ) : (
+              <div className="max-h-[420px] divide-y divide-border overflow-y-auto rounded-lg border border-border">
+                {appointments.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => openAppointment(a.id)}
+                    className="grid w-full grid-cols-[88px_1fr_auto] items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted/60"
+                  >
+                    <div className="text-muted-foreground tabular-nums">
+                      {new Date(a.start_time).toLocaleDateString(currentLocaleTag(), { day: "2-digit", month: "short" })}
+                      <div className="text-xs">{new Date(a.start_time).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit" })}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{a.service.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {a.vehicle ? `${a.vehicle.brand} ${a.vehicle.model} · ${a.vehicle.license_plate}` : "—"} · {a.client.name}
                       </div>
                     </div>
-
-                    <div className="space-y-1 text-sm text-muted-foreground">
-                      <p>Client: {appointment.client.name}</p>
-                      <p>Service: {appointment.service.name}</p>
-                      <p>Date: {new Date(appointment.start_time).toLocaleDateString()}</p>
-                      <p>Time: {new Date(appointment.start_time).toLocaleTimeString()} - {new Date(appointment.end_time).toLocaleTimeString()}</p>
-                      {appointment.actual_cost && (
-                        <p>Cost: ${appointment.actual_cost.toFixed(2)}</p>
-                      )}
+                    <div className="text-right">
+                      <div className="font-semibold tabular-nums">{a.actual_cost ? formatMoney(a.actual_cost, undefined, 0) : "—"}</div>
+                      <Badge variant={a.status === "completed" ? "default" : "secondary"} className="mt-0.5 text-[10px]">
+                        {t(`status.appointment.${a.status}`, { defaultValue: a.status })}
+                      </Badge>
                     </div>
                   </button>
                 ))}
               </div>
-            ) : (
-              <p className="text-muted-foreground">No appointments found for this staff member.</p>
             )}
-          </CardContent>
-        </Card>
+          </TabsContent>
 
-        <div className="mt-6">
-          <StaffDocumentsSection staffId={staff.id} />
-        </div>
+          <TabsContent value="documents">
+            <StaffDocumentsSection staffId={staff.id} />
+          </TabsContent>
+        </Tabs>
 
         {editingAppointment && (
           <EditAppointmentDialog
@@ -401,4 +349,19 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
       </DialogContent>
     </Dialog>
   );
+}
+
+function Section({ title, icon: Icon, tone, children }: { title: string; icon: React.ElementType; tone?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-border p-4">
+      <div className={cn("mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground", tone)}>
+        <Icon className="h-3.5 w-3.5" />{title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Empty() {
+  return <span className="text-sm text-muted-foreground">—</span>;
 }

@@ -1,3 +1,4 @@
+import { cn } from "@/shared/lib/utils";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
@@ -6,11 +7,14 @@ import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 import { Calendar, Mail, MapPin, Phone, User, Eye, Pencil, DollarSign } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
+import { orderStaff, isOwnerStaff } from "@/core/staff/lib/order";
+import { Crown } from "lucide-react";
 import { StaffProfileDialog } from "@/core/staff/components/StaffProfileDialog";
 import { EditStaffDialog } from "@/core/staff/components/EditStaffDialog";
 
 interface StaffMember {
   id: number;
+  staff_code?: string | null;
   name: string;
   email: string | null;
   phone: string | null;
@@ -49,7 +53,7 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
         .order('name');
 
       if (error) throw error;
-      setStaff((data as unknown as StaffMember[]) || []);
+      setStaff(orderStaff((data as unknown as StaffMember[]) || []));
     } catch (error) {
       console.error('Error fetching staff:', error);
     } finally {
@@ -77,7 +81,11 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {staff.map((member) => (
-          <Card key={member.id} className="hover:shadow-lg transition-shadow group">
+          <Card
+            key={member.id}
+            className={cn("hover:shadow-lg transition-shadow group", isOwnerStaff(member) && "border-accent/70")}
+            style={isOwnerStaff(member) ? { boxShadow: "0 0 0 1px hsl(var(--accent) / .5), 0 0 28px -10px hsl(var(--accent))" } : undefined}
+          >
             <CardHeader className="pb-4">
               <div className="flex items-center space-x-4">
                 <Avatar className="h-14 w-14 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
@@ -87,7 +95,10 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <CardTitle className="text-lg truncate">{member.name}</CardTitle>
+                  <CardTitle className="text-lg truncate flex items-center gap-2">
+                    {member.name}
+                    {isOwnerStaff(member) && <Crown className="h-4 w-4 shrink-0 text-accent" aria-label="Owner" />}
+                  </CardTitle>
                   <p className="text-sm text-muted-foreground">{member.job_position || 'No position assigned'}</p>
                 </div>
                 <Button 
@@ -104,7 +115,7 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
             <CardContent className="space-y-4">
               <div className="flex items-center space-x-2">
                 <User className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">{member.id_number || 'No ID'}</span>
+                <span className="text-sm font-mono">№ {member.staff_code || '—'}</span>
               </div>
               
               {member.phone && (

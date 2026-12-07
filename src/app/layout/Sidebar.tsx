@@ -1,24 +1,24 @@
-import { Languages, Settings, X } from "lucide-react";
+import { Settings, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { screensFor, SETTINGS_SCREEN } from "@/app/navigation";
+import { menuFor, SETTINGS_SCREEN } from "@/app/navigation";
 import { getActiveNiche } from "@/niches";
-import { LANGUAGES, setLanguage, type LanguageCode } from "@/shared/i18n";
+import { useMembership } from "@/shared/api/organization";
 
 interface SidebarProps {
   onClose?: () => void;
 }
 
 const niche = getActiveNiche();
-const navigation = screensFor(niche);
 
 export function Sidebar({ onClose }: SidebarProps) {
   const location = useLocation();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { data: me } = useMembership();
+  const navigation = menuFor(niche, me?.role);
 
   return (
     <div className="flex h-full w-64 lg:w-64 flex-col bg-sidebar border-r border-sidebar-border">
@@ -62,22 +62,7 @@ export function Sidebar({ onClose }: SidebarProps) {
         </nav>
       </ScrollArea>
 
-      <div className="p-4 border-t border-sidebar-border space-y-2">
-        <div className="flex items-center gap-2 px-3">
-          <Languages className="h-4 w-4 text-muted-foreground" aria-hidden />
-          <Select value={i18n.language} onValueChange={(v) => setLanguage(v as LanguageCode)}>
-            <SelectTrigger className="h-8" aria-label={t("common.language")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LANGUAGES.map((l) => (
-                <SelectItem key={l.code} value={l.code}>
-                  {l.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <div className="p-4 border-t border-sidebar-border">
         <Link
           to={SETTINGS_SCREEN.path}
           onClick={onClose}

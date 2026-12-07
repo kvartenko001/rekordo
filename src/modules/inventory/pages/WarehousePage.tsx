@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Plus, Package, Grid, List, CheckCircle, History } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -10,6 +11,7 @@ import { StocktakingModal } from "@/modules/inventory/components/StocktakingModa
 import { StocktakingHistory } from "@/modules/inventory/components/StocktakingHistory";
 
 export default function WarehousePage() {
+  const { t } = useTranslation();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showStocktakingModal, setShowStocktakingModal] = useState(false);
   const [showStocktakingHistory, setShowStocktakingHistory] = useState(false);
@@ -20,7 +22,7 @@ export default function WarehousePage() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Package className="h-5 w-5 sm:h-6 sm:w-6" />
-          <h1 className="text-2xl sm:text-3xl font-bold">Warehouse</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">{t("pages.inventory.title")}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button 

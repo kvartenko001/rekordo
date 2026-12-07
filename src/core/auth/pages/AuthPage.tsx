@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/shared/api/supabase/client";
+import { pendingInvite } from "@/core/auth/InviteHandler";
 import { Card } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -45,7 +46,9 @@ export default function AuthPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
-            data: { full_name: fullName, niche: import.meta.env.VITE_DEFAULT_NICHE ?? "detail" },
+            data: pendingInvite.get()
+              ? { full_name: fullName, invited: true }
+              : { full_name: fullName, niche: import.meta.env.VITE_DEFAULT_NICHE ?? "detail" },
           },
         });
         if (error) throw error;

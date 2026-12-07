@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Search, Plus, User, Phone, Mail, MessageCircle, Eye, Edit, Grid, List } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -28,6 +29,7 @@ interface Client {
 }
 
 export default function ClientsPage() {
+  const { t } = useTranslation();
   const [clients, setClients] = useState<Client[]>([]);
   const [filteredClients, setFilteredClients] = useState<Client[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -92,8 +94,8 @@ export default function ClientsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-3xl font-bold text-foreground">Clients</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Manage your client database</p>
+          <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("pages.clients.title")}</h1>
+          <p className="text-sm md:text-base text-muted-foreground">{t("pages.clients.subtitle")}</p>
         </div>
         <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
           <DialogTrigger asChild>

@@ -1,9 +1,14 @@
 // Run the Rekordo baseline migration on PGlite with Supabase-like stubs, then check access rules.
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
-const migration = readFileSync(process.argv[2], "utf8");
+// Accepts one .sql file or the migrations folder (all files applied in order).
+const target = process.argv[2];
+const migration = statSync(target).isDirectory()
+  ? readdirSync(target).filter((f) => f.endsWith(".sql")).sort().map((f) => readFileSync(join(target, f), "utf8")).join("\n")
+  : readFileSync(target, "utf8");
 const db = new PGlite({ extensions: { pgcrypto } });
 
 const stubs = `
@@ -24,6 +29,7 @@ const grants = `
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 REVOKE UPDATE ON public.organizations FROM authenticated;
 GRANT UPDATE (name, enabled_modules, client_profile_level, currency, locale, timezone, settings) ON public.organizations TO authenticated;
+REVOKE ALL ON public.org_secrets FROM authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
 GRANT SELECT ON auth.users TO postgres;
 `;
@@ -118,6 +124,49 @@ ok(await as(A, () => fails(db.exec(`INSERT INTO clients (name) VALUES ('new')`))
 await db.exec(`UPDATE organizations SET subscription_status='active' WHERE id='${orgA}'`);
 await as(A, () => db.exec(`INSERT INTO clients (name) VALUES ('after payment')`));
 ok(true, "active subscription: writes work again");
+
+
+// ---------- QR shift check-in ----------
+await db.exec(`UPDATE organizations SET subscription_status='active'`);
+const maxId = (await db.query(`SELECT id FROM staff WHERE name='Max'`)).rows[0].id;
+// link the staff login S to Max's card
+await db.exec(`UPDATE organization_members SET staff_id=${maxId} WHERE user_id='${S}'`);
+ok(await as(A, () => fails(db.query(`SELECT * FROM org_secrets`))), "org secret is not readable through the API");
+ok(await as(S, () => fails(db.query(`SELECT * FROM kiosk_codes()`))), "staff cannot open the kiosk");
+const codes = await as(A, () => db.query(`SELECT * FROM kiosk_codes()`));
+const maxCode = codes.rows.find((r) => Number(r.staff_id) === Number(maxId)).code;
+ok(/^\d+\.\d+\.[0-9a-f]{20}$/.test(maxCode), "kiosk returns a signed code per employee");
+ok(await as(A, () => fails(db.query(`SELECT staff_check('${maxCode}')`))), "owner cannot use Max's code");
+const r1 = await as(S, () => db.query(`SELECT staff_check('${maxCode}') r`));
+ok(r1.rows[0].r.action === "in", "employee checks in with his own code");
+ok(await as(S, () => fails(db.query(`SELECT staff_check('${maxCode}')`))), "the same code cannot be used twice");
+const [sid, slot, sig] = maxCode.split(".");
+ok(await as(S, () => fails(db.query(`SELECT staff_check('${sid}.${Number(slot) - 5}.${sig}')`))), "an old code (photo from earlier) is refused");
+ok(await as(S, () => fails(db.query(`SELECT staff_check('${sid}.${slot}.${"0".repeat(20)}')`))), "a forged signature is refused");
+// next slot: compute a valid code for the previous window via kiosk is not possible; simulate time by using the next real code
+await new Promise((r) => setTimeout(r, 10500));
+const code2 = (await as(A, () => db.query(`SELECT code FROM kiosk_codes() WHERE staff_id=${maxId}`))).rows[0].code;
+const r2 = await as(S, () => db.query(`SELECT staff_check('${code2}') r`));
+ok(r2.rows[0].r.action === "out", "second scan checks out");
+const shift = (await db.query(`SELECT * FROM shifts WHERE staff_id=${maxId} ORDER BY id DESC LIMIT 1`)).rows[0];
+ok(shift.check_in_at && shift.check_out_at && shift.source === "qr", "shift has real check-in and check-out times");
+ok((await as(S, () => db.query(`SELECT * FROM shift_checkins`))).rows.length === 2, "employee sees his own check-in log");
+// self-service shifts
+await as(S, () => db.exec(`INSERT INTO shifts (staff_id, shift_date, start_time, end_time, source) VALUES (${maxId}, current_date + 1, '09:00', '17:00', 'self')`));
+ok(true, "employee can add his own shift");
+await as(A, () => db.exec(`INSERT INTO staff (name) VALUES ('Anna')`));
+const otherStaff = (await db.query(`SELECT id FROM staff WHERE name='Anna'`)).rows[0];
+ok(await as(S, () => fails(db.exec(`INSERT INTO shifts (staff_id, shift_date, start_time, end_time) VALUES (${otherStaff.id}, current_date, '09:00', '17:00')`))), "employee cannot add shifts for colleagues");
+
+// staff numbers
+const codesList = (await db.query(`SELECT name, staff_code FROM staff ORDER BY staff_code`)).rows;
+ok(codesList.every((r) => /^\d{4}$/.test(r.staff_code)), "every employee gets a 4-digit number");
+await as(A, () => db.exec(`INSERT INTO staff (name) VALUES ('Newbie')`));
+const nb = (await db.query(`SELECT staff_code FROM staff WHERE name='Newbie'`)).rows[0].staff_code;
+ok(nb === String(codesList.filter((r) => r.staff_code).length + 1).padStart(4, "0"), "new employee gets the next number");
+await as(A, () => db.exec(`UPDATE staff SET staff_code='0100' WHERE name='Newbie'`));
+ok((await db.query(`SELECT staff_code FROM staff WHERE name='Newbie'`)).rows[0].staff_code === "0100", "number can be changed");
+ok(await as(A, () => fails(db.exec(`UPDATE staff SET staff_code='0100' WHERE name='Max'`))), "numbers stay unique within a studio");
 
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

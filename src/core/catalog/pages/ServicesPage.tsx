@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from 'react';
 import { Plus, Grid, List, Search, Filter } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -22,6 +23,7 @@ export interface Service {
 }
 
 export default function ServicesPage() {
+  const { t } = useTranslation();
   const [services, setServices] = useState<Service[]>([]);
   const [filteredServices, setFilteredServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,9 +110,9 @@ export default function ServicesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Services</h1>
+          <h1 className="text-3xl font-bold text-foreground">{t("pages.services.title")}</h1>
           <p className="text-muted-foreground">
-            Manage your automotive detailing services, pricing, and procedures
+            {t("pages.services.subtitle")}
           </p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} className="gap-2">

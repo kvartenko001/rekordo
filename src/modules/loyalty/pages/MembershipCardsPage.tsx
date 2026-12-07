@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { getActiveNiche } from "@/niches";
 import { useState, useEffect } from "react";
 import { CreditCard, Users, Percent, Crown, Star, Award } from "lucide-react";
@@ -109,6 +110,7 @@ function ClientRow({ client }: { client: ClientWithCard }) {
 }
 
 export default function MembershipCardsPage() {
+  const { t } = useTranslation();
   const [clientsByTier, setClientsByTier] = useState<Record<string, ClientWithCard[]>>({
     silver: [],
     black: [],
@@ -193,8 +195,8 @@ export default function MembershipCardsPage() {
       <div className="flex items-center gap-2 sm:gap-3">
         <CreditCard className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8 text-primary flex-shrink-0" />
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl md:text-3xl font-bold text-foreground">Membership Cards</h1>
-          <p className="text-xs sm:text-sm md:text-base text-muted-foreground">{totalMembers} total members</p>
+          <h1 className="text-lg sm:text-xl md:text-3xl font-bold text-foreground">{t("pages.loyalty.title")}</h1>
+          <p className="text-xs sm:text-sm md:text-base text-muted-foreground">{t("pages.loyalty.members", { count: totalMembers })}</p>
         </div>
       </div>
 

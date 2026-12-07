@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Calculator, DollarSign, TrendingUp, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -7,6 +8,7 @@ import { SalaryStats } from "@/modules/payroll/components/salary/SalaryStats";
 import { SalarySummary } from "@/modules/payroll/components/salary/SalarySummary";
 
 export default function SalaryCalculationPage() {
+  const { t } = useTranslation();
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
   return (
@@ -15,8 +17,8 @@ export default function SalaryCalculationPage() {
         <div className="flex items-start gap-3">
           <Calculator className="h-6 w-6 sm:h-8 sm:w-8 text-primary flex-shrink-0 mt-1" />
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Salary Calculation</h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Automatic payroll computation based on work shifts</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("pages.salary.title")}</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">{t("pages.salary.subtitle")}</p>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">

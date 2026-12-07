@@ -1,153 +1,129 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
+import { Globe, Coins, Clock } from "lucide-react";
 import { Card } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
-import { Globe, Ruler, DollarSign } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
+import { Button } from "@/shared/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { supabase } from "@/shared/api/supabase/client";
+import { useMembership } from "@/shared/api/organization";
+import { LANGUAGES, setLanguage, type LanguageCode } from "@/shared/i18n";
+import { formatMoney, setMoneyCurrency } from "@/shared/lib/money";
+import { useToast } from "@/shared/hooks/use-toast";
 
-const languages = [
-  { code: "en", name: "English" },
-  { code: "es", name: "Español" },
-  { code: "fr", name: "Français" },
-  { code: "de", name: "Deutsch" },
-  { code: "it", name: "Italiano" },
-  { code: "pt", name: "Português" },
-  { code: "ru", name: "Русский" },
-  { code: "zh", name: "中文" },
-  { code: "ja", name: "日本語" },
-  { code: "ko", name: "한국어" },
-  { code: "ar", name: "العربية" },
-  { code: "hi", name: "हिन्दी" },
-  { code: "tr", name: "Türkçe" },
-  { code: "pl", name: "Polski" },
-  { code: "nl", name: "Nederlands" },
-  { code: "sv", name: "Svenska" },
-  { code: "no", name: "Norsk" },
-  { code: "da", name: "Dansk" },
-  { code: "fi", name: "Suomi" },
-  { code: "cs", name: "Čeština" },
-  { code: "hu", name: "Magyar" },
-  { code: "ro", name: "Română" },
-  { code: "uk", name: "Українська" },
-  { code: "el", name: "Ελληνικά" },
-  { code: "he", name: "עברית" },
-  { code: "th", name: "ไทย" },
-  { code: "vi", name: "Tiếng Việt" },
-  { code: "id", name: "Bahasa Indonesia" },
+const CURRENCIES = ["EUR", "CHF", "GBP", "USD", "PLN", "CZK", "HUF", "UAH", "AED"];
+const TIMEZONES = [
+  "Europe/Vienna", "Europe/Berlin", "Europe/Zurich", "Europe/London", "Europe/Warsaw",
+  "Europe/Prague", "Europe/Budapest", "Europe/Kyiv", "Asia/Dubai", "America/New_York",
 ];
 
-const measurementSystems = [
-  { code: "metric", name: "Metric (km, kg, °C)" },
-  { code: "imperial", name: "Imperial (miles, lbs, °F)" },
-  { code: "mixed", name: "Mixed" },
-];
-
-const currencies = [
-  { code: "USD", name: "US Dollar ($)", symbol: "$" },
-  { code: "EUR", name: "Euro (€)", symbol: "€" },
-  { code: "GBP", name: "British Pound (£)", symbol: "£" },
-  { code: "JPY", name: "Japanese Yen (¥)", symbol: "¥" },
-  { code: "CNY", name: "Chinese Yuan (¥)", symbol: "¥" },
-  { code: "AUD", name: "Australian Dollar ($)", symbol: "$" },
-  { code: "CAD", name: "Canadian Dollar ($)", symbol: "$" },
-  { code: "CHF", name: "Swiss Franc (Fr)", symbol: "Fr" },
-  { code: "INR", name: "Indian Rupee (₹)", symbol: "₹" },
-  { code: "RUB", name: "Russian Ruble (₽)", symbol: "₽" },
-  { code: "BRL", name: "Brazilian Real (R$)", symbol: "R$" },
-  { code: "MXN", name: "Mexican Peso ($)", symbol: "$" },
-  { code: "ZAR", name: "South African Rand (R)", symbol: "R" },
-  { code: "SEK", name: "Swedish Krona (kr)", symbol: "kr" },
-  { code: "NOK", name: "Norwegian Krone (kr)", symbol: "kr" },
-  { code: "DKK", name: "Danish Krone (kr)", symbol: "kr" },
-  { code: "PLN", name: "Polish Zloty (zł)", symbol: "zł" },
-  { code: "TRY", name: "Turkish Lira (₺)", symbol: "₺" },
-  { code: "AED", name: "UAE Dirham (د.إ)", symbol: "د.إ" },
-  { code: "SAR", name: "Saudi Riyal (﷼)", symbol: "﷼" },
-];
-
+/** Language is personal (this browser + profile); currency and time zone belong to the studio. */
 export default function LanguageRegionSettings() {
+  const { t, i18n } = useTranslation();
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const { data: me } = useMembership();
+  const isOwner = me?.role === "owner";
+  const [currency, setCurrency] = useState("EUR");
+  const [timezone, setTimezone] = useState("Europe/Vienna");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (me?.org) {
+      setCurrency(me.org.currency);
+      setTimezone(me.org.timezone);
+    }
+  }, [me?.org]);
+
+  const changeLanguage = async (code: LanguageCode) => {
+    setLanguage(code);
+    const { data } = await supabase.auth.getUser();
+    if (data.user) await supabase.from("profiles").update({ locale: code } as never).eq("id", data.user.id);
+  };
+
+  const saveRegion = async () => {
+    if (!me) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("organizations" as never)
+      .update({ currency, timezone } as never)
+      .eq("id", me.orgId);
+    setSaving(false);
+    if (error) {
+      toast({ title: t("common.error"), description: error.message, variant: "destructive" });
+      return;
+    }
+    setMoneyCurrency(currency);
+    qc.invalidateQueries();
+    toast({ title: t("common.saved") });
+  };
+
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <div className="flex items-start gap-3 mb-6">
-          <Globe className="h-6 w-6 text-primary mt-1" />
+        <div className="mb-6 flex items-start gap-3">
+          <Globe className="mt-1 h-6 w-6 text-primary" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Language</h2>
-            <p className="text-muted-foreground">Select your preferred language</p>
+            <h2 className="text-2xl font-bold text-foreground">{t("settings.language.title")}</h2>
+            <p className="text-muted-foreground">{t("settings.language.hint")}</p>
           </div>
         </div>
-
-        <div className="space-y-3">
-          <Label htmlFor="language">Application Language</Label>
-          <Select defaultValue="en">
-            <SelectTrigger id="language">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {languages.map((lang) => (
-                <SelectItem key={lang.code} value={lang.code}>
-                  {lang.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {LANGUAGES.map((l) => {
+            const active = i18n.language === l.code;
+            return (
+              <button
+                key={l.code}
+                type="button"
+                onClick={() => changeLanguage(l.code)}
+                className={
+                  "flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors " +
+                  (active ? "border-accent bg-accent/10" : "border-border hover:bg-muted")
+                }
+                aria-pressed={active}
+              >
+                <span className="font-medium">{l.label}</span>
+                <span className="text-xs uppercase text-muted-foreground">{l.code}</span>
+              </button>
+            );
+          })}
         </div>
       </Card>
 
       <Card className="p-6">
-        <div className="flex items-start gap-3 mb-6">
-          <Ruler className="h-6 w-6 text-primary mt-1" />
+        <div className="mb-6 flex items-start gap-3">
+          <Coins className="mt-1 h-6 w-6 text-primary" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Measurement System</h2>
-            <p className="text-muted-foreground">Choose how measurements are displayed</p>
+            <h2 className="text-2xl font-bold text-foreground">{t("settings.region.title")}</h2>
+            <p className="text-muted-foreground">{isOwner ? t("settings.region.hint") : t("settings.region.ownerOnly")}</p>
           </div>
         </div>
-
-        <div className="space-y-3">
-          <Label htmlFor="measurements">System of Measurement</Label>
-          <Select defaultValue="metric">
-            <SelectTrigger id="measurements">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {measurementSystems.map((system) => (
-                <SelectItem key={system.code} value={system.code}>
-                  {system.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <div className="flex items-start gap-3 mb-6">
-          <DollarSign className="h-6 w-6 text-primary mt-1" />
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Currency</h2>
-            <p className="text-muted-foreground">Set your local currency for pricing</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>{t("settings.region.currency")}</Label>
+            <Select value={currency} onValueChange={setCurrency} disabled={!isOwner}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map((c) => (
+                  <SelectItem key={c} value={c}>{c} · {formatMoney(1234.5, c)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("settings.region.timezone")}</Label>
+            <Select value={timezone} onValueChange={setTimezone} disabled={!isOwner}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {TIMEZONES.map((z) => <SelectItem key={z} value={z}>{z.replace("_", " ")}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
         </div>
-
-        <div className="space-y-3">
-          <Label htmlFor="currency">Local Currency</Label>
-          <Select defaultValue="USD">
-            <SelectTrigger id="currency">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {currencies.map((currency) => (
-                <SelectItem key={currency.code} value={currency.code}>
-                  {currency.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        {isOwner && (
+          <Button className="mt-6" onClick={saveRegion} disabled={saving}>{t("common.save")}</Button>
+        )}
       </Card>
     </div>
   );

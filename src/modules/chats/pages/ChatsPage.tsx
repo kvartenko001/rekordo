@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { MessageSquare, Instagram, Facebook, MessageCircle, Smartphone, Search, Send } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -34,6 +35,7 @@ interface Conversation {
 }
 
 export default function ChatsPage() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -300,8 +302,8 @@ export default function ChatsPage() {
       <div className="flex items-center gap-3">
         <MessageSquare className="h-6 w-6 sm:h-8 sm:w-8 text-primary flex-shrink-0" />
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Customer Chats</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">Manage conversations across all channels</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("pages.chats.title")}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">{t("pages.chats.subtitle")}</p>
         </div>
       </div>
 

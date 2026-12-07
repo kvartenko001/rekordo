@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Calendar, Car, Users, DollarSign, TrendingUp, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ interface DashboardStats {
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats>({
     totalClients: 0,
@@ -127,8 +129,8 @@ export default function Dashboard() {
     <div className="space-y-4 md:space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl md:text-3xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-sm md:text-base text-muted-foreground">Overview of your detailing business</p>
+        <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("pages.dashboard.title")}</h1>
+        <p className="text-sm md:text-base text-muted-foreground">{t("pages.dashboard.subtitle")}</p>
       </div>
 
       {/* Stats Grid - 2 cols on mobile, 3 on desktop */}

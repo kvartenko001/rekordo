@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from 'react';
 import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight, Plus, Clock, User, Car, Wrench } from 'lucide-react';
@@ -53,6 +54,7 @@ interface EditableAppointment {
 }
 
 export default function CalendarPage() {
+  const { t } = useTranslation();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [appointments, setAppointments] = useState<CalendarAppointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -219,8 +221,8 @@ export default function CalendarPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-3xl font-bold text-foreground">Calendar</h1>
-          <p className="text-sm text-muted-foreground">Manage appointments</p>
+          <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("pages.calendar.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("pages.calendar.subtitle")}</p>
         </div>
         <Button onClick={() => setShowCreateForm(true)} className="gap-2 w-full sm:w-auto" size="sm">
           <Plus className="h-4 w-4" />

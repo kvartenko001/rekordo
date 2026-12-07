@@ -8,7 +8,8 @@ import { Layout } from "@/app/layout/Layout";
 import Index from "@/app/pages/Index";
 import AuthPage from "@/core/auth/pages/AuthPage";
 import NotFound from "@/app/pages/NotFound";
-import { SETTINGS_SCREEN, screensFor } from "@/app/navigation";
+import { SETTINGS_SCREEN, screensFor, KioskPage, CheckinPage } from "@/app/navigation";
+import { InviteLanding, InviteAcceptor } from "@/core/auth/InviteHandler";
 import { getActiveNiche } from "@/niches";
 import PinEntryScreen from "@/core/auth/components/PinEntryScreen";
 import { useState, useEffect, Suspense } from "react";
@@ -107,13 +108,19 @@ const App = () => {
             {!session ? (
               <Routes>
                 <Route path="/auth" element={<AuthPage />} />
+                <Route path="/invite" element={<InviteLanding />} />
                 <Route path="*" element={<Navigate to="/auth" replace />} />
               </Routes>
             ) : !isPinVerified ? (
               <PinEntryScreen onSuccess={() => setIsPinVerified(true)} />
             ) : (
+              <>
+              <InviteAcceptor />
               <Routes>
                 <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/invite" element={<Layout><div /></Layout>} />
+                <Route path="/kiosk" element={<Suspense fallback={null}><KioskPage /></Suspense>} />
+                <Route path="/checkin" element={<Layout><Suspense fallback={null}><CheckinPage /></Suspense></Layout>} />
                 <Route path="/" element={<Index />} />
                 {screens.map(({ path, page: Page }) => (
                   <Route key={path} path={path} element={<Layout><Suspense fallback={null}><Page /></Suspense></Layout>} />
@@ -121,6 +128,7 @@ const App = () => {
                 <Route path={SETTINGS_SCREEN.path} element={<Layout><Suspense fallback={null}><SETTINGS_SCREEN.page /></Suspense></Layout>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </>
             )}
           </BrowserRouter>
         </div>

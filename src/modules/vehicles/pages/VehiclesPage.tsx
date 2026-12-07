@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Plus, Search, Grid, List, Car, Eye, Edit } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -24,6 +25,7 @@ interface Vehicle {
 }
 
 export default function VehiclesPage() {
+  const { t } = useTranslation();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -106,8 +108,8 @@ export default function VehiclesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Vehicles</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Manage vehicle records</p>
+          <h1 className="text-2xl md:text-3xl font-bold">{t("pages.vehicles.title")}</h1>
+          <p className="text-sm md:text-base text-muted-foreground">{t("pages.vehicles.subtitle")}</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>

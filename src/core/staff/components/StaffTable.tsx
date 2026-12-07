@@ -11,10 +11,13 @@ import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { Eye, Edit } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
+import { orderStaff, isOwnerStaff } from "@/core/staff/lib/order";
+import { Crown } from "lucide-react";
 import { StaffProfileDialog } from "@/core/staff/components/StaffProfileDialog";
 
 interface StaffMember {
   id: number;
+  staff_code?: string | null;
   name: string;
   email: string | null;
   phone: string | null;
@@ -49,7 +52,7 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
         .order('name');
 
       if (error) throw error;
-      setStaff((data as unknown as StaffMember[]) || []);
+      setStaff(orderStaff((data as unknown as StaffMember[]) || []));
     } catch (error) {
       console.error('Error fetching staff:', error);
     } finally {
@@ -80,7 +83,7 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>ID Number</TableHead>
+              <TableHead>№</TableHead>
               <TableHead>Position</TableHead>
               <TableHead>Contact</TableHead>
               <TableHead>Employment Date</TableHead>
@@ -91,8 +94,13 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
           <TableBody>
             {staff.map((member) => (
               <TableRow key={member.id}>
-                <TableCell className="font-medium">{member.name}</TableCell>
-                <TableCell>{member.id_number || 'N/A'}</TableCell>
+                <TableCell className="font-medium">
+                  <span className="inline-flex items-center gap-1.5">
+                    {member.name}
+                    {isOwnerStaff(member) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Owner" />}
+                  </span>
+                </TableCell>
+                <TableCell className="font-mono">{member.staff_code || '—'}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{member.job_position || 'No position'}</Badge>
                 </TableCell>

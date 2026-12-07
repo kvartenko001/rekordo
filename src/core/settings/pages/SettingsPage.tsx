@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
 import { Card } from "@/shared/ui/card";
 import { cn } from "@/shared/lib/utils";
@@ -21,80 +22,81 @@ import AccountDetailsSettings from "@/core/settings/components/AccountDetailsSet
 const settingsSections = [
   {
     id: "account",
-    label: "Account Details",
+    labelKey: "settings.nav.account",
     icon: UserCircle,
     component: AccountDetailsSettings
   },
   {
     id: "design",
-    label: "Design & Style",
+    labelKey: "settings.nav.design",
     icon: Palette,
     component: DesignStyleSettings
   },
 
   {
     id: "billing",
-    label: "Billing & Payment",
+    labelKey: "settings.nav.billing",
     icon: CreditCard,
     component: BillingPaymentSettings
   },
   {
     id: "subscription",
-    label: "Subscription Plan",
+    labelKey: "settings.nav.subscription",
     icon: TrendingUp,
     component: SubscriptionPlanSettings
   },
   {
     id: "users",
-    label: "Authorized Users",
+    labelKey: "settings.nav.users",
     icon: Users,
     component: AuthorizedUsersSettings
   },
   {
     id: "updates",
-    label: "New Updates",
+    labelKey: "settings.nav.updates",
     icon: Download,
     component: NewUpdatesSettings
   },
   {
     id: "login",
-    label: "Login & Access",
+    labelKey: "settings.nav.login",
     icon: Lock,
     component: LoginAccessSettings
   },
   {
     id: "staff-security",
-    label: "Staff Security",
+    labelKey: "settings.nav.staffSecurity",
     icon: ShieldCheck,
     component: StaffSecuritySettings
   },
   {
     id: "notifications",
-    label: "Notifications",
+    labelKey: "settings.nav.notifications",
     icon: Bell,
     component: NotificationsSettings
   },
   {
     id: "language",
-    label: "Language & Region",
+    labelKey: "settings.nav.language",
     icon: Globe,
     component: LanguageRegionSettings
   },
   {
     id: "business",
-    label: "Business Details",
+    labelKey: "settings.nav.business",
     icon: Building2,
     component: BusinessDetailsSettings
   },
   {
     id: "integrations",
-    label: "Integrations",
+    labelKey: "settings.nav.integrations",
     icon: Plug,
     component: IntegrationsSettings
   }
 ];
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
   const [activeSection, setActiveSection] = useState("account");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -104,7 +106,7 @@ export default function SettingsPage() {
 
   const activeLabel = settingsSections.find(
     section => section.id === activeSection
-  )?.label || "Design & Style";
+  )?.labelKey || "settings.nav.design";
 
   const NavigationContent = () => (
     <nav className="space-y-1">
@@ -127,7 +129,7 @@ export default function SettingsPage() {
             )}
           >
             <Icon className="h-5 w-5 flex-shrink-0" />
-            <span className="font-medium text-sm">{section.label}</span>
+            <span className="font-medium text-sm">{t(section.labelKey)}</span>
           </button>
         );
       })}
@@ -140,8 +142,8 @@ export default function SettingsPage() {
       <div className="flex items-center gap-3">
         <Settings className="h-6 w-6 md:h-8 md:w-8 text-primary flex-shrink-0" />
         <div className="min-w-0">
-          <h1 className="text-xl md:text-3xl font-bold text-foreground">Settings</h1>
-          <p className="text-sm md:text-base text-muted-foreground truncate">Manage your account</p>
+          <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("nav.settings")}</h1>
+          <p className="text-sm md:text-base text-muted-foreground truncate">{t("pages.settings.subtitle")}</p>
         </div>
       </div>
 
@@ -158,7 +160,7 @@ export default function SettingsPage() {
                   const Icon = settingsSections.find(s => s.id === activeSection)?.icon || Settings;
                   return <Icon className="h-4 w-4" />;
                 })()}
-                <span>{activeLabel}</span>
+                <span>{t(activeLabel)}</span>
               </div>
               <ChevronRight className="h-4 w-4" />
             </Button>

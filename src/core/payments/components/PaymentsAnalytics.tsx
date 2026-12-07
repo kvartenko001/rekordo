@@ -13,27 +13,28 @@ import { Calendar as CalendarIcon, DollarSign, Receipt, TrendingUp } from "lucid
 import { cn } from "@/shared/lib/utils";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell, Legend,
 } from "recharts";
+import { useTranslation } from "react-i18next";
+import { NeonDonut } from "@/shared/ui/charts/NeonDonut";
+import { formatMoney } from "@/shared/lib/money";
 import type { DateRange } from "react-day-picker";
 
 type PresetKey = "today" | "week" | "month" | "3m" | "year" | "custom";
 
+// Neon palette for payment methods
 const METHOD_COLORS: Record<string, string> = {
-  cash: "hsl(152 70% 50%)",
-  card: "hsl(217 90% 60%)",
-  crypto: "hsl(38 95% 55%)",
-  online: "hsl(265 80% 65%)",
-  gift: "hsl(330 80% 60%)",
-  other: "hsl(var(--muted-foreground))",
+  card: "#22d3ee",   // cyan
+  online: "#c084fc", // violet
+  cash: "#a3e635",   // lime (brand accent)
+  gift: "#f472b6",   // pink
+  crypto: "#fbbf24", // amber
+  other: "#94a3b8",
 };
-const METHOD_LABEL: Record<string, string> = {
-  cash: "Cash", card: "Card", crypto: "Crypto", online: "Online", gift: "Gift Certificate", other: "Other",
-};
+const METHODS = ["cash", "card", "crypto", "online", "gift", "other"];
 function methodKey(m: string | null) {
   if (!m) return "other";
   const k = m.toLowerCase();
-  return METHOD_LABEL[k] ? k : "other";
+  return METHODS.includes(k) ? k : "other";
 }
 
 function getPresetRange(p: PresetKey): DateRange {
@@ -49,6 +50,7 @@ function getPresetRange(p: PresetKey): DateRange {
 }
 
 export function PaymentsAnalytics() {
+  const { t } = useTranslation();
   const [preset, setPreset] = useState<PresetKey>("month");
   const [range, setRange] = useState<DateRange>(getPresetRange("month"));
   const [payments, setPayments] = useState<{ amount: number; payment_method: string | null; payment_date: string }[]>([]);
@@ -85,9 +87,9 @@ export function PaymentsAnalytics() {
       m.set(k, (m.get(k) || 0) + Number(p.amount || 0));
     }
     return Array.from(m.entries()).map(([k, v]) => ({
-      key: k, name: METHOD_LABEL[k], value: v, pct: total ? (v / total) * 100 : 0,
+      key: k, name: t(`payments.method.${k}`), value: v, pct: total ? (v / total) * 100 : 0,
     })).sort((a, b) => b.value - a.value);
-  }, [inRange, total]);
+  }, [inRange, total, t]);
 
   const trend = useMemo(() => {
     if (!range.from || !range.to) return [];
@@ -123,8 +125,8 @@ export function PaymentsAnalytics() {
       <Card>
         <CardContent className="py-4 flex flex-wrap items-center gap-2">
           {([
-            ["today", "Today"], ["week", "This Week"], ["month", "This Month"],
-            ["3m", "Last 3 Months"], ["year", "This Year"],
+            ["today", t("period.today")], ["week", t("period.week")], ["month", t("period.month")],
+            ["3m", t("period.3m")], ["year", t("period.year")],
           ] as [PresetKey, string][]).map(([k, label]) => (
             <Button
               key={k}
@@ -145,7 +147,7 @@ export function PaymentsAnalytics() {
                 <CalendarIcon className="h-4 w-4" />
                 {preset === "custom" && range.from && range.to
                   ? `${format(range.from, "MMM d")} – ${format(range.to, "MMM d, yyyy")}`
-                  : "Custom range"}
+                  : t("period.custom")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -170,20 +172,20 @@ export function PaymentsAnalytics() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard icon={DollarSign} label="Total revenue" value={`$${total.toFixed(2)}`} />
-        <KpiCard icon={Receipt} label="Payments" value={count.toString()} />
-        <KpiCard icon={TrendingUp} label="Average ticket" value={`$${avg.toFixed(2)}`} />
+        <KpiCard icon={DollarSign} label={t("payments.totalRevenue")} value={formatMoney(total)} />
+        <KpiCard icon={Receipt} label={t("payments.count")} value={count.toString()} />
+        <KpiCard icon={TrendingUp} label={t("payments.avgTicket")} value={formatMoney(avg)} />
       </div>
 
       {/* Method breakdown cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {byMethod.length === 0 ? (
-          <Card className="col-span-full"><CardContent className="py-6 text-center text-muted-foreground">No payments in this range.</CardContent></Card>
+          <Card className="col-span-full"><CardContent className="py-6 text-center text-muted-foreground">{t("payments.noneInRange")}</CardContent></Card>
         ) : byMethod.map((m) => (
           <Card key={m.key}>
             <CardContent className="py-4">
               <div className="text-xs text-muted-foreground">{m.name}</div>
-              <div className="text-lg font-semibold text-foreground">${m.value.toFixed(2)}</div>
+              <div className="text-lg font-semibold text-foreground">{formatMoney(m.value)}</div>
               <div className="text-xs" style={{ color: METHOD_COLORS[m.key] }}>{m.pct.toFixed(1)}%</div>
             </CardContent>
           </Card>
@@ -193,7 +195,7 @@ export function PaymentsAnalytics() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader><CardTitle className="text-base">Revenue trend</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("payments.revenueTrend")}</CardTitle></CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trend}>
@@ -202,7 +204,7 @@ export function PaymentsAnalytics() {
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <Tooltip
                   contentStyle={{ background: "hsl(var(--background))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
-                  formatter={(v: any) => [`$${Number(v).toFixed(2)}`, "Revenue"]}
+                  formatter={(v: any) => [formatMoney(Number(v)), t("payments.revenue")]}
                 />
                 <Line type="monotone" dataKey="amount" stroke="hsl(var(--accent))" strokeWidth={2} dot={{ r: 3, fill: "hsl(var(--accent))" }} activeDot={{ r: 5 }} />
               </LineChart>
@@ -211,20 +213,16 @@ export function PaymentsAnalytics() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Payment method distribution</CardTitle></CardHeader>
-          <CardContent className="h-72">
+          <CardHeader><CardTitle className="text-base">{t("payments.methodDistribution")}</CardTitle></CardHeader>
+          <CardContent>
             {byMethod.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-muted-foreground">No data</div>
+              <div className="h-72 flex items-center justify-center text-muted-foreground">{t("common.noData")}</div>
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={byMethod} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}>
-                    {byMethod.map((m) => <Cell key={m.key} fill={METHOD_COLORS[m.key]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v: any) => `$${Number(v).toFixed(2)}`} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              <NeonDonut
+                data={byMethod.map((m) => ({ key: m.key, label: m.name, value: m.value, color: METHOD_COLORS[m.key] }))}
+                format={(v) => formatMoney(v, undefined, 0)}
+                totalLabel={t("payments.total")}
+              />
             )}
           </CardContent>
         </Card>

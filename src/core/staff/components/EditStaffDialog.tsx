@@ -45,7 +45,8 @@ const formSchema = z.object({
   email: z.string().email("Invalid email").optional().or(z.literal("")),
   phone: z.string().min(1, "Phone is required"),
   role: z.string().min(1, "Role is required"),
-  id_number: z.string().min(1, "ID number is required"),
+  id_number: z.string().optional().default(""),
+  staff_code: z.string().regex(/^\d{1,6}$/, "Digits only").optional().or(z.literal("")),
   job_position: z.string().min(1, "Job position is required"),
   date_of_employment: z.date({
     required_error: "Employment date is required",
@@ -68,6 +69,7 @@ interface StaffMember {
   phone: string | null;
   role: string;
   id_number: string | null;
+  staff_code?: string | null;
   job_position: string | null;
   skills: string[] | null;
   date_of_employment: string | null;
@@ -133,6 +135,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
       phone: "",
       role: "",
       id_number: "",
+      staff_code: "",
       job_position: "",
       address: "",
       ambitions: "",
@@ -153,6 +156,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         phone: staff.phone || "",
         role: staff.role || "",
         id_number: staff.id_number || "",
+        staff_code: staff.staff_code || "",
         job_position: staff.job_position || "",
         date_of_employment: staff.date_of_employment ? new Date(staff.date_of_employment) : undefined,
         address: staff.address || "",
@@ -214,6 +218,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
           phone: data.phone,
           role: data.role as any,
           id_number: data.id_number,
+          staff_code: data.staff_code ? data.staff_code.padStart(4, "0") : undefined,
           job_position: data.job_position,
           skills: selectedSkills.length > 0 ? selectedSkills : null,
           date_of_employment: data.date_of_employment.toISOString().split('T')[0],
@@ -288,9 +293,22 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="id_number"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ID Number</FormLabel>
+                    <FormLabel>ID / passport</FormLabel>
                     <FormControl>
                       <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="staff_code"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>№ (0001)</FormLabel>
+                    <FormControl>
+                      <Input {...field} inputMode="numeric" className="font-mono" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

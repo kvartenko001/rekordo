@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { StaffCards } from "@/core/staff/components/StaffCards";
@@ -7,6 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
 
 export default function StaffPage() {
+  const { t } = useTranslation();
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
@@ -19,8 +21,8 @@ export default function StaffPage() {
     <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Staff Management</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">Manage your employees and their information</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("pages.staff.title")}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">{t("pages.staff.subtitle")}</p>
         </div>
         <Button onClick={() => setIsCreateFormOpen(true)} className="w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
