@@ -4,7 +4,10 @@ import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
+const base = process.env.BASE_PATH ?? "/";
+
 export default defineConfig(() => ({
+  base,
   server: {
     host: "::",
     port: 3000, // matches Supabase default Site URL (auth email links)
@@ -22,8 +25,8 @@ export default defineConfig(() => ({
         background_color: '#0a0a0b',
         display: 'standalone',
         orientation: 'portrait',
-        scope: '/',
-        start_url: '/',
+        scope: base,
+        start_url: base,
         icons: [
           {
             src: 'pwa-192x192.png',

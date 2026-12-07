@@ -37,7 +37,7 @@ export default function AuthorizedUsersSettings() {
 
   // Generate a mock QR code data URL (will be replaced with actual implementation)
   const qrCodeDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(
-    `${window.location.origin}/authorize?token=${Date.now()}`
+    `${window.location.origin}${import.meta.env.BASE_URL}authorize?token=${Date.now()}`
   )}`;
 
   return (

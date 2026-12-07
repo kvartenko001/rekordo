@@ -44,7 +44,7 @@ export default function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/`,
+            emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
             data: { full_name: fullName, niche: import.meta.env.VITE_DEFAULT_NICHE ?? "detail" },
           },
         });
