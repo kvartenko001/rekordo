@@ -1,760 +1,851 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekordo Detail</title>
-<meta name="claude:search" content="Product landing page for Rekordo Detail, a CRM for car detailing studios. Visitors read about bookings, client and car cards, staff with QR check-in, certificates, payments and pricing, then start a free trial. Dark page with lime accents and drawn app screens; a SaaS product site.">
-<meta name="description" content="Rekordo Detail – CRM für Detailing-Studios: Termine, Kundenkarten, Fahrzeuge, Team mit QR-Check-in, Gutscheine und Zahlungen. 14 Tage kostenlos testen.">
-<meta property="og:title" content="Rekordo Detail – CRM für Detailing-Studios">
-<meta property="og:description" content="Termine, Kundenkarten, Fahrzeuge, Team mit QR-Check-in, Gutscheine und Zahlungen. 14 Tage kostenlos.">
+<title>Rekordo Detail — the CRM for detailing studios</title>
+<meta name="claude:search" content="Product site for Rekordo Detail, a CRM for car detailing studios in the Netherlands. Visitors see a live studio floor board, the calendar, client and car cards, team QR check-in, payments, gift certificates, a cost calculator and pricing, then start a 14-day free trial. Dark page with lime accents and drawn app screens.">
+<meta name="description" content="Rekordo Detail is the CRM for detailing studios: bookings, client cards that remember every preference, full car history, team check-in by QR, payments and gift certificates. Try 14 days free.">
+<meta property="og:title" content="Rekordo Detail — every car, every client, remembered">
+<meta property="og:description" content="The CRM for detailing, PPF, ceramic and wrap studios. 14 days free.">
 <meta property="og:image" content="pwa-512x512.png">
-<meta name="theme-color" content="#0a0a0b">
-<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="pwa-192x192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE  occasion: a product site for studio owners — confident, calm, premium, never loud
-   IDEA   the studio's own working screen: the page behaves like Rekordo itself (dark app, lime accent)
-   PICTURE a large drawn app window: today's bookings, a client card and the QR check-in tile
-   COLOUR near-black ground, graphite panels, lime #99ff00 only on what matters, soft greys
-   TYPE   Manrope 800 for headings + Inter for text
-   LAYOUT title across the top with actions right, app window full width beneath; phone: title, window, buttons */
-:root{color-scheme:dark;--bg:#0a0a0b;--panel:#131316;--panel2:#1b1b1f;--line:#26262b;--ink:#f4f4f5;--mute:#a1a1aa;--dim:#71717a;--lime:#99ff00;--lime-ink:#0a0a0b;--lime-soft:rgb(153 255 0 / .12)}
+/* VOICE   premium studio owner to studio owner — calm, exact, a little proud of the craft
+   IDEA    the page is the studio floor: cars move through bays, the screen on the wall, the ledger that remembers
+   COLOUR  near-black, graphite panels, Rekordo lime #a3ff12 only where something is live or important
+   TYPE    Bricolage Grotesque for display, Inter for reading, JetBrains Mono for plates, times and money */
+:root{color-scheme:dark;--fd:"Bricolage Grotesque",Inter,system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--bg:#09090b;--bg2:#0d0d10;--panel:#131317;--panel2:#1a1a1f;--line:#25252b;--line2:#34343c;--ink:#f5f5f4;--mute:#a1a1aa;--dim:#71717a;--lime:#a3ff12;--lime2:#c4ff5c;--limeink:#0b0f02;--r:20px}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img{max-width:100%}
-h1,h2,h3{font-family:Manrope,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(34px,4.4vw,56px);font-weight:800;text-wrap:balance}
-h2{font-size:clamp(28px,3.6vw,44px);font-weight:800;text-wrap:balance}
-h3{font-size:19px;font-weight:700}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}img{max-width:100%}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",Inter,sans-serif;margin:0;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(44px,6.1vw,88px);font-weight:800}
+h2{font-size:clamp(32px,4.6vw,60px);font-weight:800}
+h3{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
 p{margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
-.band{padding-block:clamp(56px,8vw,110px)}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:640px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
-.btn:hover{border-color:#3a3a40;background:var(--panel2)}
-.btn.main{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
-.btn.main:hover{background:#b3ff40}
-.btn:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.lime{color:var(--lime)}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+section{padding:clamp(72px,10vw,140px) 0;position:relative}
+.kick{display:inline-flex;align-items:center;gap:10px;font:600 12.5px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:22px}
+.kick::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--lime);box-shadow:0 0 0 4px rgb(163 255 18 / .14)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#c9c9cf;max-width:60ch;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:600 15.5px/1 Inter;text-decoration:none;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:#4a4a54}
+.btn.go{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+.btn.go:hover{background:var(--lime2)}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.soon{display:inline-block;font:600 11px/1 Inter;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;border:1px solid rgb(163 255 18 / .35);color:var(--lime);vertical-align:middle;white-space:nowrap}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:40;background:rgb(9 9 11 / .78);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px/1 var(--fd);letter-spacing:-.03em;white-space:nowrap}
+.brand img{width:30px;height:30px}
+.brand span{color:var(--mute);font-weight:600}
+.nav nav{display:flex;gap:26px}
+.nav nav a{font:500 14.5px/1 Inter;color:var(--mute);text-decoration:none}
+.nav nav a:hover{color:var(--ink)}
+.nav .r{margin-left:auto;display:flex;gap:10px}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px;border-radius:12px}
+@media(max-width:980px){.nav nav{display:none}}
+@media(max-width:520px){.nav .login{display:none}.nav .wrap{gap:12px}}
 </style>
 </head>
 <body>
-
-<style>
-.nav{position:sticky;top:0;z-index:20;background:rgb(10 10 11 / .82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:68px}
-.logo{font:800 20px Manrope,sans-serif;text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
-.logo b{color:var(--lime);font-weight:800}
-.links{display:flex;gap:22px;margin-left:12px}
-.links a{color:var(--mute);text-decoration:none;font-size:15px}
-.links a:hover{color:var(--ink)}
-.navr{margin-left:auto;display:flex;align-items:center;gap:10px}
-.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.lang button{background:none;border:0;color:var(--mute);font:600 13px Inter,sans-serif;padding:8px 9px;cursor:pointer;min-height:36px}
-.lang button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
-.nav .btn{min-height:40px;padding:0 16px;font-size:14px}
-@media(max-width:860px){.links{display:none}}
-@media(max-width:560px){.nav .login{display:none}.nav .btn.main{padding:0 12px}.lang button{padding:8px 7px}}
-@media(max-width:480px){.nav .btn.main{display:none}.nav .wrap{gap:12px}}
-</style>
-<header class="nav">
+<header class="nav" id="nav">
   <div class="wrap">
-    <a class="logo" href="#top"><b>Rekordo</b> Detail</a>
-    <nav class="links" aria-label="Sections">
-      <a href="#features" data-i="nav.features">Funktionen</a>
-      <a href="#team" data-i="nav.team">Team</a>
-      <a href="#pricing" data-i="nav.pricing">Preise</a>
-      <a href="#faq" data-i="nav.faq">FAQ</a>
+    <a class="brand" href="#top"><img src="logo.svg" alt="">Rekordo <span>Detail</span></a>
+    <nav aria-label="Sections">
+      <a href="#inside">Inside</a><a href="#team">Team</a><a href="#money">Payments</a><a href="#calc">Calculator</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     </nav>
-    <div class="navr">
-      <div class="lang" role="group" aria-label="Language" id="lang"></div>
-      <a class="btn login" data-app="auth" data-i="nav.login">Anmelden</a>
-      <a class="btn main" data-app="auth" data-i="nav.cta">Kostenlos testen</a>
-    </div>
+    <div class="r"><a class="btn login" data-app>Log in</a><a class="btn go" data-app>Try free</a></div>
   </div>
 </header>
 
-<style>
-.hero{padding-top:clamp(40px,6vw,84px)}
-.htop{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
-.htop .lead{margin-top:20px}
-.hact{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.hact .row{display:flex;flex-wrap:wrap;gap:12px}
-.note{font-size:14px;color:var(--dim)}
-.note b{color:var(--mute);font-weight:600}
-@media(max-width:860px){.htop{grid-template-columns:minmax(0,1fr);align-items:start}}
-
-/* app window */
-.win{margin-top:clamp(32px,5vw,56px);border:1px solid var(--line);border-radius:20px;background:#0d0d10;box-shadow:0 40px 80px -40px rgb(0 0 0 / .8);overflow:hidden;position:relative}
-.bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-bottom:1px solid var(--line);background:#111114}
-.bar i{width:11px;height:11px;border-radius:50%;background:#2b2b31}
-.bar span{margin-left:12px;font-size:12px;color:var(--dim)}
-.app{display:grid;grid-template-columns:200px minmax(0,1fr) 320px;min-height:470px}
-.side{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-.side .brand{font:800 15px Manrope,sans-serif;color:var(--ink);padding:0 8px 14px}
-.side .brand b{color:var(--lime)}
-.side div{padding:8px 10px;border-radius:8px}
-.side .on{background:var(--lime);color:var(--lime-ink);font-weight:600}
-.day{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
-.dayh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.dayh b{font:800 22px Manrope,sans-serif}
-.dayh span{font-size:13px;color:var(--dim)}
-.slot{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.slot time{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums}
-.slot .t{font-weight:600;font-size:14px}
-.slot .s{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
-.tag.ok{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
-.tag.go{color:var(--lime);border-color:rgb(153 255 0 / .4)}
-.right{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;background:#0f0f12}
-.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}
-.who{display:flex;gap:12px;align-items:center}
-.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 14px Manrope,sans-serif;background:var(--panel2);border:1px solid var(--line);flex:none}
-.who b{display:block;font-size:15px}
-.who span{font-size:12px;color:var(--dim)}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;margin-top:12px;font-size:12.5px}
-.kv dt{color:var(--dim)}
-.kv dd{margin:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
-.tot b{font:800 18px Manrope,sans-serif;color:var(--ink)}
-.qr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
-.qr svg{width:76px;height:76px;background:#fff;border-radius:8px;padding:5px}
-.qr b{display:block;font-size:14px}
-.qr span{font-size:12px;color:var(--dim)}
-.tick{height:3px;border-radius:2px;background:var(--panel2);margin-top:8px;overflow:hidden}
-.tick i{display:block;height:100%;width:60%;background:var(--lime);animation:tick 10s linear infinite}
-@keyframes tick{from{width:100%}to{width:0}}
-.sample{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:var(--dim)}
-@media(max-width:1060px){.app{grid-template-columns:minmax(0,1fr) 300px}.side{display:none}}
-@media(max-width:720px){.app{grid-template-columns:minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}.day{padding:16px}.slot{grid-template-columns:46px minmax(0,1fr)}.slot .tag{grid-column:2;justify-self:start}}
-</style>
 <main id="top">
-<section class="hero band" style="padding-bottom:0">
-  <div class="wrap">
-    <div class="htop">
-      <div>
-        <h1 data-i="hero.t">Das CRM für Detailing-Studios, das so arbeitet wie Sie.</h1>
-        <p class="lead" data-i="hero.s">Termine, Kundenkarten mit allen Vorlieben, Fahrzeuge mit ihrer Historie, ein Team mit QR-Check-in, Gutscheine und Zahlungen – an einem Ort statt in Notizbuch, Excel und fünf Messengern.</p>
+<!-- ================= HERO ================= -->
+<style>
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,100px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgb(163 255 18 / .10),transparent 70%);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1 em{font-style:normal;color:var(--lime);display:inline-block}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.hnote{margin-top:18px;font-size:14px;color:var(--dim)}
+.hnote b{color:var(--mute);font-weight:600}
+/* studio floor board */
+.floor{position:relative;padding-bottom:150px}
+.board{background:linear-gradient(180deg,#141418,#101013);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 50px 120px -40px #000,inset 0 1px 0 rgb(255 255 255 / .04)}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 14px}
+.bh b{font:700 15px/1 Inter}
+.bh .live{display:flex;align-items:center;gap:8px;font:500 12.5px/1 Inter;color:var(--mute)}
+.bh .live i{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(163 255 18 / .5)}70%{box-shadow:0 0 0 9px rgb(163 255 18 / 0)}100%{box-shadow:0 0 0 0 rgb(163 255 18 / 0)}}
+.bay{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-top:10px}
+.bay .no{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);font:600 13px/1 var(--fm);color:var(--mute);text-align:center}
+.bay .no small{display:block;font:500 9px/1 Inter;letter-spacing:.1em;color:var(--dim);margin-bottom:3px}
+.bay .car{font:600 15px/1.2 Inter}
+.bay .sub{font-size:12.5px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate{display:inline-block;font:600 11.5px/1 var(--fm);padding:4px 6px;border-radius:5px;background:#f2c200;color:#111;letter-spacing:.04em;vertical-align:1px;margin-left:6px;white-space:nowrap}
+.prog{grid-column:2/4;height:4px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--lime);border-radius:4px;transition:width 1s linear}
+.pill{font:600 11.5px/1 Inter;padding:7px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;transition:background .4s,color .4s,border-color .4s}
+.pill.work{color:var(--lime);border-color:rgb(163 255 18 / .4)}
+.pill.ready{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+.float{position:absolute;background:rgb(22 22 26 / .92);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;box-shadow:0 30px 60px -20px #000;font-size:13px}
+.f1{left:-40px;bottom:0;width:250px;animation:bob 7s ease-in-out infinite}
+.f2{right:-26px;top:-30px;display:flex;align-items:center;gap:12px;animation:bob 8s ease-in-out -3s infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Inter;background:#26262c;flex:none}
+.av.l{background:var(--lime);color:var(--limeink)}
+.who b{display:block;font-size:13.5px}
+.who small{color:var(--dim);font-size:11.5px}
+.f1 ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;color:#d4d4d8}
+.f1 li{display:flex;justify-content:space-between;gap:10px}
+.f1 li span{color:var(--dim)}
+.f2 svg{width:38px;height:38px;background:#fff;border-radius:6px;padding:3px}
+@media(max-width:980px){.hgrid{grid-template-columns:minmax(0,1fr)}.floor{margin:44px 12px 0}}
+@media(max-width:600px){.f1{left:-6px;width:230px}.f2{right:-6px;top:-50px}.bay{grid-template-columns:40px minmax(0,1fr)}.bay .pill{grid-column:2;justify-self:start}.prog{grid-column:1/3}}
+</style>
+<section class="hero">
+  <div class="wrap hgrid">
+    <div>
+      <div class="kick">CRM for detailing studios</div>
+      <h1>Every car.<br>Every client.<br><em>Remembered.</em></h1>
+      <p class="lead">Rekordo Detail ties every booking to the client and their car. Open an appointment and you already know how they take their coffee, which film is on the bonnet and what they have spent with you this year.</p>
+      <div class="cta">
+        <a class="btn go" data-app>Start 14 days free <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="#inside">See what's inside</a>
       </div>
-      <div class="hact">
-        <div class="row">
-          <a class="btn main" data-app="auth" data-i="hero.cta">14 Tage kostenlos testen</a>
-          <a class="btn" href="#features" data-i="hero.cta2">Funktionen ansehen</a>
-        </div>
-        <p class="note" data-i="hero.note" data-html>Ohne Kreditkarte · jederzeit kündbar · ab <b>19,99 €</b> im Monat</p>
-      </div>
+      <p class="hnote">No card needed · cancel any month · from <b class="mono" id="fromPrice">€19.99</b> a month</p>
     </div>
+    <div class="floor" aria-label="Example of the studio floor board">
+      <div class="board">
+        <div class="bh"><b>Studio floor · today</b><span class="live"><i></i><span class="mono" id="clock">09:41</span></span></div>
+        <div id="bays"></div>
+      </div>
+      <div class="float f1">
+        <div class="who"><span class="av">DV</span><span><b>Daan de Vries</b><small>Black member · client since 2023</small></span></div>
+        <ul><li><span>Coffee</span>flat white, no sugar</li><li><span>Cabin</span>20 °C, no music</li><li><span>Spent</span><b class="mono">€18,420</b></li></ul>
+      </div>
+      <div class="float f2"><svg class="qr" data-seed="3" viewBox="0 0 25 25" aria-hidden="true"></svg><div class="who"><span><b>Jonas checked in</b><small class="mono">08:41 · QR, front desk</small></span></div></div>
+    </div>
+  </div>
+</section>
 
-    <div class="win" aria-label="Rekordo app preview">
-      <div class="bar"><i></i><i></i><i></i><span>rekordo · Detail</span></div>
-      <div class="app">
-        <div class="side">
-          <div class="brand"><b>Rekordo</b> Detail</div>
-          <div data-i="mock.nav1">Übersicht</div>
-          <div class="on" data-i="mock.nav2">Kalender</div>
-          <div data-i="mock.nav3">Kunden</div>
-          <div data-i="mock.nav4">Fahrzeuge</div>
-          <div data-i="mock.nav5">Karten & Gutscheine</div>
-          <div data-i="mock.nav6">Mitarbeiter</div>
-          <div data-i="mock.nav7">Schichten</div>
-          <div data-i="mock.nav8">Zahlungen</div>
-          <div data-i="mock.nav9">Lager</div>
-        </div>
-        <div class="day">
-          <div class="dayh"><b data-i="mock.today">Heute</b><span id="today"></span></div>
-          <div class="slot"><time>08:30</time><div><div class="t">Rolls-Royce Cullinan · W 777RR</div><div class="s" data-i="mock.s1">Keramikversiegelung 5 Jahre · Mateo</div></div><span class="tag ok" data-i="mock.ready">Abholbereit</span></div>
-          <div class="slot"><time>10:00</time><div><div class="t">Porsche 911 GT3 RS · W 3RS</div><div class="s" data-i="mock.s2">PPF Front · Jonas</div></div><span class="tag go" data-i="mock.progress">In Arbeit</span></div>
-          <div class="slot"><time>13:00</time><div><div class="t">Bentley Bentayga EWB · W 15BB</div><div class="s" data-i="mock.s3">Innenraum-Tiefenreinigung · Sara</div></div><span class="tag" data-i="mock.planned">Geplant</span></div>
-          <div class="slot"><time>16:30</time><div><div class="t">Mercedes-AMG G 63 · W 63G</div><div class="s" data-i="mock.s4">Keramik-Pflege · Aleksandr</div></div><span class="tag" data-i="mock.planned">Geplant</span></div>
-        </div>
-        <div class="right">
-          <div class="card">
-            <div class="who"><div class="av">DV</div><div><b>Dmitri Volkov</b><span data-i="mock.client">Kundenkarte · Black · RK-0002</span></div></div>
-            <dl class="kv">
-              <dt data-i="mock.lang">Sprache</dt><dd data-i="mock.langv">Russisch · Telegram</dd>
-              <dt data-i="mock.coffee">Kaffee / Tee</dt><dd data-i="mock.coffeev">Americano · Schwarztee mit Zitrone</dd>
-              <dt data-i="mock.cabin">Innenraum</dt><dd>19 °C · Russian rock</dd>
-              <dt data-i="mock.cars">Fahrzeuge</dt><dd>Cullinan, Urus, G 63, SF90</dd>
-            </dl>
-            <div class="tot"><span data-i="mock.spent">Umsatz gesamt</span><b>11 724 €</b></div>
-          </div>
-          <div class="card">
-            <div class="qr">
-              <svg id="qr" viewBox="0 0 25 25" aria-hidden="true"></svg>
-              <div><b>Mateo Silva · 0003</b><span data-i="mock.qr">QR zum Check-in – erneuert sich alle 10 Sekunden</span><div class="tick"><i></i></div></div>
+<!-- ================= MARQUEE ================= -->
+<style>
+.mq{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;background:var(--bg2)}
+.mq .t{display:flex;gap:44px;width:max-content;animation:mq 46s linear infinite}
+.mq span{font:700 clamp(20px,2.4vw,30px)/1 var(--fd);letter-spacing:-.02em;color:#3f3f46;white-space:nowrap;display:flex;align-items:center;gap:44px}
+.mq span::after{content:"";width:9px;height:9px;border-radius:2px;background:var(--lime);opacity:.8}
+.mq:hover .t{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-label="Made for these services"><div class="t" id="mq"></div></div>
+
+<!-- ================= ORIGIN + STATS ================= -->
+<style>
+.origin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:end}
+.origin h2 span{color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:clamp(44px,6vw,72px)}
+.stat{background:var(--bg);padding:28px 26px}
+.stat b{display:block;font:800 clamp(40px,4.6vw,64px)/1 var(--fd);letter-spacing:-.04em}
+.stat b sup{font-size:.4em;color:var(--lime);margin-left:4px;vertical-align:1.3em}
+.stat span{display:block;margin-top:12px;color:var(--mute);font-size:14.5px;max-width:26ch}
+@media(max-width:900px){.origin{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section>
+  <div class="wrap">
+    <div class="origin rv">
+      <div>
+        <div class="kick">Why Rekordo exists</div>
+        <h2>It started in a premium studio where Rolls-Royces <span>were still booked in a paper notebook.</span></h2>
+      </div>
+      <p class="lead" style="margin:0">Detailers remember cars better than people. Rekordo remembers the rest: who the client is, what they like, what was done to each car and when it is due again — so the whole team knows what only one person used to carry in their head.</p>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><b>3</b><span>connected pillars: calendar, client, car</span></div>
+      <div class="stat"><b>10<sup>sec</sup></b><span>life of a check-in QR code on the studio screen</span></div>
+      <div class="stat"><b>4</b><span>app languages: English, German, Ukrainian, Russian</span></div>
+      <div class="stat"><b>14<sup>days</sup></b><span>free, with every feature and your whole team</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSIDE (tabs + app window) ================= -->
+<style>
+#inside{padding-top:0}
+.ins{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,4vw,60px);align-items:start;margin-top:48px}
+.tabs{display:grid;gap:10px}
+.tab{all:unset;cursor:pointer;display:block;border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--bg);transition:background .3s,border-color .3s;position:relative;overflow:hidden}
+.tab:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.tab .h{display:flex;align-items:center;gap:14px}
+.tab .n{font:600 12px/1 var(--fm);color:var(--dim)}
+.tab h3{font-size:21px}
+.tab ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:0;overflow:hidden;transition:max-height .5s,margin .5s;color:#c9c9cf;font-size:15px}
+.tab li{padding-left:18px;position:relative}
+.tab li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--lime)}
+.tab li b{color:var(--ink);font-weight:600}
+.tab.on{background:var(--panel);border-color:var(--line2)}
+.tab.on ul{max-height:340px;margin-top:16px}
+.tab .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--lime)}
+.tab.on .bar.run{width:100%;transition:width 7s linear}
+/* app window */
+.win{border:1px solid var(--line);border-radius:22px;background:#0e0e11;box-shadow:0 60px 120px -50px #000;overflow:hidden;position:sticky;top:96px}
+.wtop{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-bottom:1px solid var(--line);background:#121215}
+.wtop i{width:11px;height:11px;border-radius:50%;background:#2a2a30}
+.wtop span{margin-left:12px;font:500 12px/1 var(--fm);color:var(--dim)}
+.wbody{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:540px}
+.side{border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+.side .lg{font:800 14px/1 var(--fd);color:var(--ink);padding:2px 8px 14px}
+.side .lg b{color:var(--lime)}
+.side div{padding:8px 10px;border-radius:8px;transition:background .3s,color .3s}
+.side div.on{background:var(--lime);color:var(--limeink);font-weight:600}
+.panes{display:grid}
+.pane{grid-area:1/1;padding:20px;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s,visibility .45s;pointer-events:none}
+.pane.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-bottom:14px}
+.ph b{font:800 20px/1 var(--fd);letter-spacing:-.02em}
+.ph small{color:var(--dim);font-size:12px}
+.chip{font:600 11px/1 Inter;padding:6px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.chip.l{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+/* calendar pane */
+.cal{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));gap:0 8px;font-size:11.5px}
+.cal .hd{font-weight:600;color:var(--mute);padding:0 0 8px;display:flex;align-items:center;gap:6px}
+.cal .hd .av{width:22px;height:22px;font-size:9px}
+.cal .tm{color:var(--dim);font:500 10.5px/1 var(--fm);height:42px}
+.col{position:relative;grid-row:2/span 10;border-left:1px dashed var(--line)}
+.ev{position:absolute;left:4px;right:0;border-radius:9px;padding:7px 8px;background:var(--panel2);border:1px solid var(--line2);overflow:hidden;font-size:11px;line-height:1.3}
+.ev b{display:block;font-size:11.5px}
+.ev span{color:var(--dim)}
+.ev.l{background:rgb(163 255 18 / .12);border-color:rgb(163 255 18 / .45)}
+.ev.l b{color:var(--lime)}
+.ev.new{animation:drop .7s cubic-bezier(.2,.8,.2,1.2) both;animation-delay:.6s}
+.pane:not(.on) .ev.new{animation:none}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+/* client pane */
+.cc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
+.box h4{font:600 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:12.5px;margin:0}
+.dl dt{color:var(--dim)}.dl dd{margin:0;text-align:right}
+.big2{font:800 26px/1 var(--fd);letter-spacing:-.02em}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.mini:first-of-type{border-top:0}
+/* car pane */
+.tl{position:relative;margin-top:4px}
+.tl .it{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:center}
+.tl .it:first-child{border-top:0}
+.tl .d{font:500 11px/1 var(--fm);color:var(--dim)}
+.prot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kv3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kv3 div{background:var(--panel2);border-radius:10px;padding:10px;font:600 14px/1.1 var(--fm)}
+.kv3 span{display:block;font:500 10px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+@media(max-width:1000px){.ins{grid-template-columns:minmax(0,1fr)}.win{position:relative;top:0;order:-1}}
+@media(max-width:640px){.wbody{grid-template-columns:minmax(0,1fr);min-height:0}.side{display:none}.cc{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:30px repeat(3,minmax(0,1fr));gap:0 5px}.ev{padding:5px 6px}.ev span{display:none}}
+</style>
+<section id="inside">
+  <div class="wrap">
+    <div class="rv"><div class="kick">Inside Rekordo</div><h2>From the first call<br>to handing back the keys.</h2></div>
+    <div class="ins">
+      <div class="tabs rv" role="tablist" aria-label="Rekordo screens">
+        <button class="tab on" role="tab" aria-selected="true" data-t="0"><div class="h"><span class="n">01</span><h3>Calendar</h3></div>
+          <ul><li><b>Day and week</b> by detailer — see at a glance who is free.</li><li><b>Client and car</b> in one form; new ones are created on the spot.</li><li><b>Statuses</b> from scheduled to ready for pickup.</li><li><b>Before and after photos</b> attached to the booking.</li><li>Duration and price come from your <b>service list</b>.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="1"><div class="h"><span class="n">02</span><h3>Client card</h3></div>
+          <ul><li><b>Language, background, job, hobbies</b> — talk to a person, not a phone number.</li><li><b>Coffee, tea, water</b>, music and cabin temperature.</li><li><b>Every car they own</b>, every visit and what they have spent.</li><li><b>Membership card and certificates</b>, visible the moment you book.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="2"><div class="h"><span class="n">03</span><h3>Car history</h3></div>
+          <ul><li><b>Plate, make, model, VIN</b>, mileage and colour.</li><li><b>Protection</b>: which film, which ceramic, applied when.</li><li><b>Every service</b> with date, detailer and price.</li><li>The history shows when the coating is <b>due for a refresh</b>.</li></ul><i class="bar"></i></button>
+      </div>
+      <div class="win rv" aria-hidden="true">
+        <div class="wtop"><i></i><i></i><i></i><span>rekordo · detail</span></div>
+        <div class="wbody">
+          <div class="side"><div class="lg"><b>Rekordo</b> Detail</div><div>Dashboard</div><div data-s="0" class="on">Calendar</div><div data-s="1">Clients</div><div data-s="2">Vehicles</div><div>Cards & certificates</div><div>Staff</div><div>Shifts</div><div>Payments</div><div>Warehouse</div></div>
+          <div class="panes">
+            <div class="pane on" data-p="0">
+              <div class="ph"><span><b>Thursday</b> <small>· 3 detailers · 5 bookings</small></span><span class="chip l">+ New booking</span></div>
+              <div class="cal" id="cal"></div>
+            </div>
+            <div class="pane" data-p="1">
+              <div class="ph"><span class="who"><span class="av l">DV</span><span><b style="font:800 20px/1 var(--fd)">Daan de Vries</b><small style="display:block;margin-top:4px">Architect · Amsterdam · client since 2023</small></span></span><span class="chip l">Black</span></div>
+              <div class="cc">
+                <div class="box"><h4>Preferences</h4><dl class="dl"><dt>Language</dt><dd>Dutch · WhatsApp</dd><dt>Coffee</dt><dd>Flat white, no sugar</dd><dt>Water</dt><dd>Sparkling, room temp.</dd><dt>Cabin</dt><dd>20 °C, no music</dd><dt>Interests</dt><dd>Golf, watches, sailing</dd><dt>Note</dt><dd>Drops the car before 8:30</dd></dl></div>
+                <div style="display:grid;gap:14px">
+                  <div class="box"><h4>With the studio</h4><div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><div class="big2 mono">€18,420</div><small style="color:var(--dim);font-size:12px">spent · 14 visits</small></div><span class="chip">−10 %</span></div></div>
+                  <div class="box"><h4>Cars</h4><div class="mini"><span>Bentley Continental GT</span><span class="plate">R-217-BG</span></div><div class="mini"><span>Porsche 911 GT3</span><span class="plate">GV-482-R</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="pane" data-p="2">
+              <div class="ph"><span><b>Bentley Continental GT</b> <small>· 2023 · Onyx</small></span><span class="plate" style="font-size:13px">R-217-BG</span></div>
+              <div class="box"><div class="kv3"><div>12,400<span>km</span></div><div>Full<span>PPF</span></div><div>3 yrs<span>ceramic</span></div></div>
+                <div class="prot"><span class="chip l">XPEL Ultimate Plus · full body</span><span class="chip">Gtechniq Crystal Serum</span><span class="chip">Tint 15 % rear</span></div></div>
+              <div class="box" style="margin-top:14px"><h4>Service history</h4><div class="tl">
+                <div class="it"><span class="d">14 Nov</span><span>Ceramic maintenance · Martin</span><b class="mono">€290</b></div>
+                <div class="it"><span class="d">02 Sep</span><span>Hand wash + interior · Sara</span><b class="mono">€180</b></div>
+                <div class="it"><span class="d">18 May</span><span>PPF full body · Jonas, Martin</span><b class="mono">€6,900</b></div>
+                <div class="it"><span class="d">18 May</span><span>Ceramic coating 3 years · Martin</span><b class="mono">€1,450</b></div>
+              </div></div>
             </div>
           </div>
         </div>
       </div>
-      <div class="sample" data-i="mock.sample">Beispieldaten</div>
     </div>
   </div>
 </section>
 
+<!-- ================= TEAM / KIOSK ================= -->
 <style>
-.for{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.for span{padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;color:var(--mute);background:var(--panel)}
+#team{background:var(--bg2);border-block:1px solid var(--line)}
+.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,5vw,80px);align-items:center}
+.pts{display:grid;gap:22px;margin-top:36px}
+.pt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px}
+.pt i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line2);color:var(--lime)}
+.pt i svg{width:20px;height:20px}
+.pt b{display:block;font-size:16.5px;margin-bottom:4px}
+.pt p{color:var(--mute);font-size:15px}
+.kiosk{position:relative;border:10px solid #1c1c21;border-radius:26px;background:#0b0b0d;padding:22px;box-shadow:0 60px 120px -50px #000}
+.kiosk::after{content:"";position:absolute;left:50%;bottom:-38px;width:120px;height:28px;transform:translateX(-50%);background:linear-gradient(#1c1c21,#141417);border-radius:0 0 12px 12px}
+.kh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.kh b{font:800 19px/1 var(--fd)}
+.kh small{display:block;color:var(--dim);font-size:12px;margin-top:5px}
+.ring{position:relative;width:52px;height:52px;flex:none}
+.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.ring .bg{stroke:var(--line2)}
+.ring .fg{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:138.2;transition:stroke-dashoffset 1s linear}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:600 14px/1 var(--fm)}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.qt{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;text-align:center}
+.qt svg{width:100%;aspect-ratio:1;background:#fff;border-radius:8px;padding:6px;display:block;transition:opacity .25s}
+.qt svg.fl{opacity:.15}
+.qt b{display:block;font-size:13px;margin-top:10px}
+.qt small{font-size:11px;color:var(--dim)}
+.qt.in{border-color:rgb(163 255 18 / .5)}
+.qt.in small{color:var(--lime)}
+@media(max-width:1000px){.team{grid-template-columns:minmax(0,1fr)}.kiosk{margin-bottom:40px}}
+@media(max-width:520px){.qgrid{grid-template-columns:repeat(2,1fr)}.qt:nth-child(n+5){display:none}}
 </style>
-<section class="band" aria-labelledby="for-t">
-  <div class="wrap">
-    <h2 id="for-t" data-i="for.t">Für Studios, die Autos pflegen</h2>
-    <div class="for" id="for"></div>
-  </div>
-</section>
-
-<style>
-.pill{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:start}
-.pill .lead{margin-top:16px}
-.three{display:grid;gap:14px}
-.p3{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.num{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--lime-soft);color:var(--lime);font:800 18px Manrope,sans-serif}
-.p3 p{color:var(--mute);margin-top:6px;font-size:15.5px}
-@media(max-width:860px){.pill{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="features" aria-labelledby="pill-t" style="padding-top:0">
-  <div class="wrap pill">
-    <div>
-      <h2 id="pill-t" data-i="pill.t">Drei Säulen, die zusammenhängen</h2>
-      <p class="lead" data-i="pill.s">Entstanden in einem Premium-Studio in Wien, in dem Rolls-Royce und Bentley noch im Notizbuch eingetragen wurden. Jeder Termin verbindet einen Kunden mit einem Fahrzeug und zeigt sofort alles, was Sie über beide wissen.</p>
-    </div>
-    <div class="three" id="pillars"></div>
-  </div>
-</section>
-
-<style>
-.teamg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.kiosk{border:1px solid var(--line);border-radius:20px;background:#0d0d10;padding:18px}
-.kh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.kh b{font:800 17px Manrope,sans-serif}
-.kh span{font:600 22px Inter,sans-serif;font-variant-numeric:tabular-nums}
-.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.kt{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;text-align:center}
-.kt.on{border-color:rgb(153 255 0 / .55);box-shadow:0 0 0 1px rgb(153 255 0 / .25)}
-.kt svg{width:100%;aspect-ratio:1;background:#fff;border-radius:8px;padding:6px;display:block}
-.kt b{display:block;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kt small{font-size:11.5px;color:var(--dim)}
-.kt.on small{color:var(--lime)}
-.feat{display:grid;gap:18px;margin-top:26px}
-.feat>div{display:grid;grid-template-columns:10px minmax(0,1fr);gap:14px}
-.feat>div::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lime);margin-top:7px}
-.feat b{display:block;font-size:16.5px}
-.feat p{color:var(--mute);font-size:15.5px;margin-top:2px}
-@media(max-width:860px){.teamg{grid-template-columns:minmax(0,1fr)}.kiosk{order:2}}
-@media(max-width:420px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kgrid .kt:nth-child(3){display:none}}
-</style>
-<section class="band" id="team" aria-labelledby="team-t" style="background:#0d0d10;border-block:1px solid var(--line)">
-  <div class="wrap teamg">
-    <div class="kiosk" aria-label="QR kiosk preview">
-      <div class="kh"><b data-i="team.kiosk">Schicht-Check-in · Studio-Bildschirm</b><span id="clock">08:57</span></div>
-      <div class="kgrid">
-        <div class="kt"><svg class="q" viewBox="0 0 25 25" aria-hidden="true"></svg><b>Kirill · 0001</b><small data-i="team.not">Noch nicht da</small></div>
-        <div class="kt on"><svg class="q" viewBox="0 0 25 25" aria-hidden="true"></svg><b>Mateo · 0003</b><small data-i="team.since">Im Dienst seit 08:41</small></div>
-        <div class="kt"><svg class="q" viewBox="0 0 25 25" aria-hidden="true"></svg><b>Sara · 0006</b><small data-i="team.not">Noch nicht da</small></div>
+<section id="team">
+  <div class="wrap team">
+    <div class="rv">
+      <div class="kick">Your team</div>
+      <h2>Shifts that start with a scan, <span class="lime">not a promise.</span></h2>
+      <div class="pts">
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11l2 2 4-4"/></svg></i><div><b>Own logins and roles</b><p>Owner, manager, staff — each sees their own menu. Invite people straight from their staff card.</p></div></div>
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7"/></svg></i><div><b>QR check-in on the studio screen</b><p>Every person has a code that renews every 10 seconds and works once. A photo taken yesterday, or sent from home, is worthless.</p></div></div>
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>Shifts and pay from real hours</b><p>Hourly, per shift or monthly — calculated from actual check-ins and check-outs.</p></div></div>
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg></i><div><b>Staff cards with numbers</b><p>The owner is always № 0001 and always first. Skills, goals and documents only managers can see.</p></div></div>
       </div>
     </div>
-    <div>
-      <h2 id="team-t" data-i="team.t">Ihr Team, ohne Zettelwirtschaft</h2>
-      <div class="feat" id="teamf"></div>
+    <div class="kiosk rv" aria-label="Example of the studio check-in screen">
+      <div class="kh"><div><b>Shift check-in</b><small>Scan your code with your phone</small></div><div class="ring"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" id="ringFg" cx="26" cy="26" r="22"/></svg><span id="ringN">10</span></div></div>
+      <div class="qgrid" id="qgrid"></div>
     </div>
   </div>
 </section>
 
+<!-- ================= PAYMENTS ================= -->
 <style>
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
-.f{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
-.f h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.f p{color:var(--mute);font-size:15.5px}
-.soon{font:600 11.5px Inter,sans-serif;padding:3px 8px;border-radius:999px;background:var(--lime-soft);color:var(--lime)}
-@media(max-width:960px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.money{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,80px);align-items:center}
+.dash{border:1px solid var(--line);border-radius:22px;background:#0e0e11;padding:20px;display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
+.kpi small{display:block;color:var(--dim);font-size:11.5px}
+.kpi b{display:block;font:600 clamp(17px,1.8vw,22px)/1.1 var(--fm);margin-top:8px}
+.kpi em{font-style:normal;font-size:11.5px;color:var(--lime)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:230px;padding-top:10px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--lime),rgb(163 255 18 / .35));transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.in .bars i{transform:scaleY(1)}
+.bx{display:flex;justify-content:space-between;font:500 10px/1 var(--fm);color:var(--dim);margin-top:8px}
+.donut{display:grid;place-items:center;position:relative}
+.donut svg{width:100%;max-width:190px;overflow:visible}
+.donut path{cursor:pointer;transition:transform .25s,opacity .25s,filter .25s}
+.donut .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donut .c b{font:600 18px/1 var(--fm)}
+.donut .c small{color:var(--dim);font-size:11px;margin-top:5px}
+.leg{display:grid;gap:6px;margin-top:10px;font-size:12px}
+.leg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--mute)}
+.leg button:hover{color:var(--ink)}
+.leg i{width:10px;height:10px;border-radius:3px}
+.leg span{margin-left:auto;font-family:var(--fm)}
+@media(max-width:1000px){.money{grid-template-columns:minmax(0,1fr)}.money .txt{order:-1}}
+@media(max-width:560px){.dgrid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{display:none}}
 </style>
-<section class="band" aria-labelledby="more-t">
-  <div class="wrap">
-    <h2 id="more-t" data-i="more.t">Alles andere, was ein Studio braucht</h2>
-    <div class="grid3" id="more"></div>
+<section id="money">
+  <div class="wrap money">
+    <div class="dash rv" id="dash" aria-label="Example of the payments screen">
+      <div class="kpis"><div class="kpi"><small>Revenue · 30 days</small><b>€24,380</b><em>+12.4 %</em></div><div class="kpi"><small>Average ticket</small><b>€413</b><em>+€38</em></div><div class="kpi"><small>Bookings</small><b>59</b><em>+6</em></div></div>
+      <div class="dgrid">
+        <div class="box"><h4>Revenue by week</h4><div class="bars" id="bars"></div><div class="bx"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div>
+        <div class="box"><h4>Payment methods</h4><div class="donut"><svg id="donut" viewBox="-110 -110 220 220"></svg><div class="c"><b id="dVal">€24,380</b><small id="dLab">all methods</small></div></div><div class="leg" id="leg"></div></div>
+      </div>
+    </div>
+    <div class="txt rv">
+      <div class="kick">Payments & numbers</div>
+      <h2>Know what the studio earns, <span class="lime">without a spreadsheet.</span></h2>
+      <p class="lead">Every payment is tied to a booking, a client and a car. Rekordo shows the revenue trend, the average ticket and how people pay — for this week, this quarter or any range you pick.</p>
+      <div class="pts" style="margin-top:30px">
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></i><div><b>Cost and margin per service</b><p>Materials, time and price for every service, with step-by-step procedures.</p></div></div>
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg></i><div><b>Warehouse</b><p>Chemicals, pads and film with stock levels and minimums, so nothing runs out mid-job.</p></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
+<!-- ================= GIFTS & LOYALTY ================= -->
 <style>
-.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tr{padding:24px;border-radius:16px;background:var(--lime);color:var(--lime-ink)}
-.tr:nth-child(n+2){background:var(--panel2);color:var(--ink)}
-.tr b{display:block;font:800 22px Manrope,sans-serif;letter-spacing:-.02em}
-.tr p{margin-top:8px;font-size:15.5px;opacity:.85}
-@media(max-width:860px){.trust{grid-template-columns:minmax(0,1fr)}}
+#gifts{background:var(--bg2);border-block:1px solid var(--line);overflow:hidden}
+.gifts{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.stack{position:relative;height:420px;perspective:1200px}
+.cert,.pass{position:absolute;border-radius:22px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cert{left:0;top:20px;width:min(440px,92%);aspect-ratio:1.6;background:radial-gradient(120% 140% at 100% 0,#2c3a12 0,#121410 55%);border:1px solid #3c4a22;padding:26px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-5deg);box-shadow:0 40px 80px -30px #000}
+.cert:hover{transform:rotate(-2deg) translateY(-8px)}
+.cert .t{display:flex;justify-content:space-between;align-items:start;font:600 11px/1.3 Inter;letter-spacing:.14em;text-transform:uppercase;color:#a8b88a}
+.cert .t img{width:26px}
+.cert .amt{font:800 clamp(48px,6vw,68px)/1 var(--fd);letter-spacing:-.04em;color:var(--lime)}
+.cert .for{font-size:14px;color:#d9e3c6}
+.cert .for b{font:700 18px/1.2 var(--fd);display:block;color:#fff}
+.cert .ft{display:flex;justify-content:space-between;font:500 11px/1 var(--fm);color:#8b9870}
+.pass{right:0;bottom:0;width:250px;aspect-ratio:.63;background:#0b0b0c;border:1px solid #2e2e33;padding:18px;display:flex;flex-direction:column;transform:rotate(6deg);box-shadow:0 40px 80px -30px #000}
+.pass:hover{transform:rotate(3deg) translateY(-8px)}
+.pass .top{display:flex;justify-content:space-between;align-items:center;font:700 14px/1 var(--fd)}
+.pass .top img{width:22px}
+.pass .tier{margin-top:22px;font:800 34px/1 var(--fd);letter-spacing:-.03em}
+.pass .tier span{color:var(--lime)}
+.pass dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0;font-size:11px}
+.pass dt{color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-size:9.5px}
+.pass dd{margin:4px 0 0;font-weight:600;font-size:13px}
+.pass .code{margin-top:auto;background:#fff;border-radius:10px;padding:10px;display:grid;place-items:center}
+.pass .code svg{width:96px;height:96px}
+.glist{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:14px}
+.glist li{display:flex;gap:14px;align-items:baseline;font-size:15.5px;color:#d4d4d8}
+.glist li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--lime);transform:translateY(-2px)}
+@media(max-width:1000px){.gifts{grid-template-columns:minmax(0,1fr)}.stack{height:440px}}
+@media(max-width:520px){.stack{height:400px}.pass{width:200px}.cert{padding:18px}}
 </style>
-<section class="band" aria-label="Languages, devices, data" style="padding-top:0">
-  <div class="wrap trust" id="trust"></div>
+<section id="gifts">
+  <div class="wrap gifts">
+    <div class="rv">
+      <div class="kick">Gifts & loyalty</div>
+      <h2>Certificates people want to give. <span class="lime">Cards they keep in their phone.</span></h2>
+      <ul class="glist">
+        <li><span><b>Membership tiers</b> — Silver, Black, Superior — with their own discount, applied when you book.</span></li>
+        <li><span><b>Gift certificates</b> live in Rekordo with a number, amount and balance, so nothing gets redeemed twice.</span></li>
+        <li><span>Issue a certificate in someone's name and <b>print it or send it as a PDF</b> in one click. <span class="soon">Soon</span></span></li>
+        <li><span>The client's card in <b>Apple Wallet and Google Wallet</b>. <span class="soon">Soon</span></span></li>
+      </ul>
+    </div>
+    <div class="stack rv" aria-label="Example gift certificate and membership card">
+      <div class="cert">
+        <div class="t"><span>Gift certificate<br>Rekordo Detail Studio</span><img src="logo.svg" alt=""></div>
+        <div><div class="amt mono">€500</div><div class="for">for<b>Anna Jansen</b>a full exterior detail, with love from Lucas</div></div>
+        <div class="ft"><span>№ GC-0006</span><span>valid until 31.12.2027</span></div>
+      </div>
+      <div class="pass">
+        <div class="top"><span>Rekordo</span><img src="logo.svg" alt=""></div>
+        <div class="tier">Black<span>.</span></div>
+        <dl><div><dt>Member</dt><dd>Daan de Vries</dd></div><div><dt>Discount</dt><dd>10 %</dd></div><div><dt>Since</dt><dd>2023</dd></div><div><dt>Visits</dt><dd>14</dd></div></dl>
+        <div class="code"><svg class="qr" data-seed="9" viewBox="0 0 25 25" aria-hidden="true"></svg></div>
+      </div>
+    </div>
+  </div>
 </section>
 
+<!-- ================= CALCULATOR ================= -->
 <style>
-.ph{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
-.plan{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:26px;display:flex;flex-direction:column;gap:18px}
-.plan.pop{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
-.plan .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.plan .top b{font:800 20px Manrope,sans-serif}
-.price{font:800 clamp(38px,4vw,48px) Manrope,sans-serif;letter-spacing:-.03em;white-space:nowrap}
-.price small{font:500 15px Inter,sans-serif;color:var(--dim);letter-spacing:0}
-.seats{font-size:15.5px;color:var(--ink);font-weight:600}
-.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;color:var(--mute)}
-.plan li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:48px}
+.cbox{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:clamp(22px,3vw,34px)}
+.fld{margin-bottom:30px}
+.fld:last-child{margin-bottom:0}
+.fld label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:14px}
+.fld output{font:600 16px/1 var(--fm);color:var(--lime)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lime) var(--p,50%),var(--panel2) var(--p,50%));outline-offset:6px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--lime);box-shadow:0 2px 10px #0008}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--lime)}
+.res{background:linear-gradient(160deg,#171a12,#111113 60%);display:flex;flex-direction:column}
+.res .row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.res .row:first-child{border-top:0;padding-top:0}
+.res .row b{font:600 15px/1.2 var(--fm);text-align:right}
+.res .tot{margin-top:auto;padding-top:22px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:end;gap:12px}
+.res .tot .big{font:800 clamp(44px,5vw,64px)/1 var(--fd);letter-spacing:-.04em;color:var(--lime)}
+.res .note{margin-top:16px;font-size:13.5px;color:var(--mute)}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="calc">
+  <div class="wrap">
+    <div class="rv"><div class="kick">Calculator</div><h2>What Rekordo costs <span class="lime">per car.</span></h2><p class="lead">Move the numbers to match your studio. The plan is picked from the size of your team.</p></div>
+    <div class="calc rv">
+      <div class="cbox">
+        <div class="fld"><label for="cStaff">People on the team <output id="oStaff"></output></label><input id="cStaff" type="range" min="1" max="25" step="1" value="4"></div>
+        <div class="fld"><label for="cCars">Cars a month <output id="oCars"></output></label><input id="cCars" type="range" min="10" max="300" step="5" value="60"></div>
+        <div class="fld"><label for="cTicket">Average ticket <output id="oTicket"></output></label><input id="cTicket" type="range" min="50" max="1500" step="10" value="260"></div>
+      </div>
+      <div class="cbox res" aria-live="polite">
+        <div class="row"><span>Your plan</span><b id="rPlan"></b></div>
+        <div class="row"><span>Per month</span><b id="rMonth"></b></div>
+        <div class="row"><span>Share of an average ticket</span><b id="rShare"></b></div>
+        <div class="row"><span>One returning client pays for</span><b id="rCover"></b></div>
+        <div class="tot"><span>Rekordo per car<br><small style="color:var(--dim)">plan price ÷ cars a month</small></span><span class="big mono" id="rCar"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVERYTHING ELSE ================= -->
+<style>
+#more{padding-top:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.cell{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg);transition:border-color .2s,transform .2s}
+.cell:hover{border-color:var(--line2);transform:translateY(-3px)}
+.cell h3{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cell p{color:var(--mute);font-size:14.5px;margin-top:10px}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid4{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="more">
+  <div class="wrap">
+    <div class="rv"><div class="kick">And the rest</div><h2>Everything else a studio runs on.</h2></div>
+    <div class="grid4 rv">
+      <div class="cell"><h3>Service list</h3><p>Price, duration, materials and procedure for each service — bookings fill themselves in.</p></div>
+      <div class="cell"><h3>Phone, tablet, studio PC</h3><p>Runs in the browser and installs on the home screen like an app.</p></div>
+      <div class="cell"><h3>Data in the EU</h3><p>Servers in Frankfurt. Each studio sees only its own data; staff documents stay private.</p></div>
+      <div class="cell"><h3>Languages per person</h3><p>English, German, Ukrainian or Russian — each person on the team picks their own.</p></div>
+      <div class="cell"><h3>WhatsApp, Instagram, Telegram <span class="soon">Soon</span></h3><p>Every client chat in one inbox, right on the client card.</p></div>
+      <div class="cell"><h3>Online booking <span class="soon">Soon</span></h3><p>Clients book on your page and the booking lands in your calendar.</p></div>
+      <div class="cell"><h3>Reminders <span class="soon">Soon</span></h3><p>A message the day before, and another when the car is ready for pickup.</p></div>
+      <div class="cell"><h3>AI assistant <span class="soon">Soon</span></h3><p>Ask “Who were our best clients in November?” and get the answer with a chart.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<style>
+#pricing{background:linear-gradient(var(--bg),#0f1009)}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+.plan{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:26px;display:flex;flex-direction:column;position:relative}
+.plan.hot{border-color:var(--lime);background:linear-gradient(170deg,#1b2210,var(--panel) 50%);box-shadow:0 30px 80px -40px rgb(163 255 18 / .35)}
+.plan .badge{position:absolute;top:-12px;left:26px;background:var(--lime);color:var(--limeink);font:700 11px/1 Inter;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.plan h3{font-size:22px}
+.plan .de{color:var(--dim);font-size:14px;margin-top:6px}
+.plan .pr{font:800 44px/1 var(--fd);letter-spacing:-.04em;margin-top:24px}
+.plan .pr small{font:500 14px Inter;color:var(--dim);letter-spacing:0;margin-left:4px}
+.plan .seats{font:600 13px/1 var(--fm);color:var(--lime);margin-top:10px}
+.plan ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;font-size:14.5px;color:#d4d4d8}
+.plan li{display:flex;gap:10px}
 .plan li::before{content:"✓";color:var(--lime);font-weight:700}
 .plan .btn{margin-top:auto}
-.pnote{margin-top:18px;color:var(--dim);font-size:14px}
-@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.pnote{margin-top:26px;color:var(--mute);font-size:14.5px;max-width:80ch}
+@media(max-width:1100px){.plans{grid-template-columns:repeat(2,1fr);row-gap:26px}}
+@media(max-width:600px){.plans{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="pricing" aria-labelledby="price-t" style="background:#0d0d10;border-block:1px solid var(--line)">
+<section id="pricing">
   <div class="wrap">
-    <div class="ph">
-      <div>
-        <h2 id="price-t" data-i="price.t">Einfache Preise</h2>
-        <p class="lead" style="margin-top:12px" data-i="price.s">Alle Funktionen in jedem Tarif. Sie zahlen nur für die Größe Ihres Teams.</p>
-      </div>
-    </div>
-    <div class="plans" id="plans"></div>
-    <p class="pnote" data-i="price.note">Alle Tarife 14 Tage kostenlos, ohne Kreditkarte. Monatlich kündbar, Tarifwechsel jederzeit.</p>
+    <div class="rv"><div class="kick">Pricing</div><h2>Start free. <span class="lime">Stay if it fits.</span></h2><p class="lead">Every feature in every plan. You only pay for the size of your team.</p></div>
+    <div class="plans rv" id="plans"></div>
+    <p class="pnote rv">Monthly plans, cancel any month, switch plans at any time — your data stays where it is. Paying by card inside Rekordo is being switched on right now; until then every new studio starts on the free trial.</p>
   </div>
 </section>
 
+<!-- ================= FAQ ================= -->
 <style>
-.faqg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px)}
-details{border-bottom:1px solid var(--line)}
-details:first-child{border-top:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font-weight:600;font-size:17px;position:relative}
+.faqg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px)}
+.faqg .side2 p{color:var(--mute);margin-top:20px}
+.faqg .side2 a{color:var(--lime)}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 0;font:700 clamp(17px,1.5vw,20px)/1.3 var(--fd);letter-spacing:-.01em}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:4px;top:14px;font:400 24px Inter,sans-serif;color:var(--mute)}
-details[open] summary::after{content:"–"}
-details p{color:var(--mute);padding:0 0 20px;font-size:15.5px;max-width:640px}
-@media(max-width:860px){.faqg{grid-template-columns:minmax(0,1fr)}}
+summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font:500 20px/1 Inter;color:var(--lime);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:#c9c9cf;padding:0 52px 24px 0;font-size:15.5px}
+@media(max-width:900px){.faqg{grid-template-columns:minmax(0,1fr)}details p{padding-right:0}}
 </style>
-<section class="band" id="faq" aria-labelledby="faq-t">
+<section id="faq" style="padding-top:clamp(56px,8vw,110px)">
   <div class="wrap faqg">
-    <div>
-      <h2 id="faq-t" data-i="faq.t">Häufige Fragen</h2>
-      <p class="lead" style="margin-top:14px" data-i="faq.s" data-html>Noch etwas offen? Schreiben Sie uns auf Telegram oder Instagram.</p>
-    </div>
-    <div id="faqs"></div>
+    <div class="side2 rv"><div class="kick">FAQ</div><h2>Good questions.</h2><p>Anything else? Message us on <a id="faqTg" href="#">Telegram</a> or <a id="faqIg" href="#">Instagram</a>.</p></div>
+    <div class="rv" id="faqs"></div>
   </div>
 </section>
 
+<!-- ================= END CTA ================= -->
 <style>
-.end{border-radius:24px;background:var(--lime);color:var(--lime-ink);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-.end p{margin-top:12px;font-size:17px;opacity:.8}
-.end .btn.main{background:var(--lime-ink);color:var(--lime);border-color:var(--lime-ink)}
-.end .btn.main:hover{background:#1d1d22}
-.soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.soc a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgb(10 10 11 / .25);text-decoration:none;font-weight:600;font-size:15px}
-.soc a:hover{background:rgb(10 10 11 / .08)}
+.end{background:var(--lime);color:var(--limeink);border-radius:32px;padding:clamp(40px,7vw,90px);position:relative;overflow:hidden}
+.end::after{content:"";position:absolute;right:-120px;bottom:-160px;width:520px;height:520px;background:url(logo.svg) center/contain no-repeat;opacity:.08;filter:grayscale(1) brightness(0)}
+.end h2{font-size:clamp(38px,6vw,84px);max-width:14ch}
+.end p{font-size:clamp(17px,1.5vw,20px);margin-top:20px;max-width:46ch;font-weight:500}
+.end .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;position:relative;z-index:1}
+.end .btn{background:var(--limeink);color:var(--lime);border-color:var(--limeink)}
+.end .btn.o{background:transparent;color:var(--limeink);border-color:rgb(11 15 2 / .3)}
+.soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;position:relative;z-index:1}
+.soc a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:rgb(11 15 2 / .08);text-decoration:none;font-weight:600;font-size:14px}
+.soc a:hover{background:rgb(11 15 2 / .16)}
 .soc svg{width:18px;height:18px}
-@media(max-width:860px){.end{grid-template-columns:minmax(0,1fr)}}
+footer{padding:40px 0 50px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 30px;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:22px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
 </style>
-<section class="band" style="padding-top:0" aria-labelledby="end-t">
+<section style="padding-top:0">
   <div class="wrap">
-    <div class="end">
-      <div>
-        <h2 id="end-t" data-i="end.t">Ihr Studio verdient mehr als ein Notizbuch.</h2>
-        <p data-i="end.s">Heute kostenlos starten – an einem Abend eingerichtet.</p>
-      </div>
-      <div>
-        <a class="btn main" data-app="auth" data-i="hero.cta">14 Tage kostenlos testen</a>
-        <p style="margin-top:18px;font-weight:600" data-i="end.follow">Updates und Tipps für Studios:</p>
-        <div class="soc" id="soc"></div>
-      </div>
+    <div class="end rv">
+      <h2>Your studio deserves better than a notebook.</h2>
+      <p>Start free today. Most studios are set up in one evening.</p>
+      <div class="cta"><a class="btn" data-app>Start 14 days free</a><a class="btn o" href="#top">Back to top ↑</a></div>
+      <div class="soc" id="soc"></div>
     </div>
   </div>
 </section>
 </main>
 
-<style>
-footer{border-top:1px solid var(--line);padding-block:32px;color:var(--dim);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
-footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
-footer a{text-decoration:none;color:var(--mute)}
-footer a:hover{color:var(--ink)}
-</style>
 <footer>
   <div class="wrap">
-    <span><b style="color:var(--ink)">Rekordo</b> Detail · <span data-i="foot.made">Entwickelt in Wien</span> · © <span id="yr">2026</span></span>
-    <nav aria-label="Footer">
-      <a href="#features" data-i="nav.features">Funktionen</a>
-      <a href="#pricing" data-i="nav.pricing">Preise</a>
-      <a href="#faq" data-i="nav.faq">FAQ</a>
-      <a data-app="auth" data-i="nav.login">Anmelden</a>
-      <a href="impressum.html" data-i="foot.imprint">Impressum</a>
-      <a href="datenschutz.html" data-i="foot.privacy">Datenschutz</a>
-    </nav>
+    <span><b style="color:var(--ink)">Rekordo</b> Detail · CRM for detailing studios · © <span id="yr">2026</span></span>
+    <nav aria-label="Footer"><a href="#inside">Inside</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a data-app>Log in</a><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a></nav>
   </div>
 </footer>
 
 <script>
 {
-/* ---- links to edit in one place ---- */
+/* ---------- edit in one place ---------- */
 const APP = "app/"; // the CRM lives next to the site: <domain>/app/
 const SOCIAL = [
   { name: "Instagram", url: "https://instagram.com/rekordo.detail", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>' },
   { name: "TikTok", url: "https://www.tiktok.com/@rekordo.detail", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.2 1.9 3.8 4 4v3.1a7.2 7.2 0 0 1-4-1.3v6.4A5.8 5.8 0 1 1 10.7 9.4v3.2a2.7 2.7 0 1 0 2.7 2.7V3h3.1z"/></svg>' },
   { name: "Telegram", url: "https://t.me/rekordodetail", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.1 2.9 11.2c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6zM9.6 14.2l8.4-7.6-6.9 8.6-.3 3.3-1.2-4.3z"/></svg>' },
 ];
-
 const PLANS = [
-  { id: "start", price: 19.99, seats: 3 },
-  { id: "studio", price: 29.99, seats: 10, pop: true },
-  { id: "pro", price: 49.99, seats: 25 },
+  { id: "trial", name: "Trial", desc: "Get to know Rekordo", price: 0, per: "14 days", seats: "whole team", cta: "Start trial",
+    feats: ["Every feature", "Invite your whole team", "No card needed", "Keep your data when you upgrade"] },
+  { id: "start", name: "Start", desc: "For a small studio", price: 19.99, seats: "up to 3 people", cta: "Choose Start",
+    feats: ["Every feature", "3 team logins", "Calendar, clients and cars", "QR check-in and shifts"] },
+  { id: "studio", name: "Studio", desc: "For a busy studio", price: 29.99, seats: "up to 10 people", hot: true, cta: "Choose Studio",
+    feats: ["Every feature", "10 team logins", "Calendar, clients and cars", "QR check-in and shifts"] },
+  { id: "pro", name: "Pro", desc: "For large and multi-bay studios", price: 49.99, seats: "up to 25 people", cta: "Choose Pro",
+    feats: ["Every feature", "25 team logins", "QR check-in and shifts", "Personal help moving your data"] },
 ];
+const FAQ = [
+  ["How does the free trial work?", "14 days with every feature and no card. Then you pick a plan. Your data stays: without a plan you can still look at it, but you can't add new bookings."],
+  ["Do I need to install anything?", "No. Rekordo runs in the browser on phone, tablet and computer. On a phone you can add it to the home screen and it opens like an app."],
+  ["Does my team get their own logins?", "Yes. You invite each person from their staff card. Their role decides what they see — staff see their own shifts and bookings, but not the studio's revenue."],
+  ["How does the QR check-in stop cheating?", "The code on the studio screen changes every 10 seconds, works only once and only for the person it was made for. A photo or a forwarded code is useless."],
+  ["Can I bring my data from Excel, Airtable or a notebook?", "Yes. Send us your spreadsheet and we'll help you import clients, cars and services."],
+  ["Is Rekordo in Dutch?", "Not yet. The app is in English, German, Ukrainian and Russian, and each person on the team picks their own language. Dutch is on the list."],
+  ["Where is my data stored?", "On servers in Frankfurt, inside the EU. Studios are strictly separated and only your team has access."],
+  ["What if my team grows?", "Switch plans in one click. Everything stays where it is."],
+  ["Can I cancel any time?", "Yes. Plans are monthly with no minimum term."],
+];
+const SERVICES = ["Detailing", "Hand wash", "Interior cleaning", "Polishing", "Ceramic coating", "Wax", "Ozone treatment", "Window tinting", "Paint protection film", "Wrapping", "Branding"];
 
-const T = {
-de: {
-  "nav.features":"Funktionen","nav.team":"Team","nav.pricing":"Preise","nav.faq":"FAQ","nav.login":"Anmelden","nav.cta":"Kostenlos testen",
-  "hero.t":"Das CRM für Detailing-Studios, das so arbeitet wie Sie.",
-  "hero.s":"Termine, Kundenkarten mit allen Vorlieben, Fahrzeuge mit ihrer Historie, ein Team mit QR-Check-in, Gutscheine und Zahlungen – an einem Ort statt in Notizbuch, Excel und fünf Messengern.",
-  "hero.cta":"14 Tage kostenlos testen","hero.cta2":"Funktionen ansehen",
-  "hero.note":"Ohne Kreditkarte · monatlich kündbar · ab <b>{p}</b> im Monat",
-  "mock.nav1":"Übersicht","mock.nav2":"Kalender","mock.nav3":"Kunden","mock.nav4":"Fahrzeuge","mock.nav5":"Karten & Gutscheine","mock.nav6":"Mitarbeiter","mock.nav7":"Schichten","mock.nav8":"Zahlungen","mock.nav9":"Lager",
-  "mock.today":"Heute","mock.s1":"Keramikversiegelung 5 Jahre · Mateo","mock.s2":"PPF Front · Jonas","mock.s3":"Innenraum-Tiefenreinigung · Sara","mock.s4":"Keramik-Pflege · Aleksandr",
-  "mock.ready":"Abholbereit","mock.progress":"In Arbeit","mock.planned":"Geplant",
-  "mock.client":"Kundenkarte · Black · RK-0002","mock.lang":"Sprache","mock.langv":"Russisch · Telegram","mock.coffee":"Kaffee / Tee","mock.coffeev":"Americano · Schwarztee mit Zitrone","mock.cabin":"Innenraum","mock.cars":"Fahrzeuge","mock.spent":"Umsatz gesamt",
-  "mock.qr":"QR zum Check-in – erneuert sich alle 10 Sekunden","mock.sample":"Beispieldaten",
-  "for.t":"Für Studios, die Autos pflegen",
-  "for":["Detailing","Handwäsche","Innenreinigung","Polieren","Keramikversiegelung","Wachs","Ozonbehandlung","Scheibentönung","Lackschutzfolie (PPF)","Folierung","Branding"],
-  "pill.t":"Drei Säulen, die zusammenhängen",
-  "pill.s":"Entstanden in einem Premium-Studio in Wien, in dem Rolls-Royce und Bentley noch im Notizbuch eingetragen wurden. Jeder Termin verbindet einen Kunden mit einem Fahrzeug und zeigt sofort alles, was Sie über beide wissen.",
-  "pillars":[
-    ["Kalender","Termine nach Tag und Mitarbeiter, Status vom „In Arbeit“ bis „Abholbereit“, Fotos vorher und nachher."],
-    ["Kundenkarte","Sprache, Herkunft, Beruf, Hobbys, Lieblingskaffee, Tee und Wasser, Musik und Temperatur im Innenraum. Dazu Besuche, Umsatz, Karte und Gutscheine."],
-    ["Fahrzeugkarte","Kennzeichen, Marke, Modell, FIN, Kilometerstand, PPF oder Keramik – und jede Leistung mit Datum und Preis."]
-  ],
-  "team.t":"Ihr Team, ohne Zettelwirtschaft","team.kiosk":"Schicht-Check-in · Studio-Bildschirm","team.not":"Noch nicht da","team.since":"Im Dienst seit 08:41",
-  "teamf":[
-    ["Eigene Logins und Rollen","Inhaber, Manager, Mitarbeiter – jede Person sieht ihr eigenes Menü. Einladung direkt aus der Mitarbeiterkarte."],
-    ["Check-in per QR-Code","Der Studio-Bildschirm zeigt für jede Person einen QR-Code, der sich alle 10 Sekunden erneuert. Mit dem Handy scannen – Schicht beginnt. Ein Foto von zu Hause funktioniert nicht."],
-    ["Schichten und Lohn","Stunden-, Tages- oder Monatslohn – berechnet aus den echten Check-ins."],
-    ["Mitarbeiterkarten","Nummer ab 0001, Fähigkeiten, Stärken, Ziele und Dokumente, die nur Inhaber und Manager sehen."]
-  ],
-  "more.t":"Alles andere, was ein Studio braucht",
-  "more":[
-    ["Geschenkgutscheine","Auf den Namen ausstellen, drucken oder als PDF an den Kunden senden.",1],
-    ["Kundenkarten","Silver, Black, Superior mit Rabatt. Bald auch in Apple Wallet und Google Wallet.",0],
-    ["Zahlungen und Analyse","Umsatzverlauf, Zahlungsarten, durchschnittlicher Bon – für jeden Zeitraum.",0],
-    ["Lager","Chemie, Pads, Folien: Bestände, Mindestmengen, Inventur.",0],
-    ["Leistungen und Kosten","Preis, Dauer, Material und Marge für jede Leistung, mit Arbeitsschritten.",0],
-    ["KI-Assistent","Fragen Sie „Wer waren unsere besten Kunden im November?“ und bekommen Sie die Antwort mit Diagramm.",0],
-    ["WhatsApp, Telegram, Instagram","Alle Kundenchats in einem Posteingang, direkt an der Kundenkarte.",1],
-    ["Online-Termine","Kunden buchen selbst auf Ihrer Seite – der Termin landet im Kalender.",1],
-    ["Erinnerungen","Automatische Nachricht vor dem Termin und wenn das Auto abholbereit ist.",1]
-  ],
-  "soon":"Bald",
-  "trust":[
-    ["4 Sprachen","Deutsch, English, Русский, Українська – jede Person im Team wählt ihre eigene."],
-    ["Handy, Tablet, Studio-PC","Läuft im Browser und lässt sich wie eine App auf den Homescreen legen."],
-    ["Daten in der EU","Server in Frankfurt. Jedes Studio sieht nur seine eigenen Daten, Mitarbeiterdokumente bleiben privat."]
-  ],
-  "price.t":"Einfache Preise","price.s":"Alle Funktionen in jedem Tarif. Sie zahlen nur für die Größe Ihres Teams.",
-  "price.note":"Alle Tarife 14 Tage kostenlos, ohne Kreditkarte. Monatlich kündbar, Tarifwechsel jederzeit.",
-  "plan.start":"Start","plan.studio":"Studio","plan.pro":"Pro","plan.pop":"Beliebt","plan.month":"/ Monat","plan.seats":"bis {n} Mitarbeiter","plan.cta":"Kostenlos starten",
-  "plan.features":["Kalender und Termine","Kunden- und Fahrzeugkarten","Zahlungen und Analyse","Gutscheine und Kundenkarten","Lager und Leistungen","QR-Check-in und Lohn","4 Sprachen"],
-  "plan.pro.extra":"Persönliche Hilfe beim Datenumzug",
-  "faq.t":"Häufige Fragen","faq.s":"Noch etwas offen? Schreiben Sie uns auf <a href=\"{tg}\">Telegram</a> oder <a href=\"{ig}\">Instagram</a>.",
-  "faqs":[
-    ["Wie funktioniert der Test?","14 Tage mit allen Funktionen, ohne Kreditkarte. Danach wählen Sie einen Tarif. Ihre Daten bleiben erhalten – ohne Tarif können Sie sie weiter ansehen, aber keine neuen Einträge machen."],
-    ["Muss ich etwas installieren?","Nein. Rekordo läuft im Browser auf Handy, Tablet und PC. Auf dem Handy können Sie es wie eine App auf den Homescreen legen."],
-    ["Bekommen meine Mitarbeiter eigene Logins?","Ja. Sie laden jede Person aus ihrer Mitarbeiterkarte ein. Die Rolle bestimmt, was sie sieht: Mitarbeiter sehen zum Beispiel ihre eigenen Schichten, aber keine Umsätze."],
-    ["Wie verhindert der QR-Check-in Schummeln?","Der Code auf dem Studio-Bildschirm wechselt alle 10 Sekunden, gilt nur einmal und nur für die Person, für die er erzeugt wurde. Ein Foto oder ein weitergeleiteter Code ist wertlos."],
-    ["Kann ich meine Daten aus Excel, Airtable oder dem Notizbuch übernehmen?","Ja. Schicken Sie uns Ihre Tabelle, wir helfen beim Import von Kunden, Fahrzeugen und Leistungen."],
-    ["Wo liegen meine Daten?","Auf Servern in Frankfurt (EU). Jedes Studio ist streng getrennt, nur Ihr Team hat Zugriff."],
-    ["Welche Sprachen gibt es?","Deutsch, Englisch, Russisch und Ukrainisch. Jede Person stellt ihre Sprache selbst ein."],
-    ["Was passiert, wenn mein Team wächst?","Sie wechseln den Tarif mit einem Klick. Alle Daten bleiben, wie sie sind."],
-    ["Kann ich jederzeit kündigen?","Ja, monatlich. Keine Mindestlaufzeit."]
-  ],
-  "end.t":"Ihr Studio verdient mehr als ein Notizbuch.","end.s":"Heute kostenlos starten – an einem Abend eingerichtet.","end.follow":"Updates und Tipps für Studios:",
-  "foot.made":"Entwickelt in Wien","foot.imprint":"Impressum","foot.privacy":"Datenschutz",
-  "meta.title":"Rekordo Detail – CRM für Detailing-Studios"
-},
-en: {
-  "nav.features":"Features","nav.team":"Team","nav.pricing":"Pricing","nav.faq":"FAQ","nav.login":"Log in","nav.cta":"Try free",
-  "hero.t":"The CRM for detailing studios that works the way you do.",
-  "hero.s":"Bookings, client cards with every preference, cars with their history, a team with QR check-in, gift certificates and payments – in one place instead of a notebook, Excel and five messengers.",
-  "hero.cta":"Try 14 days free","hero.cta2":"See features",
-  "hero.note":"No card required · cancel monthly · from <b>{p}</b> a month",
-  "mock.nav1":"Dashboard","mock.nav2":"Calendar","mock.nav3":"Clients","mock.nav4":"Vehicles","mock.nav5":"Cards & certificates","mock.nav6":"Staff","mock.nav7":"Shifts","mock.nav8":"Payments","mock.nav9":"Warehouse",
-  "mock.today":"Today","mock.s1":"Ceramic coating 5 years · Mateo","mock.s2":"PPF front · Jonas","mock.s3":"Interior deep clean · Sara","mock.s4":"Ceramic maintenance · Aleksandr",
-  "mock.ready":"Ready for pickup","mock.progress":"In progress","mock.planned":"Scheduled",
-  "mock.client":"Client card · Black · RK-0002","mock.lang":"Language","mock.langv":"Russian · Telegram","mock.coffee":"Coffee / tea","mock.coffeev":"Americano · black tea with lemon","mock.cabin":"Cabin","mock.cars":"Cars","mock.spent":"Total spent",
-  "mock.qr":"Check-in QR – renews every 10 seconds","mock.sample":"Sample data",
-  "for.t":"For studios that care for cars",
-  "for":["Detailing","Hand wash","Interior cleaning","Polishing","Ceramic coating","Wax","Ozone treatment","Window tinting","Paint protection film","Wrapping","Branding"],
-  "pill.t":"Three pillars, connected",
-  "pill.s":"Born in a premium studio in Vienna where Rolls-Royce and Bentley were still booked in a paper notebook. Every booking links a client and a car and instantly shows everything you know about both.",
-  "pillars":[
-    ["Calendar","Bookings by day and by team member, status from “in progress” to “ready for pickup”, photos before and after."],
-    ["Client card","Language, origin, occupation, hobbies, favourite coffee, tea and water, music and cabin temperature. Plus visits, total spent, card and certificates."],
-    ["Car card","Plate, make, model, VIN, mileage, PPF or ceramic – and every service with date and price."]
-  ],
-  "team.t":"Your team, without the paperwork","team.kiosk":"Shift check-in · studio screen","team.not":"Not in yet","team.since":"On shift since 08:41",
-  "teamf":[
-    ["Own logins and roles","Owner, manager, staff – everyone sees their own menu. Invite people right from their staff card."],
-    ["QR check-in","The studio screen shows a QR code for each person that renews every 10 seconds. Scan it with your phone and the shift starts. A photo taken at home won’t work."],
-    ["Shifts and salary","Hourly, per shift or monthly – calculated from real check-ins."],
-    ["Staff cards","Numbers from 0001, skills, strengths, goals and documents only the owner and managers can see."]
-  ],
-  "more.t":"Everything else a studio needs",
-  "more":[
-    ["Gift certificates","Issue in a client’s name, print or send as a PDF.",1],
-    ["Membership cards","Silver, Black, Superior with discounts. Soon in Apple Wallet and Google Wallet too.",0],
-    ["Payments and analytics","Revenue trend, payment methods, average ticket – for any period.",0],
-    ["Warehouse","Chemicals, pads, film: stock levels, minimums, stocktaking.",0],
-    ["Services and costs","Price, duration, materials and margin for every service, with step-by-step procedures.",0],
-    ["AI assistant","Ask “Who were our best clients in November?” and get the answer with a chart.",0],
-    ["WhatsApp, Telegram, Instagram","All client chats in one inbox, right on the client card.",1],
-    ["Online booking","Clients book on your page – the booking lands in your calendar.",1],
-    ["Reminders","Automatic message before the appointment and when the car is ready.",1]
-  ],
-  "soon":"Soon",
-  "trust":[
-    ["4 languages","Deutsch, English, Русский, Українська – everyone on the team picks their own."],
-    ["Phone, tablet, studio PC","Runs in the browser and installs on the home screen like an app."],
-    ["Data in the EU","Servers in Frankfurt. Each studio sees only its own data; staff documents stay private."]
-  ],
-  "price.t":"Simple pricing","price.s":"Every feature in every plan. You only pay for the size of your team.",
-  "price.note":"All plans free for 14 days, no card required. Cancel monthly, switch plans anytime.",
-  "plan.start":"Start","plan.studio":"Studio","plan.pro":"Pro","plan.pop":"Popular","plan.month":"/ month","plan.seats":"up to {n} staff","plan.cta":"Start free",
-  "plan.features":["Calendar and bookings","Client and car cards","Payments and analytics","Certificates and cards","Warehouse and services","QR check-in and salary","4 languages"],
-  "plan.pro.extra":"Personal help moving your data",
-  "faq.t":"Frequently asked questions","faq.s":"Anything else? Message us on <a href=\"{tg}\">Telegram</a> or <a href=\"{ig}\">Instagram</a>.",
-  "faqs":[
-    ["How does the trial work?","14 days with every feature, no card required. Then you pick a plan. Your data stays – without a plan you can still view it but can’t add new entries."],
-    ["Do I need to install anything?","No. Rekordo runs in the browser on phone, tablet and PC. On a phone you can add it to the home screen like an app."],
-    ["Can my staff have their own logins?","Yes. Invite each person from their staff card. Their role decides what they see: staff see their own shifts, for example, but not revenue."],
-    ["How does QR check-in stop cheating?","The code on the studio screen changes every 10 seconds, works once, and only for the person it was made for. A photo or a forwarded code is useless."],
-    ["Can I bring my data from Excel, Airtable or a notebook?","Yes. Send us your table and we’ll help import clients, cars and services."],
-    ["Where is my data stored?","On servers in Frankfurt (EU). Every studio is strictly separated; only your team has access."],
-    ["Which languages are available?","German, English, Russian and Ukrainian. Everyone sets their own language."],
-    ["What if my team grows?","Switch plans in one click. All your data stays as it is."],
-    ["Can I cancel anytime?","Yes, monthly. No minimum term."]
-  ],
-  "end.t":"Your studio deserves better than a notebook.","end.s":"Start free today – set up in one evening.","end.follow":"Updates and tips for studios:",
-  "foot.made":"Made in Vienna","foot.imprint":"Imprint","foot.privacy":"Privacy",
-  "meta.title":"Rekordo Detail – CRM for detailing studios"
-},
-ru: {
-  "nav.features":"Возможности","nav.team":"Команда","nav.pricing":"Тарифы","nav.faq":"Вопросы","nav.login":"Войти","nav.cta":"Попробовать",
-  "hero.t":"CRM для детейлинг-студии, которая работает так же, как вы.",
-  "hero.s":"Записи, карточки клиентов со всеми предпочтениями, автомобили с историей, команда с отметкой по QR, сертификаты и платежи – в одном месте вместо тетради, Excel и пяти мессенджеров.",
-  "hero.cta":"14 дней бесплатно","hero.cta2":"Смотреть возможности",
-  "hero.note":"Без карты · отмена в любой месяц · от <b>{p}</b> в месяц",
-  "mock.nav1":"Главная","mock.nav2":"Календарь","mock.nav3":"Клиенты","mock.nav4":"Автомобили","mock.nav5":"Карты и сертификаты","mock.nav6":"Сотрудники","mock.nav7":"Смены","mock.nav8":"Платежи","mock.nav9":"Склад",
-  "mock.today":"Сегодня","mock.s1":"Керамика 5 лет · Матео","mock.s2":"Плёнка PPF перед · Йонас","mock.s3":"Химчистка салона · Сара","mock.s4":"Уход за керамикой · Александр",
-  "mock.ready":"Готово к выдаче","mock.progress":"В работе","mock.planned":"Запланировано",
-  "mock.client":"Карточка клиента · Black · RK-0002","mock.lang":"Язык","mock.langv":"Русский · Telegram","mock.coffee":"Кофе / чай","mock.coffeev":"Американо · чёрный чай с лимоном","mock.cabin":"Салон","mock.cars":"Автомобили","mock.spent":"Всего потратил",
-  "mock.qr":"QR для отметки – обновляется каждые 10 секунд","mock.sample":"Демо-данные",
-  "for.t":"Для студий, которые ухаживают за автомобилями",
-  "for":["Детейлинг","Ручная мойка","Химчистка","Полировка","Керамика","Воск","Озонирование","Тонировка","Антигравийная плёнка","Оклейка","Брендирование"],
-  "pill.t":"Три опоры, связанные между собой",
-  "pill.s":"Rekordo родился в премиальной студии в Вене, где Rolls-Royce и Bentley записывали в бумажную тетрадь. Каждая запись связывает клиента и автомобиль и сразу показывает всё, что вы о них знаете.",
-  "pillars":[
-    ["Календарь","Записи по дням и мастерам, статус от «в работе» до «готово к выдаче», фото до и после."],
-    ["Карточка клиента","Язык, откуда, чем занимается, хобби, любимый кофе, чай и вода, музыка и температура в салоне. Плюс визиты, сумма в кассу, клубная карта и сертификаты."],
-    ["Карточка автомобиля","Номер, марка, модель, VIN, пробег, плёнка или керамика – и каждая услуга с датой и ценой."]
-  ],
-  "team.t":"Команда без бумажек","team.kiosk":"Отметка смен · экран студии","team.not":"Ещё не пришёл","team.since":"На смене с 08:41",
-  "teamf":[
-    ["Свои логины и роли","Владелец, менеджер, сотрудник – каждый видит своё меню. Приглашение прямо из карточки сотрудника."],
-    ["Отметка по QR","На экране студии у каждого свой QR, который меняется каждые 10 секунд. Сканируешь телефоном – смена началась. Фото, сделанное дома, не сработает."],
-    ["Смены и зарплата","Почасовая, за смену или оклад – считается по реальным отметкам."],
-    ["Карточки сотрудников","Номер с 0001, навыки, сильные стороны, цели и документы, которые видят только владелец и менеджер."]
-  ],
-  "more.t":"Всё остальное, что нужно студии",
-  "more":[
-    ["Подарочные сертификаты","Оформляются на имя клиента, печатаются или отправляются в PDF.",1],
-    ["Клубные карты","Silver, Black, Superior со скидкой. Скоро – в Apple Wallet и Google Wallet.",0],
-    ["Платежи и аналитика","Динамика выручки, способы оплаты, средний чек – за любой период.",0],
-    ["Склад","Химия, пады, плёнка: остатки, минимумы, инвентаризация.",0],
-    ["Услуги и себестоимость","Цена, длительность, материалы и маржа по каждой услуге, с техкартой.",0],
-    ["AI-ассистент","Спросите «Кто был лучшим клиентом в ноябре?» и получите ответ с графиком.",0],
-    ["WhatsApp, Telegram, Instagram","Все переписки с клиентами в одном окне, прямо в карточке клиента.",1],
-    ["Онлайн-запись","Клиенты записываются сами на вашей странице – запись сразу в календаре.",1],
-    ["Напоминания","Автоматическое сообщение перед визитом и когда машина готова.",1]
-  ],
-  "soon":"Скоро",
-  "trust":[
-    ["4 языка","Deutsch, English, Русский, Українська – каждый в команде выбирает свой."],
-    ["Телефон, планшет, ПК студии","Работает в браузере и ставится на экран «Домой» как приложение."],
-    ["Данные в ЕС","Серверы во Франкфурте. Каждая студия видит только свои данные, документы сотрудников закрыты."]
-  ],
-  "price.t":"Простые тарифы","price.s":"Все функции в каждом тарифе. Платите только за размер команды.",
-  "price.note":"Все тарифы – 14 дней бесплатно, без карты. Помесячная оплата, сменить тариф можно в любой момент.",
-  "plan.start":"Start","plan.studio":"Studio","plan.pro":"Pro","plan.pop":"Популярный","plan.month":"/ мес","plan.seats":"до {n} сотрудников","plan.cta":"Начать бесплатно",
-  "plan.features":["Календарь и записи","Карточки клиентов и авто","Платежи и аналитика","Сертификаты и клубные карты","Склад и услуги","Отметка по QR и зарплата","4 языка"],
-  "plan.pro.extra":"Персональная помощь с переносом данных",
-  "faq.t":"Частые вопросы","faq.s":"Остался вопрос? Напишите нам в <a href=\"{tg}\">Telegram</a> или <a href=\"{ig}\">Instagram</a>.",
-  "faqs":[
-    ["Как работает пробный период?","14 дней со всеми функциями, без карты. Потом выбираете тариф. Данные остаются – без тарифа их можно смотреть, но нельзя добавлять новые записи."],
-    ["Нужно что-то устанавливать?","Нет. Rekordo работает в браузере на телефоне, планшете и компьютере. На телефоне его можно добавить на экран «Домой», как приложение."],
-    ["Будут ли у сотрудников свои логины?","Да. Каждого приглашаете из его карточки. Роль решает, что он видит: например, сотрудник видит свои смены, но не выручку."],
-    ["Как QR защищает от обмана?","Код на экране студии меняется каждые 10 секунд, срабатывает один раз и только для того сотрудника, для которого создан. Фото или пересланный код бесполезны."],
-    ["Можно перенести данные из Excel, Airtable или тетради?","Да. Пришлите таблицу – поможем импортировать клиентов, автомобили и услуги."],
-    ["Где хранятся данные?","На серверах во Франкфурте (ЕС). Студии строго разделены, доступ только у вашей команды."],
-    ["Какие языки есть?","Немецкий, английский, русский и украинский. Каждый сотрудник выбирает свой."],
-    ["Что если команда вырастет?","Меняете тариф в один клик. Все данные остаются на месте."],
-    ["Можно отменить в любой момент?","Да, оплата помесячная, без минимального срока."]
-  ],
-  "end.t":"Ваша студия заслуживает большего, чем тетрадь.","end.s":"Начните бесплатно сегодня – настройка за один вечер.","end.follow":"Обновления и советы для студий:",
-  "foot.made":"Сделано в Вене","foot.imprint":"Impressum","foot.privacy":"Конфиденциальность",
-  "meta.title":"Rekordo Detail – CRM для детейлинг-студий"
-},
-uk: {
-  "nav.features":"Можливості","nav.team":"Команда","nav.pricing":"Тарифи","nav.faq":"Питання","nav.login":"Увійти","nav.cta":"Спробувати",
-  "hero.t":"CRM для детейлінг-студії, яка працює так само, як ви.",
-  "hero.s":"Записи, картки клієнтів з усіма вподобаннями, автомобілі з історією, команда з відміткою по QR, сертифікати та платежі – в одному місці замість зошита, Excel і п’яти месенджерів.",
-  "hero.cta":"14 днів безкоштовно","hero.cta2":"Дивитися можливості",
-  "hero.note":"Без картки · скасування будь-якого місяця · від <b>{p}</b> на місяць",
-  "mock.nav1":"Головна","mock.nav2":"Календар","mock.nav3":"Клієнти","mock.nav4":"Автомобілі","mock.nav5":"Картки та сертифікати","mock.nav6":"Співробітники","mock.nav7":"Зміни","mock.nav8":"Платежі","mock.nav9":"Склад",
-  "mock.today":"Сьогодні","mock.s1":"Кераміка 5 років · Матео","mock.s2":"Плівка PPF перед · Йонас","mock.s3":"Хімчистка салону · Сара","mock.s4":"Догляд за керамікою · Олександр",
-  "mock.ready":"Готово до видачі","mock.progress":"В роботі","mock.planned":"Заплановано",
-  "mock.client":"Картка клієнта · Black · RK-0002","mock.lang":"Мова","mock.langv":"Російська · Telegram","mock.coffee":"Кава / чай","mock.coffeev":"Американо · чорний чай з лимоном","mock.cabin":"Салон","mock.cars":"Автомобілі","mock.spent":"Всього витратив",
-  "mock.qr":"QR для відмітки – оновлюється кожні 10 секунд","mock.sample":"Демо-дані",
-  "for.t":"Для студій, які доглядають за автомобілями",
-  "for":["Детейлінг","Ручна мийка","Хімчистка","Полірування","Кераміка","Віск","Озонування","Тонування","Антигравійна плівка","Обклеювання","Брендування"],
-  "pill.t":"Три опори, пов’язані між собою",
-  "pill.s":"Rekordo народився в преміальній студії у Відні, де Rolls-Royce і Bentley записували в паперовий зошит. Кожен запис пов’язує клієнта й автомобіль і одразу показує все, що ви про них знаєте.",
-  "pillars":[
-    ["Календар","Записи за днями й майстрами, статус від «в роботі» до «готово до видачі», фото до і після."],
-    ["Картка клієнта","Мова, звідки, чим займається, хобі, улюблена кава, чай і вода, музика й температура в салоні. Плюс візити, сума в касу, клубна картка й сертифікати."],
-    ["Картка автомобіля","Номер, марка, модель, VIN, пробіг, плівка чи кераміка – і кожна послуга з датою та ціною."]
-  ],
-  "team.t":"Команда без папірців","team.kiosk":"Відмітка змін · екран студії","team.not":"Ще не прийшов","team.since":"На зміні з 08:41",
-  "teamf":[
-    ["Свої логіни й ролі","Власник, менеджер, співробітник – кожен бачить своє меню. Запрошення просто з картки співробітника."],
-    ["Відмітка по QR","На екрані студії в кожного свій QR, який змінюється кожні 10 секунд. Скануєш телефоном – зміна почалася. Фото, зроблене вдома, не спрацює."],
-    ["Зміни й зарплата","Погодинна, за зміну чи оклад – рахується за реальними відмітками."],
-    ["Картки співробітників","Номер з 0001, навички, сильні сторони, цілі та документи, які бачать лише власник і менеджер."]
-  ],
-  "more.t":"Усе інше, що потрібно студії",
-  "more":[
-    ["Подарункові сертифікати","Оформлюються на ім’я клієнта, друкуються або надсилаються в PDF.",1],
-    ["Клубні картки","Silver, Black, Superior зі знижкою. Незабаром – в Apple Wallet і Google Wallet.",0],
-    ["Платежі й аналітика","Динаміка виручки, способи оплати, середній чек – за будь-який період.",0],
-    ["Склад","Хімія, пади, плівка: залишки, мінімуми, інвентаризація.",0],
-    ["Послуги й собівартість","Ціна, тривалість, матеріали й маржа для кожної послуги, з техкартою.",0],
-    ["AI-асистент","Запитайте «Хто був найкращим клієнтом у листопаді?» і отримайте відповідь із графіком.",0],
-    ["WhatsApp, Telegram, Instagram","Усі листування з клієнтами в одному вікні, просто в картці клієнта.",1],
-    ["Онлайн-запис","Клієнти записуються самі на вашій сторінці – запис одразу в календарі.",1],
-    ["Нагадування","Автоматичне повідомлення перед візитом і коли машина готова.",1]
-  ],
-  "soon":"Незабаром",
-  "trust":[
-    ["4 мови","Deutsch, English, Русский, Українська – кожен у команді обирає свою."],
-    ["Телефон, планшет, ПК студії","Працює в браузері й ставиться на екран «Додому» як застосунок."],
-    ["Дані в ЄС","Сервери у Франкфурті. Кожна студія бачить лише свої дані, документи співробітників закриті."]
-  ],
-  "price.t":"Прості тарифи","price.s":"Усі функції в кожному тарифі. Платите лише за розмір команди.",
-  "price.note":"Усі тарифи – 14 днів безкоштовно, без картки. Помісячна оплата, змінити тариф можна будь-коли.",
-  "plan.start":"Start","plan.studio":"Studio","plan.pro":"Pro","plan.pop":"Популярний","plan.month":"/ міс","plan.seats":"до {n} співробітників","plan.cta":"Почати безкоштовно",
-  "plan.features":["Календар і записи","Картки клієнтів і авто","Платежі й аналітика","Сертифікати й клубні картки","Склад і послуги","Відмітка по QR і зарплата","4 мови"],
-  "plan.pro.extra":"Персональна допомога з перенесенням даних",
-  "faq.t":"Часті питання","faq.s":"Залишилося питання? Напишіть нам у <a href=\"{tg}\">Telegram</a> або <a href=\"{ig}\">Instagram</a>.",
-  "faqs":[
-    ["Як працює пробний період?","14 днів з усіма функціями, без картки. Потім обираєте тариф. Дані залишаються – без тарифу їх можна переглядати, але не можна додавати нові записи."],
-    ["Потрібно щось встановлювати?","Ні. Rekordo працює в браузері на телефоні, планшеті й комп’ютері. На телефоні його можна додати на екран «Додому», як застосунок."],
-    ["Чи будуть у співробітників свої логіни?","Так. Кожного запрошуєте з його картки. Роль вирішує, що він бачить: наприклад, співробітник бачить свої зміни, але не виручку."],
-    ["Як QR захищає від обману?","Код на екрані студії змінюється кожні 10 секунд, спрацьовує один раз і лише для того співробітника, для якого створений. Фото чи пересланий код марні."],
-    ["Чи можна перенести дані з Excel, Airtable чи зошита?","Так. Надішліть таблицю – допоможемо імпортувати клієнтів, автомобілі й послуги."],
-    ["Де зберігаються дані?","На серверах у Франкфурті (ЄС). Студії суворо розділені, доступ лише у вашої команди."],
-    ["Які мови є?","Німецька, англійська, російська й українська. Кожен співробітник обирає свою."],
-    ["Що якщо команда виросте?","Змінюєте тариф в один клік. Усі дані залишаються на місці."],
-    ["Чи можна скасувати будь-коли?","Так, оплата помісячна, без мінімального терміну."]
-  ],
-  "end.t":"Ваша студія заслуговує на більше, ніж зошит.","end.s":"Почніть безкоштовно сьогодні – налаштування за один вечір.","end.follow":"Оновлення й поради для студій:",
-  "foot.made":"Зроблено у Відні","foot.imprint":"Impressum","foot.privacy":"Конфіденційність",
-  "meta.title":"Rekordo Detail – CRM для детейлінг-студій"
-}
-};
-const LOCALE = { de: "de-AT", en: "en-GB", ru: "ru-RU", uk: "uk-UA" };
-const LANGS = [["de","DE"],["en","EN"],["ru","RU"],["uk","UA"]];
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const eur = (v, d = 2) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function pickLang() {
-  let saved = null;
-  try { saved = localStorage.getItem("rekordo.language"); } catch (e) {}
-  const q = new URLSearchParams(location.search).get("lang");
-  const cand = [q, saved, ...(navigator.languages || [navigator.language || ""]).map((l) => l.slice(0, 2))];
-  return cand.find((l) => l && T[l]) || "de";
-}
-
-function money(v, lang) {
-  return new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency: "EUR" }).format(v);
-}
-
-function render(lang) {
-  const d = T[lang];
-  document.documentElement.lang = lang;
-  document.title = d["meta.title"];
-  const fill = (s) => s.replace("{p}", money(PLANS[0].price, lang)).replace("{tg}", SOCIAL[2].url).replace("{ig}", SOCIAL[0].url);
-  document.querySelectorAll("[data-i]").forEach((el) => {
-    const v = d[el.dataset.i];
-    if (typeof v !== "string") return;
-    if (el.hasAttribute("data-html")) el.innerHTML = fill(v); else el.textContent = fill(v);
-  });
-  $("#lang").innerHTML = LANGS.map(([c, l]) => `<button type="button" data-l="${c}" aria-pressed="${c === lang}">${l}</button>`).join("");
-  $("#for").innerHTML = d.for.map((x) => `<span>${esc(x)}</span>`).join("");
-  $("#pillars").innerHTML = d.pillars.map(([h, p], i) => `<div class="p3"><div class="num">${i + 1}</div><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></div>`).join("");
-  $("#teamf").innerHTML = d.teamf.map(([h, p]) => `<div><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join("");
-  $("#more").innerHTML = d.more.map(([h, p, soon]) => `<div class="f"><h3>${esc(h)}${soon ? ` <span class="soon">${esc(d.soon)}</span>` : ""}</h3><p>${esc(p)}</p></div>`).join("");
-  $("#trust").innerHTML = d.trust.map(([h, p]) => `<div class="tr"><b>${esc(h)}</b><p>${esc(p)}</p></div>`).join("");
-  $("#plans").innerHTML = PLANS.map((pl) => {
-    const feats = [...d["plan.features"], ...(pl.id === "pro" ? [d["plan.pro.extra"]] : [])];
-    return `<div class="plan${pl.pop ? " pop" : ""}">
-      <div class="top"><b>${esc(d["plan." + pl.id])}</b>${pl.pop ? `<span class="soon">${esc(d["plan.pop"])}</span>` : ""}</div>
-      <div><div class="price">${esc(money(pl.price, lang))} <small>${esc(d["plan.month"])}</small></div>
-      <div class="seats">${esc(d["plan.seats"].replace("{n}", pl.seats))}</div></div>
-      <ul>${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-      <a class="btn${pl.pop ? " main" : ""}" href="${APP}?plan=${pl.id}">${esc(d["plan.cta"])}</a>
-    </div>`;
-  }).join("");
-  $("#faqs").innerHTML = d.faqs.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-  $("#soc").innerHTML = SOCIAL.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.icon}${s.name}</a>`).join("");
-  document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP; });
-  $("#today").textContent = new Date().toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long" });
-}
-
-/* decorative QR-like pattern with finder squares (illustration only) */
-function qrPattern(svg, seed) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  let out = "";
-  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#0a0a0b"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#0a0a0b"/>`;
-  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
-    const inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
-    if (!inF && rnd() > 0.52) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0a0a0b"/>`;
-  }
-  svg.innerHTML = out + finder(0, 0) + finder(18, 0) + finder(0, 18);
-}
-let seed = 7;
-const allQr = [$("#qr"), ...document.querySelectorAll("svg.q")];
-const drawQr = () => { seed += 101; allQr.forEach((el, i) => qrPattern(el, seed * (i + 3))); };
-drawQr();
-const tickTimer = setInterval(drawQr, 10000);
-
-const clock = () => { $("#clock").textContent = new Date().toLocaleTimeString(LOCALE[document.documentElement.lang] || "de-AT", { hour: "2-digit", minute: "2-digit" }); };
-const clockTimer = setInterval(clock, 15000);
-
+/* links */
+$$("[data-app]").forEach((a) => (a.href = APP));
+$("#fromPrice").textContent = eur(PLANS[1].price);
 $("#yr").textContent = new Date().getFullYear();
-$("#lang").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-l]");
-  if (!b) return;
-  try { localStorage.setItem("rekordo.language", b.dataset.l); } catch (err) {}
-  render(b.dataset.l);
-  clock();
+$("#faqTg").href = SOCIAL[2].url; $("#faqIg").href = SOCIAL[0].url;
+$("#soc").innerHTML = SOCIAL.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.icon}${s.name}</a>`).join("");
+
+/* nav border on scroll */
+const nav = $("#nav");
+addEventListener("scroll", () => nav.classList.toggle("sc", scrollY > 8), { passive: true });
+
+/* marquee */
+const mqRow = SERVICES.map((s) => `<span>${s}</span>`).join("");
+$("#mq").innerHTML = mqRow + mqRow;
+
+/* reveal */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .14 });
+$$(".rv").forEach((el) => io.observe(el));
+
+/* clock */
+const clock = () => ($("#clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+clock(); setInterval(clock, 15000);
+
+/* ---------- QR-like pattern (illustration only) ---------- */
+function qr(svg, seed) {
+  let s = seed % 2147483647 || 1;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const F = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#09090b"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#09090b"/>`;
+  let o = "";
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)) continue;
+    if (rnd() > .52) o += `<rect x="${x}" y="${y}" width="1" height="1" fill="#09090b"/>`;
+  }
+  svg.innerHTML = o + F(0, 0) + F(18, 0) + F(0, 18);
+}
+$$("svg.qr").forEach((el) => qr(el, +el.dataset.seed * 7919));
+
+/* ---------- hero: studio floor ---------- */
+const BAYS = [
+  { car: "Rolls-Royce Cullinan", plate: "ZT-901-K", job: "Ceramic coating 5 yrs", who: "Martin", p: 0.62 },
+  { car: "Porsche 911 GT3", plate: "GV-482-R", job: "PPF front + headlights", who: "Jonas", p: 0.18 },
+  { car: "Mercedes-AMG G 63", plate: "N-330-XL", job: "Interior deep clean", who: "Sara", p: 0.9 },
+];
+const status = (p) => (p >= 1 ? ["ready", "Ready for pickup"] : p > 0.04 ? ["work", "In progress"] : ["", "Arrived"]);
+$("#bays").innerHTML = BAYS.map((b, i) => `<div class="bay"><div class="no"><small>BAY</small>0${i + 1}</div>
+  <div><div class="car">${b.car}<span class="plate">${b.plate}</span></div><div class="sub">${b.job} · ${b.who}</div></div>
+  <span class="pill"></span><div class="prog"><i></i></div></div>`).join("");
+function paintBays() {
+  $$(".bay").forEach((el, i) => {
+    const b = BAYS[i], [cls, txt] = status(b.p), pill = $(".pill", el);
+    pill.className = "pill " + cls; pill.textContent = txt;
+    $(".prog i", el).style.width = Math.min(b.p, 1) * 100 + "%";
+  });
+}
+paintBays();
+if (!reduce) setInterval(() => {
+  BAYS.forEach((b) => { b.p = b.p >= 1.25 ? 0 : b.p + 0.035 + Math.random() * 0.03; });
+  paintBays();
+}, 1400);
+
+/* ---------- inside: calendar ---------- */
+const STAFF = [["Martin", "MA"], ["Jonas", "JO"], ["Sara", "SA"]];
+const HOURS = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17"];
+const EV = [ // [col, startHour, hours, title, car, lime?, new?]
+  [0, 8.5, 5, "Ceramic coating 5 yrs", "Rolls-Royce Cullinan", 1],
+  [0, 14, 2.5, "Ceramic maintenance", "Bentley Continental GT"],
+  [1, 8, 3.5, "PPF front + headlights", "Porsche 911 GT3", 1],
+  [1, 12.5, 2, "Window tint 15 %", "Audi RS6 Avant", 0, 1],
+  [2, 9, 2, "Interior deep clean", "Mercedes-AMG G 63"],
+  [2, 12, 1.5, "Hand wash + wax", "Range Rover SV"],
+  [2, 14.5, 2, "Ozone + leather care", "Ferrari Roma", 1],
+];
+const ROW = 42;
+let calHtml = `<div></div>` + STAFF.map(([n, a]) => `<div class="hd"><span class="av">${a}</span>${n}</div>`).join("");
+HOURS.forEach((h, i) => { calHtml += `<div class="tm" style="grid-row:${i + 2};grid-column:1">${h}:00</div>`; });
+STAFF.forEach((_, c) => {
+  calHtml += `<div class="col" style="grid-column:${c + 2}">` + EV.filter((e) => e[0] === c).map((e) =>
+    `<div class="ev${e[5] ? " l" : ""}${e[6] ? " new" : ""}" style="top:${(e[1] - 8) * ROW + 2}px;height:${e[2] * ROW - 6}px"><b>${e[3]}</b><span>${e[4]}</span></div>`).join("") + `</div>`;
 });
-render(pickLang());
-clock();
+$("#cal").innerHTML = calHtml;
+
+/* ---------- inside: tabs ---------- */
+const tabs = $$(".tab"), panes = $$(".pane"), sideItems = $$(".side [data-s]");
+let cur = 0, auto = !reduce, timer;
+function show(i, user) {
+  cur = i;
+  tabs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i); const b = $(".bar", t); b.classList.remove("run"); });
+  panes.forEach((p, k) => p.classList.toggle("on", k === i));
+  sideItems.forEach((s) => s.classList.toggle("on", +s.dataset.s === i));
+  if (user) auto = false;
+  clearTimeout(timer);
+  if (auto) {
+    const b = $(".bar", tabs[i]); void b.offsetWidth; b.classList.add("run");
+    timer = setTimeout(() => show((i + 1) % tabs.length), 7000);
+  }
+}
+tabs.forEach((t, i) => t.addEventListener("click", () => show(i, true)));
+const insIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { show(cur); insIO.disconnect(); } }, { threshold: .3 });
+insIO.observe($(".ins"));
+
+/* ---------- team: kiosk ---------- */
+const TEAM = [["Martin", "In since 07:58", 1], ["Jonas", "In since 08:41", 1], ["Sara", "Not in yet"], ["Noor", "Not in yet"], ["Bram", "Day off"], ["Ilya", "Not in yet"]];
+$("#qgrid").innerHTML = TEAM.map(([n, s, on]) => `<div class="qt${on ? " in" : ""}"><svg class="kq" viewBox="0 0 25 25"></svg><b>${n}</b><small>${s}</small></div>`).join("");
+let tick = 10, round = 1;
+const kq = $$(".kq"), ring = $("#ringFg");
+const drawKiosk = () => kq.forEach((el, i) => qr(el, (round * 131 + i * 977) * 48271));
+drawKiosk();
+const paintRing = () => { ring.style.strokeDashoffset = 138.2 * (1 - tick / 10); $("#ringN").textContent = tick; };
+paintRing();
+if (!reduce) setInterval(() => {
+  tick -= 1;
+  if (tick <= 0) {
+    tick = 10; round += 1;
+    kq.forEach((el) => el.classList.add("fl"));
+    setTimeout(() => { drawKiosk(); kq.forEach((el) => el.classList.remove("fl")); }, 220);
+  }
+  paintRing();
+}, 1000);
+
+/* ---------- payments: bars + donut ---------- */
+const WEEKS = [4.1, 4.8, 3.9, 5.2, 5.6, 4.7, 6.1, 5.4, 6.3, 5.9, 6.8, 6.2, 7.1, 5.8];
+const max = Math.max(...WEEKS);
+$("#bars").innerHTML = WEEKS.map((v, i) => `<i style="height:${(v / max) * 100}%;transition-delay:${i * 40}ms" title="€${(v * 1000).toLocaleString("en-GB")}"></i>`).join("");
+const METHODS = [["Card", 58], ["Bank transfer", 24], ["Cash", 11], ["Gift certificate", 7]];
+const SHADE = [1, .62, .38, .2];
+const TOTAL = 24380;
+const R1 = 96, R0 = 62;
+const pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+let a0 = -Math.PI / 2, dHtml = "";
+METHODS.forEach(([n, pc], i) => {
+  const a1 = a0 + (pc / 100) * Math.PI * 2, gap = 0.018, s = a0 + gap, e = a1 - gap, big = e - s > Math.PI ? 1 : 0;
+  const [x1, y1] = pt(R1, s), [x2, y2] = pt(R1, e), [x3, y3] = pt(R0, e), [x4, y4] = pt(R0, s);
+  const mid = (a0 + a1) / 2;
+  dHtml += `<path data-i="${i}" data-dx="${(Math.cos(mid) * 8).toFixed(1)}" data-dy="${(Math.sin(mid) * 8).toFixed(1)}" fill="rgb(163 255 18 / ${SHADE[i]})" d="M${x1},${y1}A${R1},${R1} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${R0},${R0} 0 ${big} 0 ${x4},${y4}Z"/>`;
+  a0 = a1;
+});
+const donut = $("#donut");
+donut.innerHTML = dHtml;
+$("#leg").innerHTML = METHODS.map(([n, pc], i) => `<button type="button" data-i="${i}"><i style="background:rgb(163 255 18 / ${SHADE[i]})"></i>${n}<span>${pc} %</span></button>`).join("");
+const paths = $$("path", donut);
+function hi(i) {
+  paths.forEach((p, k) => {
+    const on = k === i;
+    p.style.transform = on ? `translate(${p.dataset.dx}px,${p.dataset.dy}px) scale(1.03)` : "";
+    p.style.filter = on ? "drop-shadow(0 10px 14px rgb(0 0 0 / .45)) drop-shadow(0 0 12px rgb(163 255 18 / .25))" : "";
+    p.style.opacity = i == null || on ? 1 : .45;
+  });
+  $("#dVal").textContent = i == null ? eur(TOTAL, 0) : eur(Math.round(TOTAL * METHODS[i][1] / 100), 0);
+  $("#dLab").textContent = i == null ? "all methods" : `${METHODS[i][0]} · ${METHODS[i][1]} %`;
+}
+[...paths, ...$$("#leg button")].forEach((el) => {
+  el.addEventListener("mouseenter", () => hi(+el.dataset.i));
+  el.addEventListener("focus", () => hi(+el.dataset.i));
+  el.addEventListener("mouseleave", () => hi(null));
+  el.addEventListener("blur", () => hi(null));
+});
+
+/* ---------- calculator ---------- */
+const cS = $("#cStaff"), cC = $("#cCars"), cT = $("#cTicket");
+function fillRange(el) { el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min)) * 100 + "%"); }
+function calc() {
+  [cS, cC, cT].forEach(fillRange);
+  const staff = +cS.value, cars = +cC.value, ticket = +cT.value;
+  const plan = PLANS.find((p) => p.price && staff <= parseInt(p.seats.replace(/\D+/g, ""), 10)) || PLANS[3];
+  const perCar = plan.price / cars;
+  $("#oStaff").textContent = staff;
+  $("#oCars").textContent = cars;
+  $("#oTicket").textContent = eur(ticket, 0);
+  $("#rPlan").textContent = `${plan.name} · ${plan.seats}`;
+  $("#rMonth").textContent = eur(plan.price);
+  const share = (perCar / ticket) * 100;
+  $("#rShare").textContent = (share < 0.1 ? "< 0.1" : share.toFixed(share < 1 ? 2 : 1)) + " %";
+  const months = Math.floor(ticket / plan.price);
+  $("#rCover").textContent = months >= 1 ? `${months} month${months === 1 ? "" : "s"}` : "part of a month";
+  $("#rCar").textContent = eur(perCar);
+}
+[cS, cC, cT].forEach((el) => el.addEventListener("input", calc));
+calc();
+
+/* ---------- pricing ---------- */
+$("#plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}">${p.hot ? '<span class="badge">Most popular</span>' : ""}
+  <h3>${p.name}</h3><div class="de">${p.desc}</div>
+  <div class="pr">${p.price ? eur(p.price) : "€0"}<small>${p.per || "/ month"}</small></div>
+  <div class="seats">${p.seats}</div>
+  <ul>${p.feats.map((f) => `<li>${f}</li>`).join("")}</ul>
+  <a class="btn${p.hot || !p.price ? " go" : ""}" href="${APP}${p.price ? "?plan=" + p.id : ""}">${p.cta}</a></div>`).join("");
+
+/* ---------- faq ---------- */
+$("#faqs").innerHTML = FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("");
 }
 </script>
 </body>
