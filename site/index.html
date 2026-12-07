@@ -69,7 +69,7 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
   <div class="wrap">
     <a class="brand" href="#top"><img src="logo.svg" alt="">Rekordo <span>Detail</span></a>
     <nav aria-label="Sections">
-      <a href="#inside">Inside</a><a href="#team">Team</a><a href="#money">Payments</a><a href="#calc">Calculator</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      <a href="#inside">Inside</a><a href="#team">Team</a><a href="#money">Payments</a><a href="#calc">Your plan</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     </nav>
     <div class="r"><a class="btn login" data-app>Log in</a><a class="btn go" data-app>Try free</a></div>
   </div>
@@ -468,7 +468,18 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 
 <!-- ================= CALCULATOR ================= -->
 <style>
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:48px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px;align-items:center}
+.pk{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:22px 24px;filter:grayscale(1);opacity:.42;transform:scale(.92);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,filter .35s,border-color .35s,box-shadow .35s}
+.pk:hover{opacity:.7}
+.pk:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.pk.on{filter:none;opacity:1;transform:none;border-color:var(--lime);background:linear-gradient(170deg,#1b2210,var(--panel) 60%);box-shadow:0 30px 70px -36px rgb(163 255 18 / .45)}
+.pk .nm{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 20px/1 var(--fd)}
+.pk .nm i{font:600 11px/1 Inter;font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--lime);color:var(--limeink);opacity:0;transition:opacity .3s}
+.pk.on .nm i{opacity:1}
+.pk .pp{font:800 clamp(30px,3.2vw,40px)/1 var(--fd);letter-spacing:-.04em;margin-top:16px}
+.pk .pp small{font:500 13px Inter;color:var(--dim);letter-spacing:0;margin-left:4px}
+.pk .st{font:600 13px/1 var(--fm);color:var(--lime);margin-top:10px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px}
 .cbox{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:clamp(22px,3vw,34px)}
 .fld{margin-bottom:30px}
 .fld:last-child{margin-bottom:0}
@@ -477,30 +488,34 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lime) var(--p,50%),var(--panel2) var(--p,50%));outline-offset:6px;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--lime);box-shadow:0 2px 10px #0008}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--lime)}
-.res{background:linear-gradient(160deg,#171a12,#111113 60%);display:flex;flex-direction:column}
-.res .row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
-.res .row:first-child{border-top:0;padding-top:0}
-.res .row b{font:600 15px/1.2 var(--fm);text-align:right}
-.res .tot{margin-top:auto;padding-top:22px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:end;gap:12px}
-.res .tot .big{font:800 clamp(44px,5vw,64px)/1 var(--fd);letter-spacing:-.04em;color:var(--lime)}
-.res .note{margin-top:16px;font-size:13.5px;color:var(--mute)}
+.res{background:linear-gradient(160deg,#171a12,#111113 60%);display:flex;flex-direction:column;justify-content:center}
+.res .lbl{font-size:15px;color:var(--mute)}
+.res .big{font:800 clamp(64px,8vw,112px)/1 var(--fd);letter-spacing:-.05em;color:var(--lime);margin-top:10px}
+.res .big small{font:600 clamp(18px,1.8vw,24px) Inter;color:var(--mute);letter-spacing:0;margin-left:8px}
+.res .sum{font-size:16px;color:#d4d4d8;margin-top:18px;max-width:42ch}
+.res .sum b{color:var(--ink)}
+.res .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.res .facts div{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgb(0 0 0 / .2)}
+.res .facts b{display:block;font:600 18px/1.1 var(--fm)}
+.res .facts span{display:block;font-size:12.5px;color:var(--dim);margin-top:6px}
 @media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pk{padding:14px 12px;border-radius:16px}.pk .nm{font-size:16px}.pk .nm i{display:none}.pk .pp{font-size:22px;margin-top:10px}.pk .pp small{display:none}.pk .st{font-size:11px}}
 </style>
 <section id="calc">
   <div class="wrap">
-    <div class="rv"><div class="kick">Calculator</div><h2>What Rekordo costs <span class="lime">per car.</span></h2><p class="lead">Move the numbers to match your studio. The plan is picked from the size of your team.</p></div>
+    <div class="rv"><div class="kick">Your plan</div><h2>Pick a plan. <span class="lime">See what it costs per car.</span></h2><p class="lead">Choose a plan or set your team size, then add your cars and average ticket. Rekordo usually comes out at less than a euro per car.</p></div>
+    <div class="pick rv" id="pick" role="radiogroup" aria-label="Plans"></div>
     <div class="calc rv">
       <div class="cbox">
         <div class="fld"><label for="cStaff">People on the team <output id="oStaff"></output></label><input id="cStaff" type="range" min="1" max="25" step="1" value="4"></div>
-        <div class="fld"><label for="cCars">Cars a month <output id="oCars"></output></label><input id="cCars" type="range" min="10" max="300" step="5" value="60"></div>
-        <div class="fld"><label for="cTicket">Average ticket <output id="oTicket"></output></label><input id="cTicket" type="range" min="50" max="1500" step="10" value="260"></div>
+        <div class="fld"><label for="cCars">Cars a month <output id="oCars"></output></label><input id="cCars" type="range" min="10" max="300" step="5" value="50"></div>
+        <div class="fld"><label for="cTicket">Average ticket <output id="oTicket"></output></label><input id="cTicket" type="range" min="50" max="1500" step="10" value="180"></div>
       </div>
       <div class="cbox res" aria-live="polite">
-        <div class="row"><span>Your plan</span><b id="rPlan"></b></div>
-        <div class="row"><span>Per month</span><b id="rMonth"></b></div>
-        <div class="row"><span>Share of an average ticket</span><b id="rShare"></b></div>
-        <div class="row"><span>One returning client pays for</span><b id="rCover"></b></div>
-        <div class="tot"><span>Rekordo per car<br><small style="color:var(--dim)">plan price ÷ cars a month</small></span><span class="big mono" id="rCar"></span></div>
+        <div class="lbl">With <b id="rPlan" style="color:var(--ink)"></b> you pay</div>
+        <div class="big mono"><span id="rCar"></span><small>per car</small></div>
+        <p class="sum" id="rSum"></p>
+        <div class="facts"><div><b id="rMonth"></b><span>a month for the whole team</span></div><div><b id="rShare"></b><span>of an average ticket</span></div></div>
       </div>
     </div>
   </div>
@@ -814,25 +829,39 @@ function hi(i) {
   el.addEventListener("blur", () => hi(null));
 });
 
-/* ---------- calculator ---------- */
-const cS = $("#cStaff"), cC = $("#cCars"), cT = $("#cTicket");
+/* ---------- calculator: pick a plan, see the cost per car ---------- */
+const PAID = PLANS.filter((p) => p.price);
+const seatsOf = (p) => parseInt(p.seats.replace(/\D+/g, ""), 10);
+const cS = $("#cStaff"), cC = $("#cCars"), cT = $("#cTicket"), pick = $("#pick");
+pick.innerHTML = PAID.map((p, i) => `<button class="pk" type="button" role="radio" data-i="${i}">
+  <div class="nm">${p.name}<i>Your plan</i></div><div class="pp">${eur(p.price)}<small>/ month</small></div><div class="st">${p.seats}</div></button>`).join("");
+const pks = $$(".pk", pick);
+const planFor = (staff) => PAID.findIndex((p) => staff <= seatsOf(p));
 function fillRange(el) { el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min)) * 100 + "%"); }
 function calc() {
   [cS, cC, cT].forEach(fillRange);
   const staff = +cS.value, cars = +cC.value, ticket = +cT.value;
-  const plan = PLANS.find((p) => p.price && staff <= parseInt(p.seats.replace(/\D+/g, ""), 10)) || PLANS[3];
-  const perCar = plan.price / cars;
+  const i = Math.max(0, planFor(staff)), plan = PAID[i], perCar = plan.price / cars;
+  pks.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-checked", k === i); });
   $("#oStaff").textContent = staff;
   $("#oCars").textContent = cars;
   $("#oTicket").textContent = eur(ticket, 0);
-  $("#rPlan").textContent = `${plan.name} · ${plan.seats}`;
+  $("#rPlan").textContent = plan.name;
+  $("#rCar").textContent = eur(perCar);
   $("#rMonth").textContent = eur(plan.price);
   const share = (perCar / ticket) * 100;
   $("#rShare").textContent = (share < 0.1 ? "< 0.1" : share.toFixed(share < 1 ? 2 : 1)) + " %";
   const months = Math.floor(ticket / plan.price);
-  $("#rCover").textContent = months >= 1 ? `${months} month${months === 1 ? "" : "s"}` : "part of a month";
-  $("#rCar").textContent = eur(perCar);
+  $("#rSum").innerHTML = `${eur(plan.price)} a month spread over ${cars} cars. ` + (months >= 1
+    ? `A single returning client at ${eur(ticket, 0)} pays for <b>${months} month${months === 1 ? "" : "s"}</b> of Rekordo.`
+    : `Two returning clients pay for a month of Rekordo.`);
 }
+pks.forEach((b, i) => b.addEventListener("click", () => {
+  // keep the team size inside the chosen plan's range
+  const lo = i === 0 ? 1 : seatsOf(PAID[i - 1]) + 1, hi = seatsOf(PAID[i]);
+  cS.value = Math.min(Math.max(+cS.value, lo), hi);
+  calc();
+}));
 [cS, cC, cT].forEach((el) => el.addEventListener("input", calc));
 calc();
 
