@@ -1,6 +1,6 @@
 # Rekordo Detail — website
 
-Static product site for Rekordo Detail. No build step: `index.html` + icons.
+Static product site for Rekordo Detail. No build step: `index.html` + icons. `sw.js` only retires the old service worker from when the CRM lived at the root — keep it.
 
 - English only, written for studios in the Netherlands (EUR, Dutch plates in the drawings).
 - Edit links in one place at the top of the script: `APP` (the CRM), `SOCIAL` (Instagram, TikTok, Telegram), `PLANS` (prices, staff limits, plan texts), `FAQ`, `SERVICES`.
