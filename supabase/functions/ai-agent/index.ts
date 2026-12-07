@@ -1,0 +1,495 @@
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+const TABLES = [
+  "appointments",
+  "clients",
+  "vehicles",
+  "services",
+  "staff",
+  "shifts",
+  "payments",
+  "client_cards",
+  "client_certificates",
+  "client_visits_archive",
+  "warehouse_items",
+];
+
+type JsonRecord = Record<string, unknown>;
+
+interface ToolCall {
+  id: string;
+  function?: {
+    name?: string;
+    arguments?: string;
+  };
+}
+
+interface AiMessage {
+  role: string;
+  content: unknown;
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
+}
+
+interface AgentOutput {
+  role: "assistant";
+  content: string;
+  charts?: ReturnType<typeof normalizeChart>[];
+  pdfReport?: ReturnType<typeof normalizePdfReport>;
+}
+
+const asRecord = (value: unknown): JsonRecord =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
+
+const findEmbeddedAgentJson = (
+  text: string,
+): { parsed: JsonRecord; raw: string } | null => {
+  for (
+    let start = text.indexOf("{");
+    start !== -1;
+    start = text.indexOf("{", start + 1)
+  ) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+
+    for (let i = start; i < text.length; i++) {
+      const char = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (char === "\\") escaped = true;
+        else if (char === '"') inString = false;
+        continue;
+      }
+      if (char === '"') inString = true;
+      else if (char === "{") depth += 1;
+      else if (char === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          const raw = text.slice(start, i + 1);
+          try {
+            const parsed = asRecord(JSON.parse(raw));
+            if (
+              "content" in parsed ||
+              "charts" in parsed ||
+              "pdfReport" in parsed
+            )
+              return { parsed, raw };
+          } catch {
+            break;
+          }
+        }
+      }
+    }
+  }
+  return null;
+};
+
+const SCHEMA_DESCRIPTION = `
+Database schema (Postgres / Supabase). Use the query_database tool to read data.
+
+- clients(id, name, phone, email, customer_id, tags[], special_notes, communication_language, nationality, city, date_of_birth, occupation, hobbies[], interests[], payment_preferences, preferred_time, preferred_temperature, preferred_music, favorite_coffee, favorite_tea, favorite_water, messenger_app, messenger_username, created_at)
+- vehicles(id, owner_id->clients.id, brand, model, year, color, license_plate, vin, mileage, fuel_type, transmission, body_protection, photos[], notes, created_at)
+- staff(id, name, phone, email, position, job_position, role, hourly_rate, daily_rate, monthly_salary, payment_type, date_of_employment, skills[], personality_traits_positive[], personality_traits_negative[], profile_photo, created_at)
+- shifts(id, staff_id->staff.id, shift_date, start_time, end_time, created_at)
+- services(id, name, category, price, duration_minutes, duration_min, description, materials, cost_breakdown, created_at)
+- appointments(id, client_id->clients.id, vehicle_id->vehicles.id, service_id->services.id, staff_id->staff.id, service_type, scheduled_date, start_time, end_time, status, readiness_status, payment_method, price, estimated_cost, actual_cost, special_instructions, car_protection, service_photos[], created_at)
+- payments(id, appointment_id->appointments.id, amount, payment_method, payment_date, created_at)
+- client_cards(id, client_id->clients.id, card_type, discount_percentage, created_at)
+- client_certificates(id, client_id->clients.id, certificate_number, amount, appointments, created_at)
+- client_visits_archive(id, client_id->clients.id, service_type, cost, visit_date, created_at)
+- warehouse_items(id, name, category, quantity, unit, min_stock_level, low_stock_at, cost_per_unit, supplier, created_at)
+- client_stats(id, name, phone, email, total_appointments, total_spent)  -- view, revenue from payments
+All rows you can see already belong to the current business; never filter by org_id yourself.
+`;
+
+const normalizeChart = (value: unknown) => {
+  const chart = asRecord(value);
+  return {
+    title: String(chart.title || "Analytics"),
+    type: chart.type === "pie" ? "pie" : "bar",
+    data: Array.isArray(chart.data)
+      ? chart.data
+          .slice(0, 12)
+          .map((item) => {
+            const row = asRecord(item);
+            return {
+              name: String(row.name ?? row.label ?? "Item"),
+              value: Number(row.value ?? 0),
+            };
+          })
+          .filter((row) => Number.isFinite(row.value))
+      : [],
+  };
+};
+
+const normalizePdfReport = (value: unknown) => {
+  const report = asRecord(value);
+  return {
+    title: String(report.title || "Business Report"),
+    subtitle: String(report.subtitle || "Generated by AI Agent"),
+    metrics: Array.isArray(report.metrics)
+      ? report.metrics.slice(0, 8).map((item) => {
+          const metric = asRecord(item);
+          return {
+            label: String(metric.label || "Metric"),
+            value: String(metric.value ?? "-"),
+          };
+        })
+      : [],
+    paymentBreakdown: Array.isArray(report.paymentBreakdown)
+      ? report.paymentBreakdown.slice(0, 12).map((item) => {
+          const payment = asRecord(item);
+          return {
+            method: String(payment.method || "Unknown"),
+            amount: Number(payment.amount || 0),
+            count: Number(payment.count || 0),
+          };
+        })
+      : undefined,
+    additionalData: Array.isArray(report.additionalData)
+      ? report.additionalData.slice(0, 8).map((item) => {
+          const section = asRecord(item);
+          return {
+            headers: Array.isArray(section.headers)
+              ? section.headers.slice(0, 8).map(String)
+              : [],
+            rows: Array.isArray(section.rows)
+              ? section.rows
+                  .slice(0, 30)
+                  .map((row) =>
+                    Array.isArray(row)
+                      ? row.slice(0, 8).map((cell) => String(cell ?? ""))
+                      : [],
+                  )
+              : [],
+          };
+        })
+      : undefined,
+    filename: report.filename ? String(report.filename) : undefined,
+  };
+};
+
+async function runQuery(
+  // deno-lint-ignore no-explicit-any
+  supabase: SupabaseClient<any>,
+  sql: string,
+) {
+  // Try a generic RPC first; if missing, parse a simple SELECT and run via PostgREST.
+  const rpc = await supabase.rpc("execute_sql", { query: sql });
+  if (!rpc.error) return rpc.data;
+
+  // Fallback: simple parser for: SELECT <cols> FROM <table> [WHERE ...] [ORDER BY ...] [LIMIT n]
+  const trimmed = sql.trim().replace(/;$/, "");
+  const m = trimmed.match(
+    /^select\s+([\s\S]+?)\s+from\s+([a-zA-Z_]+)(?:\s+(?:where|order|limit)[\s\S]*)?$/i,
+  );
+  if (!m)
+    throw new Error(`Cannot execute query. RPC error: ${rpc.error.message}`);
+  const cols = m[1].trim();
+  const table = m[2];
+  if (!TABLES.includes(table)) throw new Error(`Unknown table: ${table}`);
+
+  let q = supabase.from(table).select(cols === "*" ? "*" : cols);
+  const limitMatch = trimmed.match(/limit\s+(\d+)/i);
+  q = q.limit(limitMatch ? parseInt(limitMatch[1]) : 200);
+  const orderMatch = trimmed.match(/order\s+by\s+([a-zA-Z_]+)(\s+desc)?/i);
+  if (orderMatch) q = q.order(orderMatch[1], { ascending: !orderMatch[2] });
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS")
+    return new Response(null, { headers: corsHeaders });
+
+  try {
+    const body = await req.json();
+    const { messages, image } = body;
+    // Niche hint sent by the app (e.g. "premium car detailing studio"); capped to keep the prompt small.
+    const nicheContext =
+      typeof body.context === "string" ? body.context.slice(0, 500) : "";
+
+    // Any OpenAI-compatible chat-completions endpoint (OpenAI, OpenRouter, Gemini OpenAI mode, …).
+    const AI_API_URL =
+      Deno.env.get("AI_API_URL") ?? "https://openrouter.ai/api/v1/chat/completions";
+    const AI_API_KEY = Deno.env.get("AI_API_KEY");
+    const AI_MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-2.5-flash";
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+
+    if (!AI_API_KEY) throw new Error("AI_API_KEY not configured");
+    if (!messages || !Array.isArray(messages))
+      throw new Error("Invalid messages format");
+
+    // Act as the signed-in user: every query goes through RLS and only sees their organization.
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Not authenticated" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      return new Response(JSON.stringify({ error: "Not authenticated" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: orgId } = await supabase.rpc("current_org_id");
+    const { data: org } = await supabase
+      .from("organizations")
+      .select("name, currency")
+      .eq("id", orgId)
+      .maybeSingle();
+    const currency = org?.currency ?? "EUR";
+
+    const tools = [
+      {
+        type: "function",
+        function: {
+          name: "query_database",
+          description:
+            "Run a read-only SQL SELECT query against the business Postgres database to answer questions about clients, vehicles, appointments, payments, staff, shifts, services, warehouse, etc. Only SELECT statements allowed. Always add LIMIT when listing rows.",
+          parameters: {
+            type: "object",
+            properties: {
+              sql: {
+                type: "string",
+                description:
+                  "A single Postgres SELECT statement. Tables: " +
+                  TABLES.join(", "),
+              },
+            },
+            required: ["sql"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "list_tables",
+          description: "List available database tables and their key columns.",
+          parameters: { type: "object", properties: {} },
+        },
+      },
+    ];
+
+    const systemPrompt = `You are the AI assistant inside Rekordo, the CRM of "${org?.name ?? "this business"}". ${nicheContext} You can answer ANY question about the business by querying the database. Answer in the language the user writes in.
+
+${SCHEMA_DESCRIPTION}
+
+Rules:
+- For any business/data question (revenue, top clients, schedules, staff salary, payments, vehicles, services, inventory, etc.), call query_database with a Postgres SELECT.
+- Use JOINs and aggregations (SUM, COUNT, AVG, GROUP BY) as needed.
+- Always add reasonable LIMITs (e.g. LIMIT 50) when listing rows.
+- Never write/modify data (no INSERT/UPDATE/DELETE).
+- You are not limited to text. When the user asks for analytics, charts, breakdowns, comparisons, reports, PDFs, exports, or visual summaries, return structured chart and/or PDF data with the answer.
+- After getting results, summarize them clearly and conversationally. Format money in ${currency} and dates in a readable way.
+- REVENUE / MONEY RULES (critical): Total revenue, client spending, service revenue and any monetary metric MUST be computed from payments.amount (SUM), NOT from appointments.price (which is often NULL). Join payments -> appointments to attribute revenue to a client/service/staff. The sum of paymentBreakdown amounts MUST equal Total Revenue in metrics — never let them disagree. If payments exist, Total Revenue is never $0.
+- For period filters (e.g. "May 2026"), filter payments by payment_date within that month.
+- If a query returns nothing, say so plainly.
+- You may also help create appointments from car images (identify make/model/license plate).
+- Final response must be a JSON object only, no markdown fences, shaped like:
+{"role":"assistant","content":"short natural language answer","charts":[{"title":"Chart title","type":"bar","data":[{"name":"Label","value":123}]}],"pdfReport":{"title":"Report title","subtitle":"Period","metrics":[{"label":"Total revenue","value":"€123"}],"paymentBreakdown":[{"method":"Cash","amount":123,"count":2}],"additionalData":[{"headers":["Column"],"rows":[["Value"]]}],"filename":"may-2026-report"}}
+- Omit charts or pdfReport when not useful. Include pdfReport whenever the user asks to generate a PDF/report/export.
+- Today's date: ${new Date().toISOString().slice(0, 10)}.`;
+
+    const aiMessages: AiMessage[] = [
+      { role: "system", content: systemPrompt },
+      ...(messages as AiMessage[]),
+    ];
+
+    if (image && aiMessages[aiMessages.length - 1]?.role === "user") {
+      const last = aiMessages[aiMessages.length - 1];
+      last.content = [
+        {
+          type: "text",
+          text: typeof last.content === "string" ? last.content : "",
+        },
+        { type: "image_url", image_url: { url: image } },
+      ];
+    }
+
+    // Tool-calling loop
+    for (let step = 0; step < 6; step++) {
+      const response = await fetch(
+        AI_API_URL,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${AI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: AI_MODEL,
+            messages: aiMessages,
+            tools,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("AI provider error:", response.status, errorText);
+        if (response.status === 429)
+          throw new Error("Rate limit exceeded. Please try again later.");
+        if (response.status === 402)
+          throw new Error(
+            "AI credits exhausted. Please add credits to continue.",
+          );
+        throw new Error(`AI gateway error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const msg = data.choices[0].message;
+      aiMessages.push(msg);
+
+      const toolCalls = msg.tool_calls;
+      if (!toolCalls || toolCalls.length === 0) {
+        let output: AiMessage | AgentOutput = msg;
+        if (typeof msg.content === "string") {
+          const contentToParse = msg.content
+            .trim()
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/```$/i, "")
+            .trim();
+
+          try {
+            const parsed = asRecord(JSON.parse(contentToParse));
+            const contentText = String(parsed.content || msg.content);
+            const nested = findEmbeddedAgentJson(contentText);
+            const nestedParsed = nested?.parsed ?? {};
+            const chartSource = parsed.charts ?? nestedParsed.charts;
+            const pdfSource = parsed.pdfReport ?? nestedParsed.pdfReport;
+            output = {
+              role: "assistant",
+              content: String(
+                nestedParsed.content ||
+                  (nested
+                    ? contentText.replace(nested.raw, "").trim()
+                    : contentText) ||
+                  "Your report is ready.",
+              ),
+              charts: Array.isArray(chartSource)
+                ? chartSource
+                    .map(normalizeChart)
+                    .filter((chart) => chart.data.length > 0)
+                : undefined,
+              pdfReport: pdfSource ? normalizePdfReport(pdfSource) : undefined,
+            };
+          } catch {
+            const embedded = findEmbeddedAgentJson(msg.content);
+            if (embedded) {
+              const parsed = embedded.parsed;
+              output = {
+                role: "assistant",
+                content: String(
+                  parsed.content ||
+                    msg.content.replace(embedded.raw, "").trim() ||
+                    "Your report is ready.",
+                ),
+                charts: Array.isArray(parsed.charts)
+                  ? parsed.charts
+                      .map(normalizeChart)
+                      .filter((chart) => chart.data.length > 0)
+                  : undefined,
+                pdfReport: parsed.pdfReport
+                  ? normalizePdfReport(parsed.pdfReport)
+                  : undefined,
+              };
+            } else {
+              output = { role: "assistant", content: msg.content };
+            }
+          }
+        }
+
+        return new Response(JSON.stringify(output), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      for (const call of toolCalls) {
+        const name = call.function?.name;
+        let args: JsonRecord = {};
+        try {
+          args = asRecord(JSON.parse(call.function?.arguments || "{}"));
+        } catch {
+          args = {};
+        }
+        let result: unknown;
+        try {
+          if (name === "list_tables") {
+            result = { tables: TABLES, schema: SCHEMA_DESCRIPTION };
+          } else if (name === "query_database") {
+            const sql = String(args.sql || "").trim();
+            if (
+              !/^(select|with)\s/i.test(sql) ||
+              /;\s*\S/.test(sql) ||
+              /\b(insert|update|delete|drop|alter|truncate|create|grant|revoke)\b/i.test(
+                sql,
+              )
+            ) {
+              throw new Error(
+                "Only single SELECT/WITH statements are allowed.",
+              );
+            }
+            const rows = await runQuery(supabase, sql);
+            const truncated =
+              Array.isArray(rows) && rows.length > 200
+                ? rows.slice(0, 200)
+                : rows;
+            result = {
+              row_count: Array.isArray(rows) ? rows.length : 0,
+              rows: truncated,
+            };
+          } else {
+            result = { error: `Unknown tool: ${name}` };
+          }
+        } catch (e: unknown) {
+          result = { error: e instanceof Error ? e.message : String(e) };
+        }
+        aiMessages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify(result),
+        });
+      }
+    }
+
+    return new Response(
+      JSON.stringify({
+        role: "assistant",
+        content:
+          "I wasn't able to complete that lookup. Please try rephrasing.",
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
+  } catch (error: unknown) {
+    console.error("Error in AI Agent function:", error);
+    return new Response(
+      JSON.stringify({
+        error: error instanceof Error ? error.message : "Unknown error",
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
+  }
+});

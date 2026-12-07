@@ -1,0 +1,5 @@
+# Fill in after creating the new Supabase project: supabase link --project-ref <ref>
+project_id = "rekordo"
+
+[functions.ai-agent]
+verify_jwt = true
