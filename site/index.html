@@ -435,7 +435,7 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sp-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .sp-h b{display:block;font:800 17px/1.1 var(--fd)}
 .sp-h small{display:block;color:var(--dim);font-size:12px;margin-top:4px}
-.spk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.spk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}
 .spk div{background:var(--panel2);border-radius:10px;padding:10px}
 .spk b{display:block;font-size:15px;font-weight:600}
 .spk span{display:block;font-size:10.5px;color:var(--dim);margin-top:5px}
@@ -461,6 +461,15 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sp-lk svg{width:14px;height:14px}
 .sp-doc small{position:absolute;left:0;right:0;bottom:0;padding:5px 7px;font-size:10.5px;color:#d4d4d8;background:linear-gradient(transparent,rgb(9 9 11 / .9))}
 @media(max-width:640px){.sp-dg{grid-template-columns:1fr 1fr}}
+.sp-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sp-sec .sp-dh{margin-bottom:10px}
+.sp-ct{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,.7fr);gap:10px}
+.sp-ct div{min-width:0}
+.sp-ct span{display:block;font-size:11px;color:var(--dim)}
+.sp-ct b{display:block;font-size:13px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-cert{color:var(--dim)!important}
+@media(min-width:1001px) and (max-width:1240px){.sp-ct{grid-template-columns:1fr 1fr;gap:12px 8px}}
+@media(max-width:640px){.sp-ct{grid-template-columns:1fr 1fr;gap:12px 8px}}
 @media(max-width:640px){.cats,.fin{grid-template-columns:minmax(0,1fr)}.tm2{display:none}.pay-split{grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center}.legend{width:100%}.kpis3 b{font-size:15px}.lb,.tl .it{grid-template-columns:70px minmax(0,1fr) auto}}
 @media(max-width:640px){.tiers{grid-template-columns:1fr 1fr 1fr;gap:6px}.tier{padding:10px}.tier em{font-size:16px}.sgrid{grid-template-columns:minmax(0,1fr)}.tbl .hm{display:none}.shifts{grid-template-columns:48px repeat(5,minmax(0,1fr));gap:4px}.sh{font-size:9px}.stock{grid-template-columns:minmax(0,1fr) 70px 56px}}
 @media(max-width:1000px){.ins{grid-template-columns:minmax(0,1fr)}.win{position:relative;top:0;order:-1}}
@@ -551,10 +560,8 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
               <div class="box sprof">
                 <div class="sp-h"><span class="av l">NV</span><span><b>Niklas Vogel</b><small>Ceramic &amp; PPF specialist</small></span><span class="chip l">ID 0008</span></div>
                 <div class="spk"><div><b class="mono">1,284</b><span>cars done</span></div><div><b class="mono">2021</b><span>with us · 5 years</span></div><div><b class="mono">€25/h</b><span>hourly rate</span></div><div><b class="mono">142 h</b><span>this month</span></div></div>
-                <div class="sp-d">
-                  <dl class="dl"><dt>Phone</dt><dd class="mono">+31 6 4182 7730</dd><dt>Messenger</dt><dd>WhatsApp</dd><dt>Languages</dt><dd>German, English</dd><dt>Access</dt><dd>Staff</dd></dl>
-                  <div><h4 class="sp-t">Specialties</h4><div class="sp-sk"><span>Ceramic coating</span><span>PPF</span><span>Paint correction</span></div><p class="sp-n">XPEL and Gyeon certified</p></div>
-                </div>
+                <div class="sp-sec"><h4 class="sp-t">Contact</h4><div class="sp-ct"><div><span>Phone</span><b class="mono">+31 6 4182 7730</b></div><div><span>Messenger</span><b>WhatsApp</b></div><div><span>Languages</span><b>German, English</b></div><div><span>Access</span><b>Staff</b></div></div></div>
+                <div class="sp-sec"><div class="sp-dh"><h4 class="sp-t">Specialties</h4><span class="sp-cert">XPEL and Gyeon certified</span></div><div class="sp-sk"><span>Ceramic coating</span><span>PPF</span><span>Paint correction</span></div></div>
                 <div class="sp-docs"><div class="sp-dh"><h4 class="sp-t">Documents</h4><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Visible to the owner only</span></div><div class="sp-dg"><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Passport</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>ID card</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Work permit</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Contract</small></div></div></div>
               </div>
             </div>
