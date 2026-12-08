@@ -104,7 +104,7 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .pill{font:600 11.5px/1 Inter;padding:7px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;transition:background .4s,color .4s,border-color .4s}
 .pill.work{color:var(--lime);border-color:rgb(163 255 18 / .4)}
 .pill.ready{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
-.float{position:absolute;background:rgb(22 22 26 / .92);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;box-shadow:0 30px 60px -20px #000;font-size:13px}
+.float{position:absolute;background:rgb(22 22 26 / .95);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;box-shadow:0 30px 60px -20px #000;font-size:13px}
 .f1{left:-40px;bottom:0;width:250px;animation:bob 7s ease-in-out infinite}
 .f2{right:-26px;top:-30px;display:flex;align-items:center;gap:12px;animation:bob 8s ease-in-out -3s infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -191,12 +191,16 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 <style>
 .scenes{padding:0;position:relative;background:#050506}
 .sc-pin{position:sticky;top:72px;height:calc(100vh - 72px);overflow:hidden}
-.sc-track{display:flex;height:100%;will-change:transform}
-.scn{display:none}
-.sc-pano{height:100%;width:auto;display:block;flex:none;max-width:none}
+.sc-track{display:flex;height:100%;transform:translate3d(0,0,0);backface-visibility:hidden}
+.scn{position:relative;flex:none;height:100%;aspect-ratio:var(--ar);margin:0}
 .scn picture{position:absolute;inset:0;display:block}
 .scn img{width:100%;height:100%;object-fit:cover;display:block}
 .scn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .35) 0,transparent 22%,transparent 58%,rgb(5 5 6 / .88) 100%);pointer-events:none}
+/* the shared concrete column between two studios, with the soft shade it throws on both sides */
+.sc-col{flex:none;height:100%;aspect-ratio:88/941;transform:scaleX(1.9);transform-origin:center;margin:0 calc((100vh - 72px) * 88 / 941 * .45 - 26px);position:relative;z-index:2;background:url(img/scenes/column.webp) center/100% 100% no-repeat}
+.sc-col::before,.sc-col::after{content:"";position:absolute;top:0;bottom:0;width:60%;pointer-events:none}
+.sc-col::before{right:100%;background:linear-gradient(90deg,transparent,rgb(0 0 0 / .38))}
+.sc-col::after{left:100%;background:linear-gradient(270deg,transparent,rgb(0 0 0 / .38))}
 .sc-cap{position:absolute;left:0;right:0;bottom:104px;z-index:3;pointer-events:none}
 .sc-cap>div{max-width:520px;transition:opacity .35s,transform .35s}
 .sc-cap.swap>div{opacity:0;transform:translateY(10px)}
@@ -205,20 +209,20 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sc-cap p{color:#d4d4d8;margin-top:12px;font-size:clamp(15px,1.3vw,18px)}
 .sc-ui{position:absolute;left:0;right:0;bottom:34px;z-index:3;display:flex;align-items:center;gap:18px}
 .sc-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.sc-tabs button{all:unset;cursor:pointer;font:600 13.5px/1 Inter;padding:11px 15px;border-radius:999px;border:1px solid rgb(255 255 255 / .22);color:#e4e4e7;background:rgb(9 9 11 / .45);backdrop-filter:blur(8px);transition:background .25s,color .25s,border-color .25s}
+.sc-tabs button{all:unset;cursor:pointer;font:600 13.5px/1 Inter;padding:11px 15px;border-radius:999px;border:1px solid rgb(255 255 255 / .22);color:#e4e4e7;background:rgb(9 9 11 / .72);transition:background .25s,color .25s,border-color .25s}
 .sc-tabs button.on{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
 .sc-tabs button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .sc-count{margin-left:auto;font:600 13px/1 var(--fm);color:var(--mute)}
 .sc-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgb(255 255 255 / .08);z-index:3}
-.sc-bar i{display:block;height:100%;width:0;background:var(--lime)}
+.sc-bar i{display:block;height:100%;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:left}
 /* phones, tablets and reduced motion: swipe instead of the pinned panorama */
 @media (max-width:899px),(prefers-reduced-motion:reduce){
   .scenes{height:auto!important;padding:20px 0 60px}
   .sc-pin{position:relative;top:0;height:auto;overflow:visible}
   .sc-track{overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 20px;transform:none!important;scrollbar-width:none}
   .sc-track::-webkit-scrollbar{display:none}
-  .sc-pano{display:none}
-  .scn{display:block;position:relative;flex:none;width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center}
+  .sc-col{display:none}
+  .scn{width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center}
   .scn img{width:100%;height:100%;object-fit:cover}
   .sc-cap{position:static;padding:0 20px;margin-top:16px}
   .sc-cap h3{font-size:24px}
@@ -1057,97 +1061,96 @@ $("#plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}
   <a class="btn${p.hot || !p.price ? " go" : ""}" href="${APP}${p.price ? "?plan=" + p.id : ""}">${p.cta}</a></div>`).join("");
 
 
-/* ---------- scenes: one long shot through five studios, scrolled sideways ---------- */
+/* ---------- scenes: five studios in a row, scrolled sideways ---------- */
 {
-// c = centre of each studio in the panorama (0–1), from scripts/build_panorama.py
 const SCENES = [
-  { img: "img/scenes/01-detailing", c: 0.11, title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch." },
-  { img: "img/scenes/02-car-wash", c: 0.3064, title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name." },
-  { img: "img/scenes/03-tuning", c: 0.4949, title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record." },
-  { img: "img/scenes/04-wrap", c: 0.6859, title: "Wrap and PPF shops", text: "Which film, which panels, when — kept on the car's record for years." },
-  { img: "img/scenes/05-mobile", c: 0.8874, title: "Mobile detailers", text: "The studio comes to the client — the bookings, the history and the payment come along." },
+  { img: "img/scenes/01-detailing", w: 1544, title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch.", pos: "38% 50%" },
+  { img: "img/scenes/02-car-wash", w: 1494, title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name.", pos: "50% 50%" },
+  { img: "img/scenes/03-tuning", w: 1434, title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record.", pos: "62% 50%" },
+  { img: "img/scenes/04-wrap", w: 1528, title: "Wrap and PPF shops", text: "Which film, which panels, when — kept on the car's record for years.", pos: "45% 50%" },
+  { img: "img/scenes/05-mobile", w: 1581, title: "Mobile detailers", text: "The studio comes to the client — the bookings, the history and the payment come along.", pos: "40% 50%" },
 ];
 const cap = $("#scCap"), sec = $("#scenes"), track = $("#scTrack"), tabs = $("#scTabs"), bar = $("#scBar"), count = $("#scCount");
-track.innerHTML = `<img class="sc-pano" src="img/scenes/panorama.webp" alt="One long studio building: a detailing studio, a car wash, a tuning workshop, a wrap studio and a mobile detailer outside" decoding="async">`
-  + SCENES.map((x, i) => `<figure class="scn" data-i="${i}"><picture><img src="${x.img}-900.webp" alt="${x.title}" loading="lazy" decoding="async"></picture></figure>`).join("");
+track.innerHTML = SCENES.map((x, i) => `${i ? '<span class="sc-col" aria-hidden="true"></span>' : ""}<figure class="scn" data-i="${i}" style="--ar:${x.w}/941">
+  <picture><source media="(max-width:899px), (prefers-reduced-motion: reduce)" srcset="${x.img}-900.webp"><img src="${x.img}-wide.webp" alt="${x.title}: a car in a monochrome studio with lime green equipment" decoding="async" style="object-position:${x.pos}"></picture>
+</figure>`).join("");
 tabs.innerHTML = SCENES.map((x, i) => `<button type="button" role="tab" data-i="${i}">${x.title}</button>`).join("");
-const pano = $(".sc-pano", track), figs = $$(".scn", track), btns = $$("button", tabs);
+const figs = $$(".scn", track), btns = $$("button", tabs);
 const pinned = () => matchMedia("(min-width:900px)").matches && !reduce;
-const pad = (n) => String(n).padStart(2, "0");
 let cur = -1;
 const mark = (i) => {
   if (i === cur) return; cur = i;
   btns.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); });
-  count.textContent = `${pad(i + 1)} — ${pad(SCENES.length)}`;
-  const x = SCENES[i], html = `<div class="n">${pad(i + 1)} / ${pad(SCENES.length)}</div><h3>${x.title}</h3><p>${x.text}</p>`;
+  count.textContent = `${String(i + 1).padStart(2, "0")} — ${String(SCENES.length).padStart(2, "0")}`;
+  const x = SCENES[i], html = `<div class="n">${String(i + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}</div><h3>${x.title}</h3><p>${x.text}</p>`;
   cap.classList.add("swap");
   setTimeout(() => { cap.firstElementChild.innerHTML = html; cap.classList.remove("swap"); }, cap.firstElementChild.innerHTML ? 180 : 0);
 };
-const span = () => sec.offsetHeight - (innerHeight - 72);
-const travel = () => Math.max(0, pano.getBoundingClientRect().width - innerWidth);
-// The scroll through the section is split into units: every studio "holds" for a while,
-// then the camera glides to the next one. The first and the last hold longer, so nobody
-// rushes past them, and after the scroll stops the strip settles on the nearest car.
-const HOLD = 1, HOLD_EDGE = 1.6, MOVE = 1.25;
-const holds = () => SCENES.map((_, i) => (i === 0 || i === SCENES.length - 1 ? HOLD_EDGE : HOLD));
-const units = () => holds().reduce((a, b) => a + b, 0) + MOVE * (SCENES.length - 1);
-const stopX = (i) => {                         // strip offset that centres studio i
-  const w = pano.getBoundingClientRect().width;
-  return Math.min(travel(), Math.max(0, SCENES[i].c * w - innerWidth / 2));
+// sizes are measured once per resize, not on every scroll
+let W = 0, travel = 0, span = 1, top0 = 0, stops = [];
+const measure = () => {
+  W = innerWidth; travel = Math.max(0, track.scrollWidth - W);
+  span = Math.max(1, sec.offsetHeight - (innerHeight - 72)); top0 = sec.offsetTop - 72;
+  stops = figs.map((f) => Math.min(travel, Math.max(0, f.offsetLeft + f.offsetWidth / 2 - W / 2)));
 };
-function place(u) {                            // unit position → strip offset and active studio
-  let at = 0; const h = holds();
-  for (let i = 0; i < SCENES.length; i++) {
-    if (u <= at + h[i]) return { x: stopX(i), i, hold: at + h[i] / 2 };
-    at += h[i];
-    if (i < SCENES.length - 1 && u < at + MOVE) {
-      let t = (u - at) / MOVE; t = t * t * (3 - 2 * t);
-      return { x: stopX(i) + (stopX(i + 1) - stopX(i)) * t, i: t < 0.5 ? i : i + 1, moving: true };
-    }
-    at += MOVE;
-  }
-  return { x: stopX(SCENES.length - 1), i: SCENES.length - 1 };
-}
-const holdCentre = (i) => { const h = holds(); let at = 0; for (let k = 0; k < i; k++) at += h[k] + MOVE; return at + h[i] / 2; };
-const layout = () => { sec.style.height = pinned() ? `calc(${units() * 42}vh + 100vh)` : ""; frame(); };
+const layout = () => { sec.style.height = pinned() ? `${SCENES.length * 100}vh` : ""; measure(); frame(); };
+const nearest = (x) => stops.reduce((best, s, k) => (Math.abs(s - x) < Math.abs(stops[best] - x) ? k : best), 0);
 function frame() {
+  ticking = false;
   if (!pinned()) return;
-  const p = Math.min(1, Math.max(0, (72 - sec.getBoundingClientRect().top) / span()));
-  const pos = place(p * units());
-  track.style.transform = `translate3d(${-pos.x}px,0,0)`;
-  bar.style.width = p * 100 + "%";
-  mark(pos.i);
+  const p = Math.min(1, Math.max(0, (scrollY - top0) / span)), x = p * travel;
+  track.style.transform = `translate3d(${-x}px,0,0)`;
+  bar.style.transform = `scaleX(${p})`;
+  mark(nearest(x));
 }
-const scrollForUnit = (u) => sec.offsetTop - 72 + span() * (u / units()) + 1;
+let ticking = false;
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+
+// one soft glide to a studio, used by the chips and by autoplay
+let anim = 0;
+const yFor = (i) => top0 + span * (travel ? stops[i] / travel : 0);
+const glide = (to, ms = 1300) => {
+  cancelAnimationFrame(anim);
+  const from = scrollY, t0 = performance.now(), html = document.documentElement;
+  html.style.scrollBehavior = "auto";
+  const step = (t) => {
+    let k = Math.min(1, (t - t0) / ms); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    scrollTo(0, from + (to - from) * k);
+    if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; html.style.scrollBehavior = ""; };
+  };
+  anim = requestAnimationFrame(step);
+};
 const go = (i) => {
-  if (pinned()) scrollTo({ top: scrollForUnit(holdCentre(i)), behavior: "smooth" });
+  if (pinned()) glide(yFor(i), 900);
   else { figs[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" }); mark(i); }
 };
-// settle on the nearest car when the scroll stops between two studios
-let idle, settling = false;
-addEventListener("scroll", () => {
-  clearTimeout(idle);
-  if (!pinned() || settling) return;
-  idle = setTimeout(() => {
-    const r = sec.getBoundingClientRect(), p = (72 - r.top) / span();
-    if (p <= 0.002 || p >= 0.998) return;                      // outside the strip: leave the page alone
-    const pos = place(p * units());
-    if (!pos.moving) return;                                   // already standing at a car
-    settling = true;
-    scrollTo({ top: scrollForUnit(holdCentre(pos.i)), behavior: "smooth" });
-    setTimeout(() => { settling = false; }, 700);
-  }, 160);
-}, { passive: true });
-btns.forEach((b, i) => b.addEventListener("click", () => go(i)));
+btns.forEach((b, i) => b.addEventListener("click", () => { go(i); idle(); }));
+
+// autoplay: while the strip fills the screen and nobody touches anything for 3 s,
+// move on to the next studio. Any wheel, touch, key or click hands control back.
+let timer = 0;
+const inStrip = () => { const r = sec.getBoundingClientRect(); return r.top <= 74 && r.bottom >= innerHeight - 2; };
+const tick = () => {
+  if (!pinned() || document.hidden || !inStrip()) return idle();
+  const x = Math.min(1, Math.max(0, (scrollY - top0) / span)) * travel;
+  const next = stops.findIndex((s) => s > x + 8);
+  if (next < 0) return;                                  // last studio: stay, the visitor scrolls on
+  glide(yFor(next));
+  timer = setTimeout(tick, 1300 + 3000);
+};
+const idle = () => { clearTimeout(timer); timer = setTimeout(tick, 3000); };
+const takeOver = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; document.documentElement.style.scrollBehavior = ""; } idle(); };
+["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, takeOver, { passive: true }));
+addEventListener("scroll", () => { if (!anim) idle(); }, { passive: true });
+
 track.addEventListener("scroll", () => {
   if (pinned()) return;
   const mid = track.scrollLeft + track.clientWidth / 2;
   let best = 0; figs.forEach((f, k) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[best].offsetLeft + figs[best].offsetWidth / 2 - mid)) best = k; });
   mark(best);
 }, { passive: true });
-pano.addEventListener("load", frame);
-addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
 addEventListener("resize", layout);
+addEventListener("load", layout);
 mark(0); layout();
 }
 
