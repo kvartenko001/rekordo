@@ -113,7 +113,7 @@ export default function CalendarPage() {
         .order('scheduled_date', { ascending: true });
 
       if (error) throw error;
-      setAppointments(data || []);
+      setAppointments((data || []) as unknown as CalendarAppointment[]);
     } catch (error) {
       console.error('Error fetching appointments:', error);
       toast.error('Failed to load appointments');
