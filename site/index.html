@@ -278,6 +278,45 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .kv3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .kv3 div{background:var(--panel2);border-radius:10px;padding:10px;font:600 14px/1.1 var(--fm)}
 .kv3 span{display:block;font:500 10px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+/* new panes: cards, staff, shifts, payments, warehouse */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font:600 10.5px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:0 8px 10px 0}
+.tbl td{padding:10px 8px 10px 0;border-top:1px solid var(--line);white-space:nowrap}
+.tbl td.r,.tbl th.r{text-align:right;padding-right:0}
+.tbl .mono{font-size:12px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.tier{border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--panel)}
+.tier b{display:block;font:700 15px/1 var(--fd)}
+.tier span{display:block;font-size:11.5px;color:var(--dim);margin-top:6px}
+.tier em{display:block;font:600 20px/1 var(--fm);font-style:normal;margin-top:12px}
+.tier.bk{background:#0b0b0c;border-color:#2e2e33}
+.tier.sp{background:linear-gradient(150deg,#1b2210,var(--panel));border-color:rgb(163 255 18 / .45)}
+.tier.sp b{color:var(--lime)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel);font-size:12.5px}
+.sc small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.sc .no{font:600 11px/1 var(--fm);color:var(--dim)}
+.sc.own{grid-column:1/-1;border-color:rgb(163 255 18 / .5);background:linear-gradient(150deg,#1b2210,var(--panel) 70%)}
+.sc.own .no{color:var(--lime)}
+.shifts{display:grid;grid-template-columns:62px repeat(5,minmax(0,1fr));gap:6px;font-size:11.5px;align-items:center}
+.shifts .dh{color:var(--dim);font:600 10.5px/1 Inter;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding-bottom:4px}
+.shifts .dh.td{color:var(--lime)}
+.shifts .nm{color:var(--mute)}
+.sh{height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;font:500 10.5px/1 var(--fm);color:var(--mute)}
+.sh.q{background:rgb(163 255 18 / .12);border-color:rgb(163 255 18 / .45);color:var(--lime)}
+.sh.off{background:transparent;border-style:dashed;color:var(--dim)}
+.sh.now{background:var(--lime);border-color:var(--lime);color:var(--limeink);font-weight:600}
+.lg2{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:11.5px;color:var(--dim)}
+.lg2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stock{display:grid;grid-template-columns:minmax(0,1fr) 120px 70px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:12.5px}
+.stock:first-of-type{border-top:0}
+.stock small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.meter{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;background:var(--lime)}
+.stock.low .meter i{background:#f59e0b}
+.stock .q{text-align:right;font:600 12px/1.2 var(--fm)}
+.stock.low .q{color:#f59e0b}
+@media(max-width:640px){.tiers{grid-template-columns:1fr 1fr 1fr;gap:6px}.tier{padding:10px}.tier em{font-size:16px}.sgrid{grid-template-columns:minmax(0,1fr)}.tbl .hm{display:none}.shifts{grid-template-columns:48px repeat(5,minmax(0,1fr));gap:4px}.sh{font-size:9px}.stock{grid-template-columns:minmax(0,1fr) 70px 56px}}
 @media(max-width:1000px){.ins{grid-template-columns:minmax(0,1fr)}.win{position:relative;top:0;order:-1}}
 @media(max-width:640px){.wbody{grid-template-columns:minmax(0,1fr);min-height:0}.side{display:none}.cc{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:30px repeat(3,minmax(0,1fr));gap:0 5px}.ev{padding:5px 6px}.ev span{display:none}}
 </style>
@@ -292,11 +331,21 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
           <ul><li><b>Language, background, job, hobbies</b> — talk to a person, not a phone number.</li><li><b>Coffee, tea, water</b>, music and cabin temperature.</li><li><b>Every car they own</b>, every visit and what they have spent.</li><li><b>Membership card and certificates</b>, visible the moment you book.</li></ul><i class="bar"></i></button>
         <button class="tab" role="tab" aria-selected="false" data-t="2"><div class="h"><span class="n">03</span><h3>Car history</h3></div>
           <ul><li><b>Plate, make, model, VIN</b>, mileage and colour.</li><li><b>Protection</b>: which film, which ceramic, applied when.</li><li><b>Every service</b> with date, detailer and price.</li><li>The history shows when the coating is <b>due for a refresh</b>.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="3"><div class="h"><span class="n">04</span><h3>Cards & certificates</h3></div>
+          <ul><li><b>Membership tiers</b> — Silver, Black, Superior — with their own discount.</li><li><b>Gift certificates</b> with number, amount, balance and expiry date.</li><li>The discount is <b>applied when you book</b>; a certificate can pay for a visit.</li><li>Print or send a certificate as <b>PDF</b> <span class="soon">Soon</span></li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="4"><div class="h"><span class="n">05</span><h3>Staff</h3></div>
+          <ul><li><b>The owner is always first</b> and always № 0001; numbers follow the date someone joined.</li><li><b>Roles</b>: owner, manager, staff — each sees their own menu.</li><li><b>Skills, goals and documents</b>, visible to managers only.</li><li>Invite a person to <b>their own login</b> from the card.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="5"><div class="h"><span class="n">06</span><h3>Shifts</h3></div>
+          <ul><li><b>The week at a glance</b>: who works when.</li><li><b>Check-in by QR</b> on the studio screen, or added by a manager.</li><li>Staff can <b>add their own shifts</b> from their phone.</li><li><b>Hours and pay</b> per person, hourly, per shift or monthly.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="6"><div class="h"><span class="n">07</span><h3>Payments</h3></div>
+          <ul><li><b>Every payment</b> tied to a booking, client and car.</li><li><b>Card, bank transfer, cash</b> or gift certificate.</li><li><b>Discounts</b> from membership cards are shown on the receipt.</li><li>Totals by day, week or any period you pick.</li></ul><i class="bar"></i></button>
+        <button class="tab" role="tab" aria-selected="false" data-t="7"><div class="h"><span class="n">08</span><h3>Warehouse</h3></div>
+          <ul><li><b>Chemicals, pads, film and towels</b> with what is left in stock.</li><li><b>Minimum levels</b>: low items are marked before they run out.</li><li>Materials are linked to <b>service costs</b>, so you see the real margin.</li><li>Photos and suppliers for every item.</li></ul><i class="bar"></i></button>
       </div>
       <div class="win rv" aria-hidden="true">
         <div class="wtop"><i></i><i></i><i></i><span>rekordo · detail</span></div>
         <div class="wbody">
-          <div class="side"><div class="lg"><b>Rekordo</b> Detail</div><div>Dashboard</div><div data-s="0" class="on">Calendar</div><div data-s="1">Clients</div><div data-s="2">Vehicles</div><div>Cards & certificates</div><div>Staff</div><div>Shifts</div><div>Payments</div><div>Warehouse</div></div>
+          <div class="side"><div class="lg"><b>Rekordo</b> Detail</div><div>Dashboard</div><div data-s="0" class="on">Calendar</div><div data-s="1">Clients</div><div data-s="2">Vehicles</div><div data-s="3">Cards & certificates</div><div data-s="4">Staff</div><div data-s="5">Shifts</div><div data-s="6">Payments</div><div data-s="7">Warehouse</div></div>
           <div class="panes">
             <div class="pane on" data-p="0">
               <div class="ph"><span><b>Thursday</b> <small>· 3 detailers · 5 bookings</small></span><span class="chip l">+ New booking</span></div>
@@ -322,6 +371,62 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
                 <div class="it"><span class="d">18 May</span><span>PPF full body · Jonas, Martin</span><b class="mono">€6,900</b></div>
                 <div class="it"><span class="d">18 May</span><span>Ceramic coating 3 years · Martin</span><b class="mono">€1,450</b></div>
               </div></div>
+            </div>
+            <div class="pane" data-p="3">
+              <div class="ph"><span><b>Cards & certificates</b> <small>· 46 members · 9 open certificates</small></span><span class="chip l">+ New certificate</span></div>
+              <div class="tiers"><div class="tier"><b>Silver</b><span>−5 % on services</span><em>28</em></div><div class="tier bk"><b>Black</b><span>−10 % on services</span><em>14</em></div><div class="tier sp"><b>Superior</b><span>−15 % + priority</span><em>4</em></div></div>
+              <div class="box"><table class="tbl"><thead><tr><th>№</th><th>For</th><th class="r hm">Amount</th><th class="r">Balance</th><th class="r">Status</th></tr></thead><tbody>
+                <tr><td class="mono">GC-0009</td><td>Lotte Visser</td><td class="r mono hm">€250</td><td class="r mono">€250</td><td class="r"><span class="chip l">Active</span></td></tr>
+                <tr><td class="mono">GC-0008</td><td>Mark de Boer</td><td class="r mono hm">€1,000</td><td class="r mono">€410</td><td class="r"><span class="chip">Partly used</span></td></tr>
+                <tr><td class="mono">GC-0006</td><td>Anna Jansen</td><td class="r mono hm">€500</td><td class="r mono">€500</td><td class="r"><span class="chip l">Active</span></td></tr>
+                <tr><td class="mono">GC-0004</td><td>Thomas Smit</td><td class="r mono hm">€300</td><td class="r mono">€0</td><td class="r"><span class="chip">Redeemed</span></td></tr>
+              </tbody></table></div>
+            </div>
+            <div class="pane" data-p="4">
+              <div class="ph"><span><b>Staff</b> <small>· 7 people</small></span><span class="chip l">+ Add person</span></div>
+              <div class="sgrid">
+                <div class="sc own"><span class="av l">RB</span><span><b>Ruben Bakker</b> <span class="chip l" style="margin-left:4px;padding:4px 7px">Owner</span><small>Since 2021 · 12 bookings this month</small></span><span class="no">№ 0001</span></div>
+                <div class="sc"><span class="av">MA</span><span><b>Martin</b><small>Ceramic, PPF · manager</small></span><span class="no">№ 0002</span></div>
+                <div class="sc"><span class="av">JO</span><span><b>Jonas</b><small>PPF, tint</small></span><span class="no">№ 0003</span></div>
+                <div class="sc"><span class="av">SA</span><span><b>Sara</b><small>Interior, polishing</small></span><span class="no">№ 0004</span></div>
+                <div class="sc"><span class="av">NO</span><span><b>Noor</b><small>Front desk</small></span><span class="no">№ 0005</span></div>
+                <div class="sc"><span class="av">BR</span><span><b>Bram</b><small>Hand wash, wax</small></span><span class="no">№ 0006</span></div>
+                <div class="sc"><span class="av">IL</span><span><b>Ilya</b><small>Wrapping</small></span><span class="no">№ 0007</span></div>
+              </div>
+            </div>
+            <div class="pane" data-p="5">
+              <div class="ph"><span><b>Shifts</b> <small>· this week · 168 h planned</small></span><span class="chip l">Kiosk QR</span></div>
+              <div class="box"><div class="shifts">
+                <span></span><span class="dh">Mon</span><span class="dh">Tue</span><span class="dh">Wed</span><span class="dh td">Thu</span><span class="dh">Fri</span>
+                <span class="nm">Martin</span><span class="sh q">08–17</span><span class="sh q">08–17</span><span class="sh q">08–16</span><span class="sh now">07:58 →</span><span class="sh">08–17</span>
+                <span class="nm">Jonas</span><span class="sh q">09–18</span><span class="sh off">off</span><span class="sh q">09–18</span><span class="sh now">08:41 →</span><span class="sh">09–18</span>
+                <span class="nm">Sara</span><span class="sh q">08–15</span><span class="sh q">08–15</span><span class="sh">08–15</span><span class="sh">09–17</span><span class="sh off">off</span>
+                <span class="nm">Noor</span><span class="sh q">08–14</span><span class="sh q">08–14</span><span class="sh q">08–14</span><span class="sh">10–18</span><span class="sh">08–14</span>
+                <span class="nm">Bram</span><span class="sh off">off</span><span class="sh q">10–18</span><span class="sh q">10–18</span><span class="sh off">off</span><span class="sh">10–18</span>
+                <span class="nm">Ilya</span><span class="sh q">09–17</span><span class="sh">09–17</span><span class="sh off">off</span><span class="sh">09–17</span><span class="sh">09–17</span>
+              </div>
+              <div class="lg2"><span><i style="background:rgb(163 255 18 / .3)"></i>checked in by QR</span><span><i style="background:var(--lime)"></i>on shift now</span><span><i style="background:var(--panel2);border:1px solid var(--line2)"></i>planned / added by manager</span></div></div>
+            </div>
+            <div class="pane" data-p="6">
+              <div class="ph"><span><b>Payments</b> <small>· this week · €5,940</small></span><span class="chip l">+ Payment</span></div>
+              <div class="box"><table class="tbl"><thead><tr><th>Date</th><th>Client · car</th><th class="hm">Method</th><th class="r">Amount</th></tr></thead><tbody>
+                <tr><td class="mono">Thu</td><td>D. de Vries · Bentley</td><td class="hm"><span class="chip">Card</span></td><td class="r mono">€261 <small style="color:var(--lime)">−10 %</small></td></tr>
+                <tr><td class="mono">Thu</td><td>S. Mulder · Range Rover</td><td class="hm"><span class="chip">Cash</span></td><td class="r mono">€180</td></tr>
+                <tr><td class="mono">Wed</td><td>L. Visser · Porsche Taycan</td><td class="hm"><span class="chip l">Certificate</span></td><td class="r mono">€250</td></tr>
+                <tr><td class="mono">Wed</td><td>K. Hendriks · Rolls-Royce</td><td class="hm"><span class="chip">Bank transfer</span></td><td class="r mono">€3,450</td></tr>
+                <tr><td class="mono">Tue</td><td>M. de Boer · Mercedes G 63</td><td class="hm"><span class="chip">Card</span></td><td class="r mono">€590</td></tr>
+                <tr><td class="mono">Mon</td><td>J. Peters · Audi RS6</td><td class="hm"><span class="chip">Card</span></td><td class="r mono">€1,209</td></tr>
+              </tbody></table></div>
+            </div>
+            <div class="pane" data-p="7">
+              <div class="ph"><span><b>Warehouse</b> <small>· 25 items · 2 low</small></span><span class="chip l">+ Item</span></div>
+              <div class="box">
+                <div class="stock low"><span>XPEL Ultimate Plus 152 cm<small>Film · min. 25 m</small></span><span class="meter"><i style="width:36%"></i></span><span class="q">18 m</span></div>
+                <div class="stock low"><span>Rupes polishing pads 150 mm<small>Pads · min. 10</small></span><span class="meter"><i style="width:30%"></i></span><span class="q">6 pcs</span></div>
+                <div class="stock"><span>Gtechniq Crystal Serum Light<small>Ceramic · min. 3</small></span><span class="meter"><i style="width:55%"></i></span><span class="q">5 btl</span></div>
+                <div class="stock"><span>Koch-Chemie Gsf shampoo<small>Wash · min. 10 L</small></span><span class="meter"><i style="width:72%"></i></span><span class="q">22 L</span></div>
+                <div class="stock"><span>Microfibre towels 40×40<small>Supplies · min. 60</small></span><span class="meter"><i style="width:88%"></i></span><span class="q">140 pcs</span></div>
+              </div>
             </div>
           </div>
         </div>
