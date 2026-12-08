@@ -580,6 +580,7 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
                 <div class="it"><span class="d">18.05.2026<br>08:00</span><span>Full PPF · Jonas, Martin</span><b class="mono">€6,900</b></div>
                 <div class="it"><span class="d">18.05.2026<br>16:00</span><span>Ceramic coating Gyeon · Martin</span><b class="mono">€1,450</b></div>
                 <div class="it"><span class="d">12.03.2026<br>09:30</span><span>Window tint 15 % rear · Jonas</span><b class="mono">€420</b></div>
+                <div class="it"><span class="d">12.01.2026<br>10:00</span><span>Hand wash + wax · Bram</span><b class="mono">€180</b></div>
               </div></div>
             </div>
             <div class="pane" data-p="3">
@@ -814,14 +815,13 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .cr-od .km .u{font-size:.45em;color:var(--mute);margin-left:6px}
 .cr-ln{width:100%;height:auto;overflow:visible}
 .cr-ln .ar{fill:url(#crG);opacity:0;transition:opacity 1s .6s}
-.cr-ln polyline{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 5px rgb(163 255 18 / .6))}
+.cr-ln polyline{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s linear;filter:drop-shadow(0 0 5px rgb(163 255 18 / .6))}
 .cr-ln circle{fill:#0e0e11;stroke:var(--lime);stroke-width:2;opacity:0;transition:opacity .3s}
-.in .cr-ln .ar{opacity:1}
-.in .cr-ln polyline{stroke-dashoffset:0}
-.in .cr-ln circle{opacity:1}
+.go .cr-ln .ar{opacity:1}
+.go .cr-ln polyline{stroke-dashoffset:0}
+.go .cr-ln circle{opacity:1}
 .cr-tk{display:flex;justify-content:space-between;font:500 9.5px/1 var(--fm);color:var(--dim);margin-top:4px}
 .cr-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
-.cr-pr{display:grid;gap:14px}
 .cr-pr b{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 .cr-pr b span{color:var(--mute);font-weight:500;font-size:12px}
 .cr-pr small{display:block;color:var(--dim);font-size:11.5px;margin-top:4px}
@@ -830,12 +830,38 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .in .cr-bar i{transform:none}
 .cr-mx{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center}
 .cr-mx svg{width:96px;height:96px;transform:rotate(0deg)}
-.cr-mx circle[pathLength]{stroke-dasharray:0 100;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
-.in .cr-mx circle[pathLength]{stroke-dasharray:var(--d) calc(100 - var(--d))}
+.cr-mx .seg{stroke-dasharray:0 100;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.in .cr-mx .seg{stroke-dasharray:var(--d) calc(100 - var(--d))}
 .cr-mx .dt{font:700 5px/1 var(--fm);fill:var(--ink)}
 .cr-mx .ds{font:500 3.2px/1 Inter;fill:var(--dim)}
 .cr-lg{display:grid;gap:6px;font-size:12px;width:100%}
 .cr-lg div{display:flex;justify-content:space-between;gap:8px;color:#c9c9cf}
+.cx-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.cx-c{display:grid;gap:14px;align-content:start}
+.cx-dl{display:grid;gap:9px;margin:0}
+.cx-dl div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;font-size:12.5px;opacity:0;transform:translateX(-8px);transition:opacity .45s,transform .45s}
+.cx-dl dt{color:var(--dim)}.cx-dl dd{margin:0}
+.cx-car{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;opacity:0;transform:translateX(10px);transition:opacity .45s,transform .45s}
+.cx-car:first-of-type{border-top:0;padding-top:0}
+.cx-car small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.cx-car .plate{flex:none;margin-left:0}
+.in .cx-dl div,.in .cx-car{opacity:1;transform:none}
+.cr-since{color:var(--lime)!important;margin-top:6px}
+.cr-pt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.cr-pt:first-of-type{border-top:0;padding-top:0}
+.cr-pt>i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:var(--lime)}
+.cr-pt>i svg{width:16px;height:16px}
+.cr-pt b{display:block;font-size:13px}
+.cr-pt small{display:block;color:var(--dim);font-size:11.5px;margin-top:3px}
+.cr-pt .cr-bar{display:block}
+.cr-pt .cr-n{color:var(--mute)}
+.cr-v{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.cr-v:first-of-type{border-top:0;padding-top:0}
+.cr-v .d{font-size:11px;color:var(--dim)}
+.cr-v small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.in .cr-v{opacity:1;transform:none}
+.cr .cx-t{transition-delay:1.9s}
+@media(max-width:600px){.cx-g{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.cxw{grid-template-columns:minmax(0,1fr)}.cxw .txt{order:-1}}
 @media(max-width:600px){.cx-k b{font-size:16px}.cx-m{gap:3px;height:96px}.cr-g{grid-template-columns:minmax(0,1fr)}.cr-od{grid-template-columns:minmax(0,1fr)}.cr-ph{aspect-ratio:1.7}}
 @media (prefers-reduced-motion:reduce){.cx-m i,.cx-p span,.cx-t,.cr-ph img,.cr-ln *,.cr-bar i,.cr-mx circle{transition:none!important}}
@@ -844,18 +870,24 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
   <div class="wrap cxw">
     <div class="cx rv" aria-label="Example of a client card">
       <div class="cx-h"><span class="av l">MH</span><span><b>Maximilian Hofer</b><small>Real estate agent · Berlin · client since 2023</small></span><span class="chip l">Superior</span></div>
-      <div class="cx-k"><div><small>Spent in workshop</small><b data-count="18420" data-fmt="eur">€0</b></div><div><small>Visits</small><b data-count="48">0</b></div><div><small>Average ticket</small><b data-count="384" data-fmt="eur">€0</b></div></div>
-      <div class="box"><h4>Visits · last 12 months</h4><div class="cx-m"><div><i style="--h:33%;transition-delay:0ms"></i><span>Dec</span></div><div><i style="--h:33%;transition-delay:60ms"></i><span>Jan</span></div><div><i style="--h:67%;transition-delay:120ms"></i><span>Feb</span></div><div><i style="--h:33%;transition-delay:180ms"></i><span>Mar</span></div><div><i style="--h:33%;transition-delay:240ms"></i><span>Apr</span></div><div><i style="--h:100%;transition-delay:300ms"></i><span>May</span></div><div><i style="--h:33%;transition-delay:360ms"></i><span>Jun</span></div><div><i style="--h:67%;transition-delay:420ms"></i><span>Jul</span></div><div><i style="--h:33%;transition-delay:480ms"></i><span>Aug</span></div><div><i style="--h:67%;transition-delay:540ms"></i><span>Sep</span></div><div><i style="--h:67%;transition-delay:600ms"></i><span>Oct</span></div><div><i style="--h:33%;transition-delay:660ms"></i><span>Nov</span></div></div></div>
-      <div class="box"><h4>What the team sees before he arrives</h4><div class="cx-p"><span style="transition-delay:400ms">Flat white, no sugar</span><span style="transition-delay:510ms">Sparkling water</span><span style="transition-delay:620ms">WhatsApp</span><span style="transition-delay:730ms">German</span><span style="transition-delay:840ms">Golf, watches</span><span style="transition-delay:950ms">Checks the paint in daylight</span></div></div>
-      <div class="cx-t"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg></i><span><b>Ceramic maintenance is due in 3 weeks</b><small>Send Maximilian a reminder on WhatsApp?</small></span><span class="chip l">Send</span></div>
+      <div class="cx-k"><div><small>Spent in your studio</small><b data-count="18420" data-fmt="eur">€0</b></div><div><small>Visits</small><b data-count="48">0</b></div><div><small>Average ticket</small><b data-count="384" data-fmt="eur">€0</b></div></div>
+      <div class="cx-g">
+        <div class="box"><h4>About him</h4><dl class="cx-dl"><div style="transition-delay:300ms"><dt>Language</dt><dd>German</dd></div><div style="transition-delay:390ms"><dt>Messenger</dt><dd>WhatsApp</dd></div><div style="transition-delay:480ms"><dt>Coffee</dt><dd>Flat white, no sugar</dd></div><div style="transition-delay:570ms"><dt>Water</dt><dd>Sparkling, room temp.</dd></div><div style="transition-delay:660ms"><dt>Hobbies</dt><dd>Golf, watches, skiing</dd></div></dl></div>
+        <div class="cx-c">
+          <div class="box"><h4>Cars in the garage</h4><div class="cx-car" style="transition-delay:350ms"><span>Lamborghini Urus<small>26,500 km · PPF + ceramic</small></span><span class="plate w">B-MH 217</span></div><div class="cx-car" style="transition-delay:500ms"><span>Porsche 911 GT3<small>8,900 km · ceramic</small></span><span class="plate w">B-MH 911</span></div></div>
+          <div class="box"><h4>What he values in your work</h4><div class="cx-p"><span style="transition-delay:700ms">Mirror finish on the paint</span><span style="transition-delay:810ms">Car ready before 9:00</span><span style="transition-delay:920ms">Always Martin on his car</span><span style="transition-delay:1030ms">Photos after every job</span></div></div>
+        </div>
+      </div>
+      <div class="box"><h4>Why he comes back · visits in the last 12 months</h4><div class="cx-m"><div><i style="--h:33%;transition-delay:0ms"></i><span>Dec</span></div><div><i style="--h:33%;transition-delay:60ms"></i><span>Jan</span></div><div><i style="--h:67%;transition-delay:120ms"></i><span>Feb</span></div><div><i style="--h:33%;transition-delay:180ms"></i><span>Mar</span></div><div><i style="--h:33%;transition-delay:240ms"></i><span>Apr</span></div><div><i style="--h:100%;transition-delay:300ms"></i><span>May</span></div><div><i style="--h:33%;transition-delay:360ms"></i><span>Jun</span></div><div><i style="--h:67%;transition-delay:420ms"></i><span>Jul</span></div><div><i style="--h:33%;transition-delay:480ms"></i><span>Aug</span></div><div><i style="--h:67%;transition-delay:540ms"></i><span>Sep</span></div><div><i style="--h:67%;transition-delay:600ms"></i><span>Oct</span></div><div><i style="--h:33%;transition-delay:660ms"></i><span>Nov</span></div></div></div>
+      <div class="cx-t"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg></i><span><b>Ceramic maintenance on the Urus is due in 3 weeks</b><small>Send Maximilian a reminder on WhatsApp?</small></span><span class="chip l">Send</span></div>
     </div>
     <div class="txt rv">
       <div class="kick">Client card</div>
       <h2>Every client, <span class="lime">remembered like a regular.</span></h2>
-      <p class="lead">Open a booking and you already know who is coming: how they take their coffee, what they drive, what they have spent with you and when they are due back.</p>
+      <p class="lead">Open a booking and you already know who is coming: how they take their coffee, what they drive, how much they have spent in your studio, what they value in your work and why they keep coming back.</p>
       <div class="pts" style="margin-top:30px">
         <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>Preferences on every booking</b><p>Coffee, water, language and messenger — the team sees them before the car rolls in.</p></div></div>
-        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></i><div><b>Spend and visit rhythm</b><p>Lifetime spend, average ticket and how often they come back, month by month.</p></div></div>
+        <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></i><div><b>Spend, cars and what they value</b><p>Lifetime spend, every car in their garage and the little things that make them come back to you.</p></div></div>
         <div class="pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg></i><div><b>Reminders that bring them back</b><p>Rekordo knows when a coating or a wash is due and suggests the message.</p></div></div>
       </div>
     </div>
@@ -878,15 +910,17 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
     <div class="cr rv" aria-label="Example of a car history">
       <div class="cr-ph"><img src="img/app/urus.webp" alt="Lamborghini Urus in the studio" loading="lazy"><div><span><b>Lamborghini Urus</b><small>2024 · Matte black · Maximilian Hofer</small></span><span class="plate w" style="font-size:13px">B-MH 217</span></div></div>
       <div class="cr-b">
-        <div class="box cr-od"><div><small>Last mileage</small><div class="km mono"><span data-count="26500">0</span><span class="u">km</span></div></div>
-          <div><svg class="cr-ln" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3ff12" stop-opacity=".35"/><stop offset="1" stop-color="#a3ff12" stop-opacity="0"/></linearGradient></defs><path class="ar" d="M10.0,94 L10.0,69.7 L66.0,63.4 L122.0,53.5 L178.0,43.7 L234.0,33.6 L290.0,21.6 L290.0,94 Z"/><polyline pathLength="1" points="10.0,69.7 66.0,63.4 122.0,53.5 178.0,43.7 234.0,33.6 290.0,21.6"/><circle cx="10.0" cy="69.7" r="3" style="transition-delay:300ms"/><circle cx="66.0" cy="63.4" r="3" style="transition-delay:460ms"/><circle cx="122.0" cy="53.5" r="3" style="transition-delay:620ms"/><circle cx="178.0" cy="43.7" r="3" style="transition-delay:780ms"/><circle cx="234.0" cy="33.6" r="3" style="transition-delay:940ms"/><circle cx="290.0" cy="21.6" r="3" style="transition-delay:1100ms"/></svg><div class="cr-tk"><span>12.03</span><span>18.05</span><span>21.07</span><span>02.09</span><span>03.10</span><span>14.11</span></div></div></div>
+        <div class="box cr-od"><div><small>Mileage</small><div class="km mono"><span data-count="26500" data-from="14000" data-ms="1600">14,000</span><span class="u">km</span></div><small class="cr-since">+12,500 km since January</small></div>
+          <div><svg class="cr-ln" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3ff12" stop-opacity=".35"/><stop offset="1" stop-color="#a3ff12" stop-opacity="0"/></linearGradient></defs><path class="ar" d="M10.0,94 L10.0,83.8 L56.7,74.5 L103.3,62.7 L150.0,51.5 L196.7,40.7 L243.3,31.5 L290.0,19.7 L290.0,94 Z"/><polyline pathLength="1" points="10.0,83.8 56.7,74.5 103.3,62.7 150.0,51.5 196.7,40.7 243.3,31.5 290.0,19.7"/><circle cx="10.0" cy="83.8" r="3" style="transition-delay:0ms"/><circle cx="56.7" cy="74.5" r="3" style="transition-delay:267ms"/><circle cx="103.3" cy="62.7" r="3" style="transition-delay:533ms"/><circle cx="150.0" cy="51.5" r="3" style="transition-delay:800ms"/><circle cx="196.7" cy="40.7" r="3" style="transition-delay:1067ms"/><circle cx="243.3" cy="31.5" r="3" style="transition-delay:1333ms"/><circle cx="290.0" cy="19.7" r="3" style="transition-delay:1600ms"/></svg><div class="cr-tk"><span>12.01</span><span>12.03</span><span>18.05</span><span>21.07</span><span>02.09</span><span>03.10</span><span>14.11</span></div></div></div>
         <div class="cr-g">
-          <div class="box cr-pr"><h4 style="margin-bottom:0">Protection</h4>
-            <div><b>PPF · XPEL Ultimate Plus <span>full body</span></b><div class="cr-bar"><i style="--w:94%"></i></div><small>Applied 18.05.2026 · warranty until 05.2036</small></div>
-            <div><b>Ceramic · Gyeon <span>3 years</span></b><div class="cr-bar"><i style="--w:78%"></i></div><small>Next maintenance in 21 days</small></div>
+          <div class="box"><h4>Protection</h4>
+            <div class="cr-pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></i><span><b>PPF · XPEL Ultimate Plus</b><small>Full body · applied 18.05.2026</small><span class="cr-bar"><i style="--w:94%"></i></span><small class="cr-n">Warranty until 05.2036</small></span></div>
+            <div class="cr-pt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></i><span><b>Ceramic · Gyeon</b><small>3 years · applied 18.05.2026</small><span class="cr-bar"><i style="--w:86%"></i></span><small class="cr-n">Next maintenance in 21 days</small></span></div>
           </div>
-          <div class="box"><h4>What was done</h4><div class="cr-mx"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--panel2)" stroke-width="6"/><circle cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#a3ff12" stroke-width="6" stroke-dashoffset="25.00" style="--d:67.65;transition-delay:0ms"/><circle cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#76b80c" stroke-width="6" stroke-dashoffset="-42.65" style="--d:23.14;transition-delay:180ms"/><circle cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#4f7d08" stroke-width="6" stroke-dashoffset="-65.78" style="--d:5.10;transition-delay:360ms"/><circle cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#324f06" stroke-width="6" stroke-dashoffset="-70.88" style="--d:4.12;transition-delay:540ms"/><text x="21" y="21.5" text-anchor="middle" class="dt">€10.2k</text><text x="21" y="26" text-anchor="middle" class="ds">7 jobs</text></svg><div class="cr-lg"><div><span>PPF</span><b class="mono">€6,900</b></div><div><span>Ceramic</span><b class="mono">€2,360</b></div><div><span>Wash & interior</span><b class="mono">€520</b></div><div><span>Tint</span><b class="mono">€420</b></div></div></div></div>
+          <div class="box"><h4>What was done</h4><div class="cr-mx"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--panel2)" stroke-width="6"/><circle class="seg" cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#a3ff12" stroke-width="6" stroke-dashoffset="25.00" style="--d:66.47;transition-delay:0ms"/><circle class="seg" cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#76b80c" stroke-width="6" stroke-dashoffset="-41.47" style="--d:22.74;transition-delay:180ms"/><circle class="seg" cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#4f7d08" stroke-width="6" stroke-dashoffset="-64.21" style="--d:6.74;transition-delay:360ms"/><circle class="seg" cx="21" cy="21" r="15.915" pathLength="100" fill="none" stroke="#324f06" stroke-width="6" stroke-dashoffset="-70.95" style="--d:4.05;transition-delay:540ms"/><text x="21" y="21.5" text-anchor="middle" class="dt">€10.4k</text><text x="21" y="26" text-anchor="middle" class="ds">8 jobs</text></svg><div class="cr-lg"><div><span>PPF</span><b class="mono">€6,900</b></div><div><span>Ceramic</span><b class="mono">€2,360</b></div><div><span>Wash & interior</span><b class="mono">€700</b></div><div><span>Tint</span><b class="mono">€420</b></div></div></div></div>
         </div>
+        <div class="box"><h4>Latest visits</h4><div class="cr-v" style="transition-delay:200ms"><span class="d mono">14.11</span><span>Ceramic maintenance<small>Martin · 26,500 km</small></span><b class="mono">€290</b></div><div class="cr-v" style="transition-delay:320ms"><span class="d mono">03.10</span><span>Interior deep clean<small>Sara · 24,200 km</small></span><b class="mono">€340</b></div><div class="cr-v" style="transition-delay:440ms"><span class="d mono">02.09</span><span>Hand wash + interior<small>Sara · 22,400 km</small></span><b class="mono">€180</b></div><div class="cr-v" style="transition-delay:560ms"><span class="d mono">21.07</span><span>Wheels &amp; calipers ceramic<small>Martin · 20,300 km</small></span><b class="mono">€620</b></div></div>
+        <div class="cx-t"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg></i><span><b>Ceramic maintenance is due in 3 weeks</b><small>Send Maximilian a reminder on WhatsApp?</small></span><span class="chip l">Send</span></div>
       </div>
     </div>
   </div>
@@ -1403,10 +1437,11 @@ function hi(i) {
 {
 const fmt = (el, v) => (el.dataset.fmt === "eur" ? eur(v, 0) : Math.round(v).toLocaleString("en-GB"));
 const run = (el) => {
-  const to = +el.dataset.count;
+  const od = el.closest(".cr-od"); if (od) od.classList.add("go");
+  const to = +el.dataset.count, from = +(el.dataset.from || 0), ms = +(el.dataset.ms || 1600);
   if (reduce) { el.textContent = fmt(el, to); return; }
-  const t0 = performance.now(), ms = 1600;
-  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(el, to * e); if (k < 1) requestAnimationFrame(step); };
+  const t0 = performance.now(), lin = !!el.dataset.from;
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = lin ? k : 1 - Math.pow(1 - k, 3); el.textContent = fmt(el, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 };
 const cio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); cio.unobserve(e.target); } }), { threshold: .6 });
