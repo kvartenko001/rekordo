@@ -125,7 +125,7 @@ T = {
 # kiosk
 "kiosk.open": ("Киоск QR","QR-Kiosk","QR kiosk","Кіоск QR"),
 "kiosk.title": ("Отметка смен","Schicht-Check-in","Shift check-in","Відмітка змін"),
-"kiosk.instruction": ("Отсканируйте свой QR камерой телефона — начало и конец смены","Scannen Sie Ihren QR-Code mit dem Handy – Schichtbeginn und -ende","Scan your own QR with your phone camera to start or end your shift","Відскануйте свій QR камерою телефона — початок і кінець зміни"),
+"kiosk.instruction": ("Откройте Rekordo → Моя смена → «Начать смену» и наведите камеру на свой код","Rekordo öffnen → Meine Schicht → „Schicht beginnen“ und die Kamera auf Ihren Code richten","Open Rekordo → My shift → “Start shift” and point the camera at your code","Відкрийте Rekordo → Моя зміна → «Почати зміну» і наведіть камеру на свій код"),
 "kiosk.refreshIn": ("Новые коды через {{s}} с","Neue Codes in {{s}} s","New codes in {{s}} s","Нові коди через {{s}} с"),
 "kiosk.fullscreen": ("Во весь экран","Vollbild","Full screen","На весь екран"),
 "kiosk.qrFor": ("QR-код для {{name}}","QR-Code für {{name}}","QR code for {{name}}","QR-код для {{name}}"),
@@ -151,8 +151,8 @@ T = {
 "myShift.onShiftSince": ("Вы на смене с {{time}}","Sie sind seit {{time}} im Dienst","You're on shift since {{time}}","Ви на зміні з {{time}}"),
 "myShift.doneToday": ("Сегодня отработано {{from}}–{{to}}","Heute gearbeitet {{from}}–{{to}}","Worked today {{from}}–{{to}}","Сьогодні відпрацьовано {{from}}–{{to}}"),
 "myShift.notCheckedIn": ("Вы ещё не отметились сегодня","Heute noch nicht eingecheckt","You haven't checked in today","Ви ще не відмітилися сьогодні"),
-"myShift.howToIn": ("Подойдите к экрану студии и отсканируйте свой QR камерой телефона.","Gehen Sie zum Studio-Bildschirm und scannen Sie Ihren QR-Code.","Go to the studio screen and scan your QR with the phone camera.","Підійдіть до екрана студії та відскануйте свій QR камерою телефона."),
-"myShift.howToOut": ("В конце смены отсканируйте свой QR ещё раз — смена закроется.","Am Schichtende den QR-Code erneut scannen – die Schicht wird beendet.","At the end of the shift scan your QR again to close it.","Наприкінці зміни відскануйте свій QR ще раз — зміна закриється."),
+"myShift.howToIn": ("Подойдите к ноутбуку студии (Смены → Киоск QR), нажмите «Начать смену» и наведите камеру на свой код.","Gehen Sie zum Studio-Laptop (Schichten → QR-Kiosk), tippen Sie auf „Schicht beginnen“ und richten Sie die Kamera auf Ihren Code.","Go to the studio laptop (Shifts → QR kiosk), tap “Start shift” and point the camera at your code.","Підійдіть до ноутбука студії (Зміни → Кіоск QR), натисніть «Почати зміну» і наведіть камеру на свій код."),
+"myShift.howToOut": ("В конце дня нажмите «Закончить смену» и отсканируйте свой код ещё раз.","Am Ende auf „Schicht beenden“ tippen und Ihren Code erneut scannen.","At the end of the day tap “End shift” and scan your code again.","Наприкінці дня натисніть «Завершити зміну» і відскануйте свій код ще раз."),
 "myShift.upcoming": ("Ближайшие смены","Nächste Schichten","Upcoming shifts","Найближчі зміни"),
 "myShift.recent": ("Последние смены","Letzte Schichten","Recent shifts","Останні зміни"),
 "myShift.noUpcoming": ("Пока нет запланированных смен.","Keine geplanten Schichten.","No shifts planned yet.","Поки немає запланованих змін."),
@@ -359,6 +359,15 @@ T = {
 "myJobs.empty": ("На ближайшие две недели вас пока никуда не поставили.","In den nächsten zwei Wochen sind Sie noch nicht eingeteilt.","You're not on any cars in the next two weeks yet.","На найближчі два тижні вас ще нікуди не поставили."),
 "myJobs.summary": ("Машин: {{count}} · {{hours}} ч","Autos: {{count}} · {{hours}} Std.","Cars: {{count}} · {{hours}} h","Авто: {{count}} · {{hours}} год"),
 "myJobs.with": ("вместе с {{names}}","zusammen mit {{names}}","with {{names}}","разом з {{names}}"),
+"scan.startShift": ("Начать смену","Schicht beginnen","Start shift","Почати зміну"),
+"scan.endShift": ("Закончить смену","Schicht beenden","End shift","Завершити зміну"),
+"scan.titleIn": ("Начать смену","Schicht beginnen","Start shift","Почати зміну"),
+"scan.titleOut": ("Закончить смену","Schicht beenden","End shift","Завершити зміну"),
+"scan.hint": ("Наведите камеру на свой QR-код на экране студии.","Richten Sie die Kamera auf Ihren QR-Code am Studio-Bildschirm.","Point the camera at your QR code on the studio screen.","Наведіть камеру на свій QR-код на екрані студії."),
+"scan.close": ("Готово","Fertig","Done","Готово"),
+"scan.again": ("Сканировать снова","Erneut scannen","Scan again","Сканувати знову"),
+"scan.noCamera": ("Нет доступа к камере","Kein Kamerazugriff","No camera access","Немає доступу до камери"),
+"scan.noCameraHint": ("Разрешите камеру для Rekordo в настройках браузера или телефона. Можно также отсканировать код обычной камерой телефона.","Erlauben Sie die Kamera für Rekordo in den Browser- oder Telefoneinstellungen. Alternativ den Code mit der normalen Kamera-App scannen.","Allow the camera for Rekordo in your browser or phone settings. You can also scan the code with the regular camera app.","Дозвольте камеру для Rekordo в налаштуваннях браузера чи телефона. Можна також відсканувати код звичайною камерою."),
 }
 langs = ["ru","de","en","uk"]
 def nest(i):

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { CalendarPlus, Clock, QrCode, MonitorSmartphone, UserCheck } from "lucide-react";
+import { CalendarPlus, Clock, QrCode, ScanLine, UserCheck } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
 import { useMembership, isManager } from "@/shared/api/organization";
 import { currentLocaleTag } from "@/shared/lib/money";
@@ -15,6 +15,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useToast } from "@/shared/hooks/use-toast";
+import { ScanCheckinDialog } from "@/modules/payroll/components/ScanCheckinDialog";
 import { MyJobs } from "@/modules/appointments/components/MyJobs";
 
 interface ShiftRow {
@@ -36,6 +37,7 @@ export default function MyShiftPage() {
   const qc = useQueryClient();
   const { data: me, isLoading } = useMembership();
   const [addOpen, setAddOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [form, setForm] = useState({ date: format(new Date(), "yyyy-MM-dd"), start: "09:00", end: "18:00" });
 
   const shifts = useQuery({
@@ -96,12 +98,7 @@ export default function MyShiftPage() {
           <p className="text-muted-foreground">{t("myShift.subtitle")}</p>
         </div>
         <div className="flex gap-2">
-          {isManager(me.role) && (
-            <Button asChild variant="outline" className="gap-2">
-              <Link to="/kiosk"><MonitorSmartphone className="h-4 w-4" />{t("kiosk.open")}</Link>
-            </Button>
-          )}
-          <Button onClick={() => setAddOpen(true)} className="gap-2">
+          <Button variant="outline" onClick={() => setAddOpen(true)} className="gap-2">
             <CalendarPlus className="h-4 w-4" />
             {t("myShift.add")}
           </Button>
@@ -125,6 +122,10 @@ export default function MyShiftPage() {
               {open ? t("myShift.howToOut") : t("myShift.howToIn")}
             </div>
           </div>
+          <Button size="lg" className="gap-2 sm:w-auto w-full" variant={open ? "outline" : "default"} onClick={() => setScanOpen(true)}>
+            <ScanLine className="h-5 w-5" />
+            {open ? t("scan.endShift") : t("scan.startShift")}
+          </Button>
         </CardContent>
       </Card>
 
@@ -134,6 +135,8 @@ export default function MyShiftPage() {
         <ShiftList title={t("myShift.upcoming")} rows={upcoming} empty={t("myShift.noUpcoming")} day={day} time={time} t={t} />
         <ShiftList title={t("myShift.recent")} rows={past} empty={t("myShift.noRecent")} day={day} time={time} t={t} />
       </div>
+
+      <ScanCheckinDialog open={scanOpen} onOpenChange={setScanOpen} mode={open ? "out" : "in"} />
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-sm">

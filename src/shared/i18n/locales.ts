@@ -183,7 +183,7 @@ const ru = {
   "kiosk": {
     "open": "Киоск QR",
     "title": "Отметка смен",
-    "instruction": "Отсканируйте свой QR камерой телефона — начало и конец смены",
+    "instruction": "Откройте Rekordo → Моя смена → «Начать смену» и наведите камеру на свой код",
     "refreshIn": "Новые коды через {{s}} с",
     "fullscreen": "Во весь экран",
     "qrFor": "QR-код для {{name}}",
@@ -213,8 +213,8 @@ const ru = {
     "onShiftSince": "Вы на смене с {{time}}",
     "doneToday": "Сегодня отработано {{from}}–{{to}}",
     "notCheckedIn": "Вы ещё не отметились сегодня",
-    "howToIn": "Подойдите к экрану студии и отсканируйте свой QR камерой телефона.",
-    "howToOut": "В конце смены отсканируйте свой QR ещё раз — смена закроется.",
+    "howToIn": "Подойдите к ноутбуку студии (Смены → Киоск QR), нажмите «Начать смену» и наведите камеру на свой код.",
+    "howToOut": "В конце дня нажмите «Закончить смену» и отсканируйте свой код ещё раз.",
     "upcoming": "Ближайшие смены",
     "recent": "Последние смены",
     "noUpcoming": "Пока нет запланированных смен.",
@@ -431,6 +431,17 @@ const ru = {
     "empty": "На ближайшие две недели вас пока никуда не поставили.",
     "summary": "Машин: {{count}} · {{hours}} ч",
     "with": "вместе с {{names}}"
+  },
+  "scan": {
+    "startShift": "Начать смену",
+    "endShift": "Закончить смену",
+    "titleIn": "Начать смену",
+    "titleOut": "Закончить смену",
+    "hint": "Наведите камеру на свой QR-код на экране студии.",
+    "close": "Готово",
+    "again": "Сканировать снова",
+    "noCamera": "Нет доступа к камере",
+    "noCameraHint": "Разрешите камеру для Rekordo в настройках браузера или телефона. Можно также отсканировать код обычной камерой телефона."
   }
 };
 
@@ -617,7 +628,7 @@ const de = {
   "kiosk": {
     "open": "QR-Kiosk",
     "title": "Schicht-Check-in",
-    "instruction": "Scannen Sie Ihren QR-Code mit dem Handy – Schichtbeginn und -ende",
+    "instruction": "Rekordo öffnen → Meine Schicht → „Schicht beginnen“ und die Kamera auf Ihren Code richten",
     "refreshIn": "Neue Codes in {{s}} s",
     "fullscreen": "Vollbild",
     "qrFor": "QR-Code für {{name}}",
@@ -647,8 +658,8 @@ const de = {
     "onShiftSince": "Sie sind seit {{time}} im Dienst",
     "doneToday": "Heute gearbeitet {{from}}–{{to}}",
     "notCheckedIn": "Heute noch nicht eingecheckt",
-    "howToIn": "Gehen Sie zum Studio-Bildschirm und scannen Sie Ihren QR-Code.",
-    "howToOut": "Am Schichtende den QR-Code erneut scannen – die Schicht wird beendet.",
+    "howToIn": "Gehen Sie zum Studio-Laptop (Schichten → QR-Kiosk), tippen Sie auf „Schicht beginnen“ und richten Sie die Kamera auf Ihren Code.",
+    "howToOut": "Am Ende auf „Schicht beenden“ tippen und Ihren Code erneut scannen.",
     "upcoming": "Nächste Schichten",
     "recent": "Letzte Schichten",
     "noUpcoming": "Keine geplanten Schichten.",
@@ -865,6 +876,17 @@ const de = {
     "empty": "In den nächsten zwei Wochen sind Sie noch nicht eingeteilt.",
     "summary": "Autos: {{count}} · {{hours}} Std.",
     "with": "zusammen mit {{names}}"
+  },
+  "scan": {
+    "startShift": "Schicht beginnen",
+    "endShift": "Schicht beenden",
+    "titleIn": "Schicht beginnen",
+    "titleOut": "Schicht beenden",
+    "hint": "Richten Sie die Kamera auf Ihren QR-Code am Studio-Bildschirm.",
+    "close": "Fertig",
+    "again": "Erneut scannen",
+    "noCamera": "Kein Kamerazugriff",
+    "noCameraHint": "Erlauben Sie die Kamera für Rekordo in den Browser- oder Telefoneinstellungen. Alternativ den Code mit der normalen Kamera-App scannen."
   }
 };
 
@@ -1051,7 +1073,7 @@ const en = {
   "kiosk": {
     "open": "QR kiosk",
     "title": "Shift check-in",
-    "instruction": "Scan your own QR with your phone camera to start or end your shift",
+    "instruction": "Open Rekordo → My shift → “Start shift” and point the camera at your code",
     "refreshIn": "New codes in {{s}} s",
     "fullscreen": "Full screen",
     "qrFor": "QR code for {{name}}",
@@ -1081,8 +1103,8 @@ const en = {
     "onShiftSince": "You're on shift since {{time}}",
     "doneToday": "Worked today {{from}}–{{to}}",
     "notCheckedIn": "You haven't checked in today",
-    "howToIn": "Go to the studio screen and scan your QR with the phone camera.",
-    "howToOut": "At the end of the shift scan your QR again to close it.",
+    "howToIn": "Go to the studio laptop (Shifts → QR kiosk), tap “Start shift” and point the camera at your code.",
+    "howToOut": "At the end of the day tap “End shift” and scan your code again.",
     "upcoming": "Upcoming shifts",
     "recent": "Recent shifts",
     "noUpcoming": "No shifts planned yet.",
@@ -1299,6 +1321,17 @@ const en = {
     "empty": "You're not on any cars in the next two weeks yet.",
     "summary": "Cars: {{count}} · {{hours}} h",
     "with": "with {{names}}"
+  },
+  "scan": {
+    "startShift": "Start shift",
+    "endShift": "End shift",
+    "titleIn": "Start shift",
+    "titleOut": "End shift",
+    "hint": "Point the camera at your QR code on the studio screen.",
+    "close": "Done",
+    "again": "Scan again",
+    "noCamera": "No camera access",
+    "noCameraHint": "Allow the camera for Rekordo in your browser or phone settings. You can also scan the code with the regular camera app."
   }
 };
 
@@ -1485,7 +1518,7 @@ const uk = {
   "kiosk": {
     "open": "Кіоск QR",
     "title": "Відмітка змін",
-    "instruction": "Відскануйте свій QR камерою телефона — початок і кінець зміни",
+    "instruction": "Відкрийте Rekordo → Моя зміна → «Почати зміну» і наведіть камеру на свій код",
     "refreshIn": "Нові коди через {{s}} с",
     "fullscreen": "На весь екран",
     "qrFor": "QR-код для {{name}}",
@@ -1515,8 +1548,8 @@ const uk = {
     "onShiftSince": "Ви на зміні з {{time}}",
     "doneToday": "Сьогодні відпрацьовано {{from}}–{{to}}",
     "notCheckedIn": "Ви ще не відмітилися сьогодні",
-    "howToIn": "Підійдіть до екрана студії та відскануйте свій QR камерою телефона.",
-    "howToOut": "Наприкінці зміни відскануйте свій QR ще раз — зміна закриється.",
+    "howToIn": "Підійдіть до ноутбука студії (Зміни → Кіоск QR), натисніть «Почати зміну» і наведіть камеру на свій код.",
+    "howToOut": "Наприкінці дня натисніть «Завершити зміну» і відскануйте свій код ще раз.",
     "upcoming": "Найближчі зміни",
     "recent": "Останні зміни",
     "noUpcoming": "Поки немає запланованих змін.",
@@ -1733,6 +1766,17 @@ const uk = {
     "empty": "На найближчі два тижні вас ще нікуди не поставили.",
     "summary": "Авто: {{count}} · {{hours}} год",
     "with": "разом з {{names}}"
+  },
+  "scan": {
+    "startShift": "Почати зміну",
+    "endShift": "Завершити зміну",
+    "titleIn": "Почати зміну",
+    "titleOut": "Завершити зміну",
+    "hint": "Наведіть камеру на свій QR-код на екрані студії.",
+    "close": "Готово",
+    "again": "Сканувати знову",
+    "noCamera": "Немає доступу до камери",
+    "noCameraHint": "Дозвольте камеру для Rekordo в налаштуваннях браузера чи телефона. Можна також відсканувати код звичайною камерою."
   }
 };
 
