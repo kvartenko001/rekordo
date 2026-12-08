@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css">
 <style>
 :root{color-scheme:dark;--bg:#09090b;--bg2:#0d0d10;--panel:#131317;--panel2:#1a1a1f;--line:#25252b;--line2:#34343c;--ink:#f5f5f4;--mute:#a1a1aa;--dim:#71717a;--lime:#a3ff12;--lime2:#c4ff5c;--limeink:#0b0f02;--top:64px}
 *{box-sizing:border-box;min-width:0}
@@ -86,13 +86,17 @@ p{margin:0}
 .pin{width:18px;height:18px;border-radius:50%;background:var(--lime);border:3px solid #0b0f02;box-shadow:0 0 0 1px rgba(163,255,18,.45),0 4px 14px rgba(0,0,0,.6);transition:transform .15s}
 .pin.hl{transform:scale(1.35)}
 .pin.sel{transform:scale(1.55);box-shadow:0 0 0 6px rgba(163,255,18,.22),0 4px 14px rgba(0,0,0,.6)}
-.leaflet-container{font-family:Inter,sans-serif;background:#0b0b0e}
-.leaflet-control-attribution{background:rgba(9,9,11,.75)!important;color:var(--dim)!important;font-size:10.5px}
-.leaflet-control-attribution a{color:var(--mute)!important}
-.leaflet-bar{border:1px solid var(--line2)!important;border-radius:12px!important;overflow:hidden}
-.leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
-.leaflet-tooltip.tip{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.leaflet-tooltip.tip::before{display:none}
+.mapboxgl-map{font-family:Inter,sans-serif}
+.pw{width:26px;height:26px;display:grid;place-items:center;cursor:pointer}
+.mapboxgl-ctrl-group{background:var(--panel)!important;border:1px solid var(--line2);border-radius:12px!important;overflow:hidden;box-shadow:none!important}
+.mapboxgl-ctrl-group button{width:34px;height:34px}
+.mapboxgl-ctrl-group button+button{border-top:1px solid var(--line)!important}
+.mapboxgl-ctrl-group .mapboxgl-ctrl-icon{filter:invert(1)}
+.mapboxgl-ctrl-attrib{background:rgba(9,9,11,.75)!important}
+.mapboxgl-ctrl-attrib a{color:var(--mute)!important}
+.mapboxgl-ctrl-attrib-button{filter:invert(1)}
+.mapboxgl-popup.tip .mapboxgl-popup-content{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.mapboxgl-popup.tip .mapboxgl-popup-tip{display:none}
 .mapnote{position:absolute;left:16px;bottom:16px;z-index:500;display:flex;gap:8px;align-items:center;background:rgba(9,9,11,.85);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--mute)}
 .mapnote i{width:9px;height:9px;border-radius:50%;background:var(--lime)}
 
@@ -300,7 +304,7 @@ p{margin:0}
   </form>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js"></script>
 <script>
 "use strict";
 /* ---------- config ---------- */
@@ -390,30 +394,55 @@ const state = { q: "", cat: null, sel: null };
 const params = new URLSearchParams(location.search);
 if (params.get("cat") && CAT[params.get("cat")]) state.cat = params.get("cat");
 
-/* ---------- map ---------- */
-const map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 16 })
-  .setView([52.15, 5.3], 7.5);
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-L.tileLayer(ESRI + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-  maxZoom: 16, attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
-}).addTo(map);
-L.tileLayer(ESRI + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
-map.zoomControl.setPosition("topright");
+/* ---------- map (Mapbox, dark with Rekordo lime) ---------- */
+mapboxgl.accessToken = "pk.eyJ1IjoicGxhdGluaSIsImEiOiJjbXdlMmc4cjcwY2pnMnhzMTh1eHdrdDgwIn0.p9Z2yYNpX0MtWcljc683-w";
+const map = new mapboxgl.Map({
+  container: "map", style: "mapbox://styles/mapbox/dark-v11",
+  center: [5.3, 52.15], zoom: 6.7, minZoom: 5.5, maxZoom: 16,
+  attributionControl: false, cooperativeGestures: false, projection: "mercator",
+});
+map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-right");
+map.on("style.load", () => {
+  const set = (id, k, v) => { try { map.setPaintProperty(id, k, v); } catch (e) {} };
+  for (const l of map.getStyle().layers) {
+    const id = l.id;
+    if (l.type === "background") set(id, "background-color", "#09090b");
+    else if (id === "water" || id.startsWith("water")) l.type === "fill" ? set(id, "fill-color", "#0b130a") : l.type === "line" && set(id, "line-color", "#16240f");
+    else if (/^land|national-park|landuse/.test(id) && l.type === "fill") set(id, "fill-color", "#0e0e11");
+    else if (/building/.test(id) && l.type === "fill") set(id, "fill-color", "#131317");
+    else if (/motorway|trunk/.test(id) && l.type === "line" && !/label|shield/.test(id)) { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .38); }
+    else if (/primary|secondary/.test(id) && l.type === "line" && !/label/.test(id)) { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .16); }
+    else if (/^road|bridge|tunnel/.test(id) && l.type === "line" && !/label/.test(id)) set(id, "line-color", "#1c1c22");
+    else if (/admin-0-boundary|admin-1-boundary/.test(id) && l.type === "line") { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .3); }
+    else if (l.type === "symbol" && /label/.test(id)) { set(id, "text-color", /settlement-major|settlement-minor|country/.test(id) ? "#d4d4d8" : "#71717a"); set(id, "text-halo-color", "#09090b"); }
+  }
+});
 
 const markers = new Map();
+const tip = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14, className: "tip" });
 for (const s of STUDIOS) {
-  const icon = L.divIcon({ className: "", html: `<div class="pin" data-id="${s.id}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
-  const m = L.marker(s.ll, { icon, keyboard: true, title: s.n, alt: s.n })
-    .bindTooltip(esc(s.n), { className: "tip", direction: "top", offset: [0, -10] })
-    .on("click", () => openStudio(s.id))
-    .on("mouseover", () => hl(s.id, true))
-    .on("mouseout", () => hl(s.id, false));
+  const el = document.createElement("div");
+  el.className = "pw"; el.innerHTML = `<div class="pin" data-id="${s.id}"></div>`;
+  el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", s.n);
+  el.addEventListener("click", (e) => { e.stopPropagation(); openStudio(s.id); });
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") openStudio(s.id); });
+  el.addEventListener("mouseenter", () => { hl(s.id, true); tip.setLngLat([s.ll[1], s.ll[0]]).setText(s.n).addTo(map); });
+  el.addEventListener("mouseleave", () => { hl(s.id, false); tip.remove(); });
+  const m = new mapboxgl.Marker({ element: el }).setLngLat([s.ll[1], s.ll[0]]);
+  m._on = false;
   markers.set(s.id, m);
 }
 const pinEl = (id) => markers.get(id)?.getElement()?.querySelector(".pin");
 function hl(id, on) {
   pinEl(id)?.classList.toggle("hl", on);
   document.querySelector(`.card[data-id="${id}"]`)?.classList.toggle("hl", on);
+}
+function fitTo(list) {
+  if (!list.length) return;
+  const b = new mapboxgl.LngLatBounds();
+  list.forEach((s) => b.extend([s.ll[1], s.ll[0]]));
+  map.fitBounds(b, { padding: 60, maxZoom: 12, duration: 700 });
 }
 
 /* ---------- filters + list ---------- */
@@ -442,14 +471,14 @@ function render(fit) {
   const vis = STUDIOS.filter(matches);
   for (const s of STUDIOS) {
     const m = markers.get(s.id), show = vis.includes(s);
-    if (show && !map.hasLayer(m)) m.addTo(map);
-    if (!show && map.hasLayer(m)) map.removeLayer(m);
+    if (show && !m._on) { m.addTo(map); m._on = true; }
+    if (!show && m._on) { m.remove(); m._on = false; }
   }
   const cities = new Set(vis.map((s) => s.c)).size;
   $("#count").innerHTML = `<b>${vis.length}</b> ${vis.length === 1 ? "studio" : "studios"} in <b>${cities}</b> ${cities === 1 ? "city" : "cities"}`;
   $("#list").innerHTML = vis.length ? vis.map(card).join("") + promo() :
     `<div class="empty">No studios match yet.<br>Try another city or service.</div>${promo()}`;
-  if (fit && vis.length) map.flyToBounds(L.latLngBounds(vis.map((s) => s.ll)), { padding: [50, 50], maxZoom: 12, duration: .6 });
+  if (fit) fitTo(vis);
   const u = new URL(location.href);
   state.cat ? u.searchParams.set("cat", state.cat) : u.searchParams.delete("cat");
   history.replaceState(null, "", u);
@@ -482,7 +511,7 @@ function openStudio(id, fly = true) {
   const s = STUDIOS.find((x) => x.id === id); if (!s) return;
   if (state.sel) pinEl(state.sel)?.classList.remove("sel");
   state.sel = id; pinEl(id)?.classList.add("sel");
-  if (fly) map.flyTo(s.ll, Math.max(map.getZoom(), 12), { duration: .6 });
+  if (fly) map.flyTo({ center: [s.ll[1], s.ll[0]], zoom: Math.max(map.getZoom(), 12), duration: 800 });
   dbody.innerHTML = `
     <div class="dhero"><img src="${s.img.replace("-900", "-wide")}" alt=""></div>
     <div class="din">
