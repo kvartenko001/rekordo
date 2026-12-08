@@ -391,12 +391,13 @@ const params = new URLSearchParams(location.search);
 if (params.get("cat") && CAT[params.get("cat")]) state.cat = params.get("cat");
 
 /* ---------- map ---------- */
-const map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 17 })
+const map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 16 })
   .setView([52.15, 5.3], 7.5);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-  subdomains: "abcd", maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+L.tileLayer(ESRI + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16, attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
 }).addTo(map);
+L.tileLayer(ESRI + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
 map.zoomControl.setPosition("topright");
 
 const markers = new Map();
