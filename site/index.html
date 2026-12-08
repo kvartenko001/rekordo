@@ -167,17 +167,6 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .stat b sup{font-size:.4em;color:var(--lime);margin-left:4px;vertical-align:1.3em}
 .stat span{display:block;margin-top:12px;color:var(--mute);font-size:14.5px;max-width:26ch}
 @media(max-width:900px){.origin{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
-.fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);margin-top:clamp(44px,6vw,72px);padding-top:clamp(36px,5vw,56px);border-top:1px solid var(--line)}
-.fit h3{font-size:clamp(22px,2.2vw,28px)}
-.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.tags span{font:600 15px/1 Inter;padding:12px 16px;border-radius:999px;background:var(--lime);color:var(--limeink)}
-.tags span.o{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.fit .alt{margin-top:18px;color:var(--mute);font-size:15px}
-.wins{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;font-size:17px;color:#d4d4d8}
-.wins li{display:flex;gap:12px;align-items:baseline}
-.wins li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--lime);transform:translateY(-2px)}
-.wins b{color:var(--lime);font-weight:600}
-@media(max-width:900px){.fit{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 <section>
@@ -195,17 +184,6 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
       <div class="stat"><b>4</b><span>app languages: English, German, Ukrainian, Russian</span></div>
       <div class="stat"><b>14<sup>days</sup></b><span>free, with every feature and your whole team</span></div>
     </div>
-    <div class="fit rv">
-      <div>
-        <h3>Made for</h3>
-        <div class="tags"><span>Detailing studios</span><span>Premium car washes</span><span>Tuning ateliers</span><span class="o">Mobile detailers</span><span class="o">Wrap and PPF shops</span></div>
-        <p class="alt">Running a different kind of car business? Tell us how you work and we will set Rekordo up around it.</p>
-      </div>
-      <div>
-        <h3>What changes</h3>
-        <ul class="wins"><li><span>Clients get a <b>better experience</b> every visit</span></li><li><span>Repeat visits bring <b>more revenue</b></span></li><li><span>Every booking and payment is <b>on record</b></span></li><li><span>The team <b>saves time</b> and nerves</span></li><li><span>Everything important is <b>in one place</b>, not in Excel or a notebook</span></li></ul>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -214,11 +192,11 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .scenes{padding:0;position:relative;background:#050506}
 .sc-pin{position:sticky;top:72px;height:calc(100vh - 72px);overflow:hidden}
 .sc-track{display:flex;height:100%;will-change:transform}
-.sc{position:relative;flex:none;height:100%;aspect-ratio:var(--ar);margin:0}
-.sc picture{position:absolute;inset:0;display:block}
-.sc-col{flex:none;height:100%;aspect-ratio:88/941;transform:scaleX(1.9);transform-origin:center;margin:0 calc((100vh - 72px) * 88 / 941 * .45 - 26px);position:relative;z-index:2;background:url(img/scenes/column.webp) center/100% 100% no-repeat}
-.sc img{width:100%;height:100%;object-fit:cover;display:block}
-.sc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .35) 0,transparent 22%,transparent 58%,rgb(5 5 6 / .88) 100%);pointer-events:none}
+.scn{display:none}
+.sc-pano{height:100%;width:auto;display:block;flex:none;max-width:none}
+.scn picture{position:absolute;inset:0;display:block}
+.scn img{width:100%;height:100%;object-fit:cover;display:block}
+.scn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .35) 0,transparent 22%,transparent 58%,rgb(5 5 6 / .88) 100%);pointer-events:none}
 .sc-cap{position:absolute;left:0;right:0;bottom:104px;z-index:3;pointer-events:none}
 .sc-cap>div{max-width:520px;transition:opacity .35s,transform .35s}
 .sc-cap.swap>div{opacity:0;transform:translateY(10px)}
@@ -233,16 +211,15 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sc-count{margin-left:auto;font:600 13px/1 var(--fm);color:var(--mute)}
 .sc-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgb(255 255 255 / .08);z-index:3}
 .sc-bar i{display:block;height:100%;width:0;background:var(--lime)}
-.fit .tags span[data-scene]{cursor:pointer}
 /* phones, tablets and reduced motion: swipe instead of the pinned panorama */
 @media (max-width:899px),(prefers-reduced-motion:reduce){
   .scenes{height:auto!important;padding:20px 0 60px}
   .sc-pin{position:relative;top:0;height:auto;overflow:visible}
   .sc-track{overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 20px;transform:none!important;scrollbar-width:none}
   .sc-track::-webkit-scrollbar{display:none}
-  .sc-col{display:none}
-  .sc{width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center}
-  .sc img{width:100%;height:100%;object-fit:cover}
+  .sc-pano{display:none}
+  .scn{display:block;position:relative;flex:none;width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center}
+  .scn img{width:100%;height:100%;object-fit:cover}
   .sc-cap{position:static;padding:0 20px;margin-top:16px}
   .sc-cap h3{font-size:24px}
   .sc-ui{position:static;margin-top:18px}
@@ -260,7 +237,6 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 
 <!-- ================= INSIDE (tabs + app window) ================= -->
 <style>
-#inside{padding-top:0}
 .ins{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,4vw,60px);align-items:start;margin-top:48px}
 .tabs{display:grid;gap:10px}
 .tab{all:unset;cursor:pointer;display:block;border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--bg);transition:background .3s,border-color .3s;position:relative;overflow:hidden}
@@ -342,11 +318,11 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .tier.sp{background:linear-gradient(150deg,#1b2210,var(--panel));border-color:rgb(163 255 18 / .45)}
 .tier.sp b{color:var(--lime)}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel);font-size:12.5px}
-.sc small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
-.sc .no{font:600 11px/1 var(--fm);color:var(--dim)}
-.sc.own{grid-column:1/-1;border-color:rgb(163 255 18 / .5);background:linear-gradient(150deg,#1b2210,var(--panel) 70%)}
-.sc.own .no{color:var(--lime)}
+.stc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel);font-size:12.5px}
+.stc small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.stc .no{font:600 11px/1 var(--fm);color:var(--dim)}
+.stc.own{grid-column:1/-1;border-color:rgb(163 255 18 / .5);background:linear-gradient(150deg,#1b2210,var(--panel) 70%)}
+.stc.own .no{color:var(--lime)}
 .shifts{display:grid;grid-template-columns:62px repeat(5,minmax(0,1fr));gap:6px;font-size:11.5px;align-items:center}
 .shifts .dh{color:var(--dim);font:600 10.5px/1 Inter;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding-bottom:4px}
 .shifts .dh.td{color:var(--lime)}
@@ -434,13 +410,13 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
             <div class="pane" data-p="4">
               <div class="ph"><span><b>Staff</b> <small>· 7 people</small></span><span class="chip l">+ Add person</span></div>
               <div class="sgrid">
-                <div class="sc own"><span class="av l">RB</span><span><b>Ruben Bakker</b> <span class="chip l" style="margin-left:4px;padding:4px 7px">Owner</span><small>Since 2021 · 12 bookings this month</small></span><span class="no">№ 0001</span></div>
-                <div class="sc"><span class="av">MA</span><span><b>Martin</b><small>Ceramic, PPF · manager</small></span><span class="no">№ 0002</span></div>
-                <div class="sc"><span class="av">JO</span><span><b>Jonas</b><small>PPF, tint</small></span><span class="no">№ 0003</span></div>
-                <div class="sc"><span class="av">SA</span><span><b>Sara</b><small>Interior, polishing</small></span><span class="no">№ 0004</span></div>
-                <div class="sc"><span class="av">NO</span><span><b>Noor</b><small>Front desk</small></span><span class="no">№ 0005</span></div>
-                <div class="sc"><span class="av">BR</span><span><b>Bram</b><small>Hand wash, wax</small></span><span class="no">№ 0006</span></div>
-                <div class="sc"><span class="av">IL</span><span><b>Ilya</b><small>Wrapping</small></span><span class="no">№ 0007</span></div>
+                <div class="stc own"><span class="av l">RB</span><span><b>Ruben Bakker</b> <span class="chip l" style="margin-left:4px;padding:4px 7px">Owner</span><small>Since 2021 · 12 bookings this month</small></span><span class="no">№ 0001</span></div>
+                <div class="stc"><span class="av">MA</span><span><b>Martin</b><small>Ceramic, PPF · manager</small></span><span class="no">№ 0002</span></div>
+                <div class="stc"><span class="av">JO</span><span><b>Jonas</b><small>PPF, tint</small></span><span class="no">№ 0003</span></div>
+                <div class="stc"><span class="av">SA</span><span><b>Sara</b><small>Interior, polishing</small></span><span class="no">№ 0004</span></div>
+                <div class="stc"><span class="av">NO</span><span><b>Noor</b><small>Front desk</small></span><span class="no">№ 0005</span></div>
+                <div class="stc"><span class="av">BR</span><span><b>Bram</b><small>Hand wash, wax</small></span><span class="no">№ 0006</span></div>
+                <div class="stc"><span class="av">IL</span><span><b>Ilya</b><small>Wrapping</small></span><span class="no">№ 0007</span></div>
               </div>
             </div>
             <div class="pane" data-p="5">
@@ -640,6 +616,36 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
         <div class="code"><svg class="qr" data-seed="9" viewBox="0 0 25 25" aria-hidden="true"></svg></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= WHAT CHANGES ================= -->
+<style>
+.wins2{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px}
+.gain{grid-column:span 2;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:clamp(24px,2.6vw,34px);min-height:250px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .25s,transform .25s}
+.gain:hover{border-color:var(--line2);transform:translateY(-3px)}
+.gain.wide{grid-column:span 3}
+.gain .no{font:600 12.5px/1 var(--fm);color:var(--dim);letter-spacing:.08em}
+.gain h3{font-size:clamp(24px,2.3vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-top:36px}
+.gain h3 em{font-style:normal;color:var(--lime)}
+.gain p{color:var(--mute);font-size:15.5px;margin-top:14px;max-width:38ch}
+.gain::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgb(163 255 18 / .10),transparent);pointer-events:none}
+.wins-note{margin-top:22px;color:var(--mute);font-size:15px}
+.wins-note b{color:var(--ink);font-weight:600}
+@media(max-width:1000px){.wins2{grid-template-columns:repeat(2,1fr)}.gain,.gain.wide{grid-column:span 1}.gain:last-child{grid-column:span 2}}
+@media(max-width:600px){.wins2{grid-template-columns:minmax(0,1fr)}.gain,.gain.wide,.gain:last-child{grid-column:span 1;min-height:0}.gain h3{margin-top:22px}}
+</style>
+<section id="changes">
+  <div class="wrap">
+    <div class="rv"><div class="kick">What changes</div><h2>Run the studio on Rekordo, <span class="lime">and this is what you get back.</span></h2></div>
+    <div class="wins2 rv">
+      <div class="gain wide"><span class="no">01</span><div><h3>A better <em>client experience</em> every visit</h3><p>Their coffee, their car, their last visit — known before they walk through the door.</p></div></div>
+      <div class="gain wide"><span class="no">02</span><div><h3>Regulars bring <em>more revenue</em></h3><p>The history shows when a coating or a wash is due, so clients come back on time.</p></div></div>
+      <div class="gain"><span class="no">03</span><div><h3>Everything <em>on record</em></h3><p>Every booking, payment and certificate stays tied to the client and the car.</p></div></div>
+      <div class="gain"><span class="no">04</span><div><h3>The team <em>saves time</em> and nerves</h3><p>No more digging through notebooks, chats and spreadsheets.</p></div></div>
+      <div class="gain"><span class="no">05</span><div><h3>All in <em>one place</em></h3><p>Owner, managers and detailers see the same calendar — on the studio PC and on their phones.</p></div></div>
+    </div>
+    <p class="wins-note rv">Running a different kind of car business? <b>Tell us how you work</b> and we will set Rekordo up around it.</p>
   </div>
 </section>
 
@@ -1051,65 +1057,95 @@ $("#plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}
   <a class="btn${p.hot || !p.price ? " go" : ""}" href="${APP}${p.price ? "?plan=" + p.id : ""}">${p.cta}</a></div>`).join("");
 
 
-/* ---------- scenes: one studio after another, scrolled sideways ---------- */
+/* ---------- scenes: one long shot through five studios, scrolled sideways ---------- */
 {
+// c = centre of each studio in the panorama (0–1), from scripts/build_panorama.py
 const SCENES = [
-  { img: "img/scenes/01-detailing", w: 1544, tag: "Detailing studios", title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch.", pos: "38% 50%" },
-  { img: "img/scenes/02-car-wash", w: 1494, tag: "Premium car washes", title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name.", pos: "50% 50%" },
-  { img: "img/scenes/03-tuning", w: 1434, tag: "Tuning ateliers", title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record.", pos: "62% 50%" },
-  { img: "img/scenes/04-wrap", w: 1528, tag: "Wrap and PPF shops", title: "Wrap and PPF shops", text: "Which film, which panels, when — kept on the car's record for years.", pos: "45% 50%" },  { img: "img/scenes/05-mobile", w: 1581, tag: "Mobile detailers", title: "Mobile detailers", text: "The studio comes to the client — the bookings, the history and the payment come along.", pos: "40% 50%" },
+  { img: "img/scenes/01-detailing", c: 0.11, title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch." },
+  { img: "img/scenes/02-car-wash", c: 0.3064, title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name." },
+  { img: "img/scenes/03-tuning", c: 0.4949, title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record." },
+  { img: "img/scenes/04-wrap", c: 0.6859, title: "Wrap and PPF shops", text: "Which film, which panels, when — kept on the car's record for years." },
+  { img: "img/scenes/05-mobile", c: 0.8874, title: "Mobile detailers", text: "The studio comes to the client — the bookings, the history and the payment come along." },
 ];
 const cap = $("#scCap"), sec = $("#scenes"), track = $("#scTrack"), tabs = $("#scTabs"), bar = $("#scBar"), count = $("#scCount");
-track.innerHTML = SCENES.map((x, i) => `${i ? '<span class="sc-col" aria-hidden="true"></span>' : ""}<figure class="sc" data-i="${i}" style="--ar:${x.w}/941">
-  <picture><source media="(max-width:899px), (prefers-reduced-motion: reduce)" srcset="${x.img}-900.webp"><img src="${x.img}-wide.webp" alt="${x.title}: a car in a monochrome studio with lime green equipment" decoding="async" style="object-position:${x.pos}"></picture>
-</figure>`).join("");
-tabs.innerHTML = SCENES.map((x, i) => `<button type="button" role="tab" data-i="${i}">${x.tag}</button>`).join("");
-const figs = $$(".sc", track), btns = $$("button", tabs);
+track.innerHTML = `<img class="sc-pano" src="img/scenes/panorama.webp" alt="One long studio building: a detailing studio, a car wash, a tuning workshop, a wrap studio and a mobile detailer outside" decoding="async">`
+  + SCENES.map((x, i) => `<figure class="scn" data-i="${i}"><picture><img src="${x.img}-900.webp" alt="${x.title}" loading="lazy" decoding="async"></picture></figure>`).join("");
+tabs.innerHTML = SCENES.map((x, i) => `<button type="button" role="tab" data-i="${i}">${x.title}</button>`).join("");
+const pano = $(".sc-pano", track), figs = $$(".scn", track), btns = $$("button", tabs);
 const pinned = () => matchMedia("(min-width:900px)").matches && !reduce;
+const pad = (n) => String(n).padStart(2, "0");
 let cur = -1;
 const mark = (i) => {
   if (i === cur) return; cur = i;
   btns.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); });
-  count.textContent = `${String(i + 1).padStart(2, "0")} — ${String(SCENES.length).padStart(2, "0")}`;
-  const x = SCENES[i], html = `<div class="n">${String(i + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}</div><h3>${x.title}</h3><p>${x.text}</p>`;
+  count.textContent = `${pad(i + 1)} — ${pad(SCENES.length)}`;
+  const x = SCENES[i], html = `<div class="n">${pad(i + 1)} / ${pad(SCENES.length)}</div><h3>${x.title}</h3><p>${x.text}</p>`;
   cap.classList.add("swap");
   setTimeout(() => { cap.firstElementChild.innerHTML = html; cap.classList.remove("swap"); }, cap.firstElementChild.innerHTML ? 180 : 0);
 };
-const layout = () => { sec.style.height = pinned() ? `${SCENES.length * 100}vh` : ""; frame(); };
-const travel = () => Math.max(0, track.scrollWidth - innerWidth);
+const span = () => sec.offsetHeight - (innerHeight - 72);
+const travel = () => Math.max(0, pano.getBoundingClientRect().width - innerWidth);
+// The scroll through the section is split into units: every studio "holds" for a while,
+// then the camera glides to the next one. The first and the last hold longer, so nobody
+// rushes past them, and after the scroll stops the strip settles on the nearest car.
+const HOLD = 1, HOLD_EDGE = 1.6, MOVE = 1.25;
+const holds = () => SCENES.map((_, i) => (i === 0 || i === SCENES.length - 1 ? HOLD_EDGE : HOLD));
+const units = () => holds().reduce((a, b) => a + b, 0) + MOVE * (SCENES.length - 1);
+const stopX = (i) => {                         // strip offset that centres studio i
+  const w = pano.getBoundingClientRect().width;
+  return Math.min(travel(), Math.max(0, SCENES[i].c * w - innerWidth / 2));
+};
+function place(u) {                            // unit position → strip offset and active studio
+  let at = 0; const h = holds();
+  for (let i = 0; i < SCENES.length; i++) {
+    if (u <= at + h[i]) return { x: stopX(i), i, hold: at + h[i] / 2 };
+    at += h[i];
+    if (i < SCENES.length - 1 && u < at + MOVE) {
+      let t = (u - at) / MOVE; t = t * t * (3 - 2 * t);
+      return { x: stopX(i) + (stopX(i + 1) - stopX(i)) * t, i: t < 0.5 ? i : i + 1, moving: true };
+    }
+    at += MOVE;
+  }
+  return { x: stopX(SCENES.length - 1), i: SCENES.length - 1 };
+}
+const holdCentre = (i) => { const h = holds(); let at = 0; for (let k = 0; k < i; k++) at += h[k] + MOVE; return at + h[i] / 2; };
+const layout = () => { sec.style.height = pinned() ? `calc(${units() * 42}vh + 100vh)` : ""; frame(); };
 function frame() {
   if (!pinned()) return;
-  const r = sec.getBoundingClientRect(), span = sec.offsetHeight - (innerHeight - 72);
-  const p = Math.min(1, Math.max(0, (72 - r.top) / span));
-  track.style.transform = `translate3d(${-p * travel()}px,0,0)`;
+  const p = Math.min(1, Math.max(0, (72 - sec.getBoundingClientRect().top) / span()));
+  const pos = place(p * units());
+  track.style.transform = `translate3d(${-pos.x}px,0,0)`;
   bar.style.width = p * 100 + "%";
-  mark(Math.min(SCENES.length - 1, Math.round(p * (SCENES.length - 1))));
+  mark(pos.i);
 }
+const scrollForUnit = (u) => sec.offsetTop - 72 + span() * (u / units()) + 1;
 const go = (i) => {
-  if (pinned()) {
-    const span = sec.offsetHeight - (innerHeight - 72);
-    scrollTo({ top: sec.offsetTop - 72 + span * (i / Math.max(1, SCENES.length - 1)) + 1, behavior: "smooth" });
-  } else {
-    sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    figs[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
-    mark(i);
-  }
+  if (pinned()) scrollTo({ top: scrollForUnit(holdCentre(i)), behavior: "smooth" });
+  else { figs[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" }); mark(i); }
 };
+// settle on the nearest car when the scroll stops between two studios
+let idle, settling = false;
+addEventListener("scroll", () => {
+  clearTimeout(idle);
+  if (!pinned() || settling) return;
+  idle = setTimeout(() => {
+    const r = sec.getBoundingClientRect(), p = (72 - r.top) / span();
+    if (p <= 0.002 || p >= 0.998) return;                      // outside the strip: leave the page alone
+    const pos = place(p * units());
+    if (!pos.moving) return;                                   // already standing at a car
+    settling = true;
+    scrollTo({ top: scrollForUnit(holdCentre(pos.i)), behavior: "smooth" });
+    setTimeout(() => { settling = false; }, 700);
+  }, 160);
+}, { passive: true });
 btns.forEach((b, i) => b.addEventListener("click", () => go(i)));
-// the "Made for" chips jump to their scene
-$$(".fit .tags span").forEach((el) => {
-  const i = SCENES.findIndex((x) => x.tag === el.textContent.trim());
-  if (i < 0) return;
-  el.dataset.scene = i; el.setAttribute("role", "link"); el.tabIndex = 0;
-  el.addEventListener("click", () => go(i));
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(i); });
-});
 track.addEventListener("scroll", () => {
   if (pinned()) return;
   const mid = track.scrollLeft + track.clientWidth / 2;
   let best = 0; figs.forEach((f, k) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[best].offsetLeft + figs[best].offsetWidth / 2 - mid)) best = k; });
   mark(best);
 }, { passive: true });
+pano.addEventListener("load", frame);
 addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
 addEventListener("resize", layout);
 mark(0); layout();
