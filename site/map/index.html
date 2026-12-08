@@ -15,7 +15,8 @@
 :root{color-scheme:dark;--bg:#09090b;--bg2:#0d0d10;--panel:#131317;--panel2:#1a1a1f;--line:#25252b;--line2:#34343c;--ink:#f5f5f4;--mute:#a1a1aa;--dim:#71717a;--lime:#a3ff12;--lime2:#c4ff5c;--limeink:#0b0f02;--top:64px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:var(--top)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.08}
@@ -39,16 +40,79 @@ p{margin:0}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .btn svg{width:16px;height:16px}
 
+
+/* hero */
+.hero{position:relative;min-height:min(820px,100dvh);padding:calc(var(--top) + 64px) 0 56px;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;opacity:.55}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 18%,rgba(9,9,11,.72) 52%,rgba(9,9,11,.25)),linear-gradient(180deg,transparent 60%,var(--bg))}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.kick{display:inline-flex;align-items:center;gap:10px;font:600 12.5px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kick i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.hero h1{font-size:clamp(44px,6.4vw,92px);font-weight:800;letter-spacing:-.03em;line-height:.98;margin-top:22px;max-width:11ch}
+.hero h1 span{color:var(--lime)}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);color:#d4d4d8;max-width:560px;margin-top:22px}
+.hero .lead b{color:var(--ink);font-weight:600}
+.hsearch{margin-top:34px;display:grid;grid-template-columns:1.1fr 1.1fr auto;gap:8px;padding:8px;border-radius:20px;background:rgba(19,19,23,.86);border:1px solid var(--line2);max-width:760px}
+.hsearch label{display:flex;flex-direction:column;gap:2px;padding:8px 14px;border-radius:14px;cursor:pointer}
+.hsearch label:hover{background:var(--panel2)}
+.hsearch small{font:600 11px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.hsearch select{appearance:none;border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0 2px;outline:none;cursor:pointer}
+.hsearch select option{background:var(--panel);color:var(--ink)}
+.hsearch .btn{height:auto;min-height:56px;border-radius:14px;padding:0 26px;font-size:15px}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:760px}
+.hchips button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(9,9,11,.6);color:#d4d4d8;font-size:13.5px;cursor:pointer}
+.hchips button:hover{border-color:var(--lime);color:var(--ink)}
+.hstats{display:flex;flex-wrap:wrap;gap:28px;margin-top:40px}
+.hstats div{display:flex;flex-direction:column}
+.hstats b{font:700 30px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.hstats span{color:var(--mute);font-size:13px;margin-top:6px}
+
+/* sections below the map */
+.sec{padding:clamp(72px,9vw,120px) 0}
+.sec h2{font-size:clamp(32px,4.2vw,54px);font-weight:800;letter-spacing:-.025em}
+.sec .sub{color:var(--mute);font-size:17px;max-width:620px;margin-top:14px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px}
+.how div{padding:26px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
+.how .n{font:600 13px "JetBrains Mono",monospace;color:var(--lime)}
+.how h3{font-size:21px;margin-top:18px}
+.how p{color:var(--mute);margin-top:8px;font-size:14.5px}
+.band{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding:clamp(28px,4vw,48px);border-radius:28px;border:1px solid var(--line2);background:radial-gradient(120% 140% at 100% 0%,rgba(163,255,18,.12),transparent 55%),var(--panel)}
+.band ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.band li{display:flex;gap:12px;color:#d4d4d8}
+.band li svg{width:20px;height:20px;color:var(--lime);flex:none;margin-top:2px}
+.band .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.foot{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--dim);font-size:13px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+.foot a:hover{color:var(--ink)}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+
+/* filters in the explorer */
+.frow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.frow select{height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);padding:0 12px;outline:none;font-size:14px}
+.tog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tog input{accent-color:var(--lime);width:16px;height:16px;margin:0}
+.tog:has(input:checked){border-color:var(--lime);color:var(--ink)}
+.listed{display:inline-flex;align-items:center;gap:5px;color:var(--mute);font-weight:500}
+.listed i{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--dim)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links a{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:500;color:#d4d4d8}
+.links a:hover{border-color:var(--mute);color:var(--ink)}
+.links a[aria-disabled="true"]{cursor:default}
+.links svg{width:15px;height:15px}
+.nobook{margin-top:24px;padding:18px;border-radius:18px;border:1px dashed var(--line2);background:var(--panel)}
+.nobook h3{font-size:18px}
+.nobook p{color:var(--mute);font-size:13.5px;margin-top:6px}
+
 /* layout */
-.app{position:fixed;inset:var(--top) 0 0;display:grid;grid-template-columns:440px 1fr}
+.app{position:relative;height:calc(100dvh - var(--top));min-height:640px;display:grid;grid-template-columns:440px 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .side{position:relative;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);overflow:hidden}
 .mapw{position:relative;isolation:isolate;z-index:0}
 #map{position:absolute;inset:0;background:#0b0b0e}
 
 .shead{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
-.shead h1{font-size:26px;font-weight:800}
-.shead h1 span{color:var(--lime)}
-.shead p{color:var(--mute);font-size:14px;margin-top:6px}
+.stitle{font-size:24px;font-weight:800}
+.stitle span{color:var(--lime)}
 .search{margin-top:16px;position:relative}
 .search svg{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--dim)}
 .search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);padding:0 14px 0 40px;outline:none}
@@ -202,12 +266,18 @@ p{margin:0}
   .top{padding:0 14px;gap:10px}
   .tact .btn.ghost{width:40px;padding:0}
   .tact .btn.ghost .lbl{display:none}
-  .app{grid-template-columns:1fr;grid-template-rows:42vh 1fr}
+  .app{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto;min-height:0}
+  .list{overflow:visible;flex:none}
+  .side{overflow:visible}
+  .hsearch{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
+  .band{grid-template-columns:1fr}
+  .hero{min-height:auto;padding-top:calc(var(--top) + 40px)}
+  .hero-bg img{object-position:70% 50%}
   .mapw{order:-1}
   .side{border-right:0;border-top:1px solid var(--line)}
   .shead{padding:14px 16px 12px}
-  .shead h1{font-size:21px}
-  .shead p{display:none}
+  .stitle{font-size:21px}
   .drawer{position:fixed;inset:var(--top) 0 0;transform:translateY(102%);z-index:60}
   .drawer.open{transform:none}
   .plans{grid-template-columns:1fr}
@@ -223,9 +293,9 @@ p{margin:0}
 <header class="top">
   <a class="brand" href="./"><img src="../logo.svg" alt="">Rekordo <span>Map</span></a>
   <nav class="tnav" aria-label="Main">
-    <a class="on" href="./">Find a studio</a>
-    <a href="../">For studios</a>
-    <a href="../#pricing">Pricing</a>
+    <a href="#find">Find a studio</a>
+    <a href="#how">How it works</a>
+        <a href="../">Rekordo for studios</a>
   </nav>
   <div class="tact">
     <a class="btn ghost" href="../app/" aria-label="Studio login" title="Studio login">
@@ -236,14 +306,41 @@ p{margin:0}
   </div>
 </header>
 
-<main class="app">
+<main>
+<section class="hero">
+  <div class="hero-bg"><img src="../img/scenes/04-wrap-wide.webp" alt=""></div>
+  <div class="wrap">
+    <div class="kick"><i></i>Rekordo Map · Netherlands</div>
+    <h1>Find the studio for your <span>car</span></h1>
+    <p class="lead">Whether you need detailing, PPF, colour wrap, tint, tuning or service, across the Netherlands. <b>Book a time straight into the studio's calendar.</b></p>
+    <form class="hsearch" id="hsearch">
+      <label><small>City</small><select id="hcity" aria-label="City"></select></label>
+      <label><small>Service</small><select id="hcat" aria-label="Service"></select></label>
+      <button class="btn pri" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Show studios
+      </button>
+    </form>
+    <div class="hchips" id="hchips"></div>
+    <div class="hstats">
+      <div><b class="mono" id="st-n">32</b><span>studios on the map</span></div>
+      <div><b class="mono" id="st-c">22</b><span>cities</span></div>
+      <div><b class="mono">24/7</b><span>online booking</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="app" id="find">
   <aside class="side">
     <div class="shead">
-      <h1>Find a studio for your <span>car</span></h1>
-      <p>Detailing, PPF and colour wrap, tint, tuning and service across the Netherlands. Book a time straight into the studio's calendar.</p>
+      <h2 class="stitle">Studios in the <span>Netherlands</span></h2>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="City, studio or service" autocomplete="off" aria-label="Search studios">
+      </div>
+      <div class="frow">
+        <select id="city" aria-label="City"></select>
+        <label class="tog"><input type="checkbox" id="online">Book online</label>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filter by service"></div>
     </div>
@@ -265,7 +362,51 @@ p{margin:0}
     <div id="map" role="region" aria-label="Map of studios"></div>
     <div class="mapnote"><i></i>Studios on Rekordo · book online</div>
   </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="kick"><i></i>How it works</div>
+    <h2 style="margin-top:18px">From the map to the studio's calendar</h2>
+    <p class="sub">Studios on Rekordo add their own services, prices and opening hours. You pick a free time and the request goes straight into their calendar.</p>
+    <div class="how">
+      <div><span class="n">01</span><h3>Find a studio</h3><p>Search by city and service, or browse the map. Every studio shows what it does and where it is.</p></div>
+      <div><span class="n">02</span><h3>Pick a service and a time</h3><p>Hand wash, ceramic, PPF, tint. Prices and free times come live from the studio.</p></div>
+      <div><span class="n">03</span><h3>The studio confirms</h3><p>Your request lands in the studio's Rekordo calendar with your car and contact details.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="band">
+      <div>
+        <div class="kick"><i></i>For studios</div>
+        <h2 style="margin-top:18px">Put your studio on the map</h2>
+        <p class="sub">Car owners near you find your studio and book a free time. If you run Rekordo, bookings arrive in your CRM on their own.</p>
+        <div class="acts">
+          <button class="btn pri" type="button" data-partner>Become a partner</button>
+          <a class="btn" href="../app/">Studio login</a>
+          <a class="btn" href="../">About Rekordo</a>
+        </div>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Your services, prices and opening hours, set by you</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Website, Instagram and TikTok on your page</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Bookings go straight into your Rekordo calendar</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Map listing €5 a month, included with Rekordo Detail</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Rekordo · Studios on this page are demo listings</span>
+    <nav><a href="../">Rekordo Detail</a><a href="../app/">Studio login</a><a href="../imprint.html">Imprint</a><a href="../privacy.html">Privacy</a></nav>
+  </div>
+</footer>
 
 <div class="modal" id="partner" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <form class="mbox" id="pform" novalidate>
@@ -333,6 +474,7 @@ const IMG = {
 const H_WEEK = { "Mon–Fri": "08:00–18:00", "Sat": "09:00–15:00", "Sun": "closed" };
 const H_LONG = { "Mon–Fri": "07:30–19:00", "Sat": "09:00–17:00", "Sun": "closed" };
 const H_MOB = { "Mon–Sat": "08:00–20:00", "Sun": "on request" };
+const LISTED = new Set(['IJburg Tint Works', 'Hofstad Shine', 'Oudegracht Detailing', 'Hanze Wrap & Tint', 'Keistad Car Care', 'Mosa Auto Atelier', 'Prinsenhof Gloss', 'Veluwe Car Service', 'Textielstad Mobile']);
 const STUDIOS = [
   { n: "Noord Gloss Lab", c: "Amsterdam", a: "Amsterdam-Noord", ll: [52.3925, 4.9200], cats: ["detailing", "ppf"], from: 95, h: H_WEEK, ab: "Paint correction, ceramic coatings and full-front PPF in a bright workshop by the IJ." },
   { n: "Grachten Car Care", c: "Amsterdam", a: "Westerpark", ll: [52.3860, 4.8700], cats: ["detailing", "wash"], from: 45, h: H_LONG, ab: "Hand wash, interior deep clean and maintenance details for city cars and daily drivers." },
@@ -366,7 +508,9 @@ const STUDIOS = [
   { n: "Textielstad Mobile", c: "Tilburg", a: "Reeshof", ll: [51.5700, 5.0300], cats: ["mobile", "wash"], from: 39, h: H_MOB, ab: "Waterless and mobile washes at your door." },
   { n: "Friesland Car Studio", c: "Leeuwarden", a: "Hemrik", ll: [53.2150, 5.8300], cats: ["detailing", "ppf"], from: 75, h: H_WEEK, ab: "Detailing and protection for the whole of Friesland." },
   { n: "Gooi Detailing", c: "Hilversum", a: "Kerkelanden", ll: [52.2350, 5.1950], cats: ["detailing", "mobile"], from: 85, h: H_MOB, ab: "Studio and mobile detailing for premium cars in Het Gooi." },
-].map((s, i) => ({ ...s, id: i + 1, slug: "rekordo-demo", img: `../img/scenes/${IMG[s.cats[0]]}-900.webp` }));
+].map((s, i) => ({ ...s, id: i + 1, rk: !LISTED.has(s.n), slug: LISTED.has(s.n) ? null : "rekordo-demo",
+  img: `../img/scenes/${IMG[s.cats[0]]}-900.webp` }));
+const CITIES = [...new Set(STUDIOS.map((s) => s.c))].sort((a, b) => a.replace(/^'s-/, "").localeCompare(b.replace(/^'s-/, "")));
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -377,6 +521,16 @@ const ICON = {
   euro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
 };
+
+const SOC = {
+  web: ['Website', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'],
+  ig: ['Instagram', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'],
+  tt: ['TikTok', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.7 4 3.9v3.2c-1.5.1-2.9-.4-4-1.2v6.3a6 6 0 1 1-6-6h.6v3.3a2.8 2.8 0 1 0 2.2 2.7V3h3.2z"/></svg>'],
+  maps: ['Directions', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>'],
+};
+// Demo studios are invented, so their own links stay inert; directions open a real map.
+const linkBtns = (s) => ["web", "ig", "tt"].map((k) => `<a href="#" aria-disabled="true" title="Demo listing" onclick="return false">${SOC[k][1]}${SOC[k][0]}</a>`).join("") +
+  `<a href="https://www.google.com/maps/search/?api=1&query=${s.ll[0]},${s.ll[1]}" target="_blank" rel="noopener">${SOC.maps[1]}${SOC.maps[0]}</a>`;
 
 async function rpc(fn, args) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
@@ -390,17 +544,23 @@ async function rpc(fn, args) {
 }
 
 /* ---------- state ---------- */
-const state = { q: "", cat: null, sel: null };
+const state = { q: "", cat: null, city: null, online: false, sel: null };
 const params = new URLSearchParams(location.search);
 if (params.get("cat") && CAT[params.get("cat")]) state.cat = params.get("cat");
+if (params.get("city")) state.city = params.get("city");
 
 /* ---------- map (Mapbox, dark with Rekordo lime) ---------- */
 mapboxgl.accessToken = "pk.eyJ1IjoicGxhdGluaSIsImEiOiJjbXdlMmc4cjcwY2pnMnhzMTh1eHdrdDgwIn0.p9Z2yYNpX0MtWcljc683-w";
 const map = new mapboxgl.Map({
   container: "map", style: "mapbox://styles/mapbox/dark-v11",
   center: [5.3, 52.15], zoom: 6.7, minZoom: 5.5, maxZoom: 16,
-  attributionControl: false, cooperativeGestures: false, projection: "mercator",
+  attributionControl: false, projection: "mercator",
+  cooperativeGestures: matchMedia("(pointer: coarse)").matches,
 });
+// The map sits inside a scrolling page: wheel-zoom only after the map is clicked.
+map.scrollZoom.disable();
+map.getContainer().addEventListener("mousedown", () => map.scrollZoom.enable());
+map.getContainer().addEventListener("mouseleave", () => map.scrollZoom.disable());
 map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
 map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-right");
 map.on("style.load", () => {
@@ -453,11 +613,29 @@ chips.addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
   state.cat = b.dataset.cat || null; render(true);
 });
+const cityOpts = `<option value="">All cities</option>` + CITIES.map((c) => `<option>${esc(c)}</option>`).join("");
+const catOpts = `<option value="">All services</option>` + CATS.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+$("#city").innerHTML = cityOpts; $("#hcity").innerHTML = cityOpts; $("#hcat").innerHTML = catOpts;
+$("#city").addEventListener("change", (e) => { state.city = e.target.value || null; render(true); });
+$("#online").addEventListener("change", (e) => { state.online = e.target.checked; render(true); });
+$("#hsearch").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.city = $("#hcity").value || null; state.cat = $("#hcat").value || null;
+  closeStudio(); render(true); $("#find").scrollIntoView({ behavior: "smooth" });
+});
+$("#hchips").innerHTML = ["detailing", "ppf", "tint", "tuning", "wash"].map((c) => `<button type="button" data-hc="${c}">${esc(CAT[c])}</button>`).join("");
+$("#hchips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-hc]"); if (!b) return;
+  state.cat = b.dataset.hc; state.city = null; closeStudio(); render(true); $("#find").scrollIntoView({ behavior: "smooth" });
+});
+$("#st-n").textContent = STUDIOS.length; $("#st-c").textContent = CITIES.length;
 let qt;
 $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(true); }, 120); });
 
 function matches(s) {
   if (state.cat && !s.cats.includes(state.cat)) return false;
+  if (state.city && s.c !== state.city) return false;
+  if (state.online && !s.rk) return false;
   if (!state.q) return true;
   const hay = [s.n, s.c, s.a, s.ab, ...s.cats.map((c) => CAT[c])].join(" ").toLowerCase();
   return state.q.split(/\s+/).every((w) => hay.includes(w));
@@ -474,6 +652,7 @@ function render(fit) {
     if (show && !m._on) { m.addTo(map); m._on = true; }
     if (!show && m._on) { m.remove(); m._on = false; }
   }
+  $("#city").value = state.city || ""; $("#online").checked = state.online;
   const cities = new Set(vis.map((s) => s.c)).size;
   $("#count").innerHTML = `<b>${vis.length}</b> ${vis.length === 1 ? "studio" : "studios"} in <b>${cities}</b> ${cities === 1 ? "city" : "cities"}`;
   $("#list").innerHTML = vis.length ? vis.map(card).join("") + promo() :
@@ -481,6 +660,7 @@ function render(fit) {
   if (fit) fitTo(vis);
   const u = new URL(location.href);
   state.cat ? u.searchParams.set("cat", state.cat) : u.searchParams.delete("cat");
+  state.city ? u.searchParams.set("city", state.city) : u.searchParams.delete("city");
   history.replaceState(null, "", u);
 }
 const card = (s) => `
@@ -490,7 +670,7 @@ const card = (s) => `
       <h3>${esc(s.n)}</h3>
       <div class="loc">${ICON.pin}${esc(s.c)} · ${esc(s.a)}</div>
       <div class="tags">${s.cats.map((c) => `<span class="tag">${esc(CAT[c])}</span>`).join("")}</div>
-      <div class="cfoot"><span>from <b>€${s.from}</b></span><span class="on-rk"><i></i>Book online</span></div>
+      <div class="cfoot"><span>from <b>€${s.from}</b></span>${s.rk ? `<span class="on-rk"><i></i>Book online</span>` : `<span class="listed"><i></i>Listed</span>`}</div>
     </div>
   </button>`;
 const promo = () => `
@@ -519,22 +699,23 @@ function openStudio(id, fly = true) {
       <div class="dmeta">
         <span>${ICON.pin}${esc(s.a)}, ${esc(s.c)}</span>
         <span>${ICON.euro}from €${s.from}</span>
-        <span class="on-rk"><i></i>On Rekordo</span>
+        ${s.rk ? `<span class="on-rk"><i></i>On Rekordo</span>` : `<span class="listed"><i></i>Listed</span>`}
       </div>
+      <div class="links">${linkBtns(s)}</div>
       <div class="tags" style="margin-top:12px">${s.cats.map((c) => `<span class="tag">${esc(CAT[c])}</span>`).join("")}</div>
       <p class="dabout">${esc(s.ab)}</p>
       <div class="dsec"><h4>Opening hours</h4>
         <dl class="hrs">${Object.entries(s.h).map(([d, t]) => `<dt>${esc(d)}</dt><dd class="mono">${esc(t)}</dd>`).join("")}</dl>
       </div>
-      <div class="bk" id="bk"></div>
-      <p class="dnote">Demo listing. Bookings from this page go to the Rekordo demo studio, so you can see how a request appears in the studio's calendar.</p>
+      ${s.rk ? `<div class="bk" id="bk"></div>` : `<div class="nobook"><h3>No online booking yet</h3><p>This studio takes bookings through its website and Instagram. When it joins Rekordo, you can book a free time right here.</p></div>`}
+      <p class="dnote">Demo listing. ${s.rk ? "Bookings from this page go to the Rekordo demo studio, so you can see how a request appears in the studio's calendar." : "Links go live when a real studio fills in its page."}</p>
     </div>`;
   dbody.scrollTop = 0;
   drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
   document.querySelectorAll(".card.sel").forEach((c) => c.classList.remove("sel"));
   document.querySelector(`.card[data-id="${id}"]`)?.classList.add("sel");
   const u = new URL(location.href); u.searchParams.set("studio", id); history.replaceState(null, "", u);
-  startBooking(s);
+  if (s.rk) startBooking(s); else bk = null;
 }
 function closeStudio() {
   drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
