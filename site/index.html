@@ -202,7 +202,7 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sc-col::before{right:100%;background:linear-gradient(90deg,transparent,rgb(0 0 0 / .38))}
 .sc-col::after{left:100%;background:linear-gradient(270deg,transparent,rgb(0 0 0 / .38))}
 .sc-cap{position:absolute;left:0;right:0;bottom:104px;z-index:3;pointer-events:none}
-.sc-cap>div{max-width:520px;transition:opacity .35s,transform .35s}
+.sc-cap>div{max-width:520px;text-shadow:0 2px 18px rgb(0 0 0 / .7);transition:opacity .35s,transform .35s}
 .sc-cap.swap>div{opacity:0;transform:translateY(10px)}
 .sc-cap .n{font:600 12.5px/1 var(--fm);color:var(--lime);letter-spacing:.08em}
 .sc-cap h3{font-size:clamp(28px,3.4vw,46px);font-weight:800;margin-top:12px}
@@ -1087,18 +1087,22 @@ const mark = (i) => {
   setTimeout(() => { cap.firstElementChild.innerHTML = html; cap.classList.remove("swap"); }, cap.firstElementChild.innerHTML ? 180 : 0);
 };
 // sizes are measured once per resize, not on every scroll
-let W = 0, travel = 0, span = 1, top0 = 0, stops = [];
+// HOLD: scroll distance at the start and at the end where the strip stands still,
+// so the Bentley and the Revuelto each get their moment before anything moves.
+const HOLD_VH = 0.8;
+let W = 0, travel = 0, span = 1, top0 = 0, hold = 0, run = 1, stops = [];
 const measure = () => {
   W = innerWidth; travel = Math.max(0, track.scrollWidth - W);
   span = Math.max(1, sec.offsetHeight - (innerHeight - 72)); top0 = sec.offsetTop - 72;
+  hold = innerHeight * HOLD_VH; run = Math.max(1, span - 2 * hold);
   stops = figs.map((f) => Math.min(travel, Math.max(0, f.offsetLeft + f.offsetWidth / 2 - W / 2)));
 };
-const layout = () => { sec.style.height = pinned() ? `${SCENES.length * 100}vh` : ""; measure(); frame(); };
+const layout = () => { sec.style.height = pinned() ? `${SCENES.length * 100 + HOLD_VH * 200}vh` : ""; measure(); frame(); };
 const nearest = (x) => stops.reduce((best, s, k) => (Math.abs(s - x) < Math.abs(stops[best] - x) ? k : best), 0);
 function frame() {
   ticking = false;
   if (!pinned()) return;
-  const p = Math.min(1, Math.max(0, (scrollY - top0) / span)), x = p * travel;
+  const p = Math.min(1, Math.max(0, (scrollY - top0 - hold) / run)), x = p * travel;
   track.style.transform = `translate3d(${-x}px,0,0)`;
   bar.style.transform = `scaleX(${p})`;
   mark(nearest(x));
@@ -1108,7 +1112,7 @@ addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimat
 
 // one soft glide to a studio, used by the chips and by autoplay
 let anim = 0;
-const yFor = (i) => top0 + span * (travel ? stops[i] / travel : 0);
+const yFor = (i) => top0 + hold + run * (travel ? stops[i] / travel : 0);
 const glide = (to, ms = 1300) => {
   cancelAnimationFrame(anim);
   const from = scrollY, t0 = performance.now(), html = document.documentElement;
@@ -1132,7 +1136,7 @@ let timer = 0;
 const inStrip = () => { const r = sec.getBoundingClientRect(); return r.top <= 74 && r.bottom >= innerHeight - 2; };
 const tick = () => {
   if (!pinned() || document.hidden || !inStrip()) return idle();
-  const x = Math.min(1, Math.max(0, (scrollY - top0) / span)) * travel;
+  const x = Math.min(1, Math.max(0, (scrollY - top0 - hold) / run)) * travel;
   const next = stops.findIndex((s) => s > x + 8);
   if (next < 0) return;                                  // last studio: stay, the visitor scrolls on
   glide(yFor(next));
