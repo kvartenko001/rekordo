@@ -553,7 +553,7 @@ if (params.get("city")) state.city = params.get("city");
 mapboxgl.accessToken = "pk.eyJ1IjoicGxhdGluaSIsImEiOiJjbXdlMmc4cjcwY2pnMnhzMTh1eHdrdDgwIn0.p9Z2yYNpX0MtWcljc683-w";
 const map = new mapboxgl.Map({
   container: "map", style: "mapbox://styles/mapbox/dark-v11",
-  center: [5.3, 52.15], zoom: 6.7, minZoom: 5.5, maxZoom: 16,
+  bounds: [[3.6, 50.7], [7.3, 53.6]], fitBoundsOptions: { padding: 30 }, minZoom: 5.5, maxZoom: 16,
   attributionControl: false, projection: "mercator",
   cooperativeGestures: matchMedia("(pointer: coarse)").matches,
 });
@@ -574,7 +574,7 @@ map.on("style.load", () => {
     else if (/motorway|trunk/.test(id) && l.type === "line" && !/label|shield/.test(id)) { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .38); }
     else if (/primary|secondary/.test(id) && l.type === "line" && !/label/.test(id)) { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .16); }
     else if (/^road|bridge|tunnel/.test(id) && l.type === "line" && !/label/.test(id)) set(id, "line-color", "#1c1c22");
-    else if (/admin-0-boundary|admin-1-boundary/.test(id) && l.type === "line") { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .3); }
+    else if (/admin-0-boundary|admin-1-boundary/.test(id) && l.type === "line") { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .18); }
     else if (l.type === "symbol" && /label/.test(id)) { set(id, "text-color", /settlement-major|settlement-minor|country/.test(id) ? "#d4d4d8" : "#71717a"); set(id, "text-halo-color", "#09090b"); }
   }
 });
