@@ -209,6 +209,52 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
   </div>
 </section>
 
+<!-- ================= SCENES (Made for, panorama) ================= -->
+<style>
+.scenes{padding:0;position:relative;background:#050506}
+.sc-pin{position:sticky;top:72px;height:calc(100vh - 72px);overflow:hidden}
+.sc-track{display:flex;height:100%;will-change:transform}
+.sc{position:relative;flex:none;width:max(100vw,calc((100vh - 72px) * 1.777));height:100%;margin:0}
+.sc+.sc{margin-left:-9vw;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9vw);mask-image:linear-gradient(90deg,transparent 0,#000 9vw)}
+.sc img{width:100%;height:100%;object-fit:cover;display:block}
+.sc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .35) 0,transparent 22%,transparent 58%,rgb(5 5 6 / .88) 100%);pointer-events:none}
+.sc-cap{position:absolute;left:0;right:0;bottom:104px;z-index:3;pointer-events:none}
+.sc-cap>div{max-width:520px;transition:opacity .35s,transform .35s}
+.sc-cap.swap>div{opacity:0;transform:translateY(10px)}
+.sc-cap .n{font:600 12.5px/1 var(--fm);color:var(--lime);letter-spacing:.08em}
+.sc-cap h3{font-size:clamp(28px,3.4vw,46px);font-weight:800;margin-top:12px}
+.sc-cap p{color:#d4d4d8;margin-top:12px;font-size:clamp(15px,1.3vw,18px)}
+.sc-ui{position:absolute;left:0;right:0;bottom:34px;z-index:3;display:flex;align-items:center;gap:18px}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.sc-tabs button{all:unset;cursor:pointer;font:600 13.5px/1 Inter;padding:11px 15px;border-radius:999px;border:1px solid rgb(255 255 255 / .22);color:#e4e4e7;background:rgb(9 9 11 / .45);backdrop-filter:blur(8px);transition:background .25s,color .25s,border-color .25s}
+.sc-tabs button.on{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+.sc-tabs button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.sc-count{margin-left:auto;font:600 13px/1 var(--fm);color:var(--mute)}
+.sc-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgb(255 255 255 / .08);z-index:3}
+.sc-bar i{display:block;height:100%;width:0;background:var(--lime)}
+.fit .tags span[data-scene]{cursor:pointer}
+/* phones, tablets and reduced motion: swipe instead of the pinned panorama */
+@media (max-width:899px),(prefers-reduced-motion:reduce){
+  .scenes{height:auto!important;padding:20px 0 60px}
+  .sc-pin{position:relative;top:0;height:auto;overflow:visible}
+  .sc-track{overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 20px;transform:none!important;scrollbar-width:none}
+  .sc-track::-webkit-scrollbar{display:none}
+  .sc,.sc+.sc{width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center;-webkit-mask-image:none;mask-image:none}
+  .sc-cap{position:static;padding:0 20px;margin-top:16px}
+  .sc-cap h3{font-size:24px}
+  .sc-ui{position:static;margin-top:18px}
+  .sc-count,.sc-bar{display:none}
+}
+</style>
+<section class="scenes" id="scenes" aria-label="Studios Rekordo is made for">
+  <div class="sc-pin">
+    <div class="sc-track" id="scTrack"></div>
+    <div class="sc-cap wrap" id="scCap"><div></div></div>
+    <div class="sc-ui wrap"><div class="sc-tabs" id="scTabs" role="tablist"></div><span class="sc-count" id="scCount"></span></div>
+    <div class="sc-bar"><i id="scBar"></i></div>
+  </div>
+</section>
+
 <!-- ================= INSIDE (tabs + app window) ================= -->
 <style>
 #inside{padding-top:0}
@@ -1000,6 +1046,70 @@ $("#plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}
   <div class="seats">${p.seats}</div>
   <ul>${p.feats.map((f) => `<li>${f}</li>`).join("")}</ul>
   <a class="btn${p.hot || !p.price ? " go" : ""}" href="${APP}${p.price ? "?plan=" + p.id : ""}">${p.cta}</a></div>`).join("");
+
+
+/* ---------- scenes: one studio after another, scrolled sideways ---------- */
+{
+const SCENES = [
+  { img: "img/scenes/01-detailing", tag: "Detailing studios", title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch.", pos: "38% 50%" },
+  { img: "img/scenes/02-car-wash", tag: "Premium car washes", title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name.", pos: "50% 50%" },
+  { img: "img/scenes/03-tuning", tag: "Tuning ateliers", title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record.", pos: "62% 50%" },
+];
+const cap = $("#scCap"), sec = $("#scenes"), track = $("#scTrack"), tabs = $("#scTabs"), bar = $("#scBar"), count = $("#scCount");
+track.innerHTML = SCENES.map((x, i) => `<figure class="sc" data-i="${i}">
+  <picture><source media="(max-width:899px)" srcset="${x.img}-900.webp"><img src="${x.img}.webp" alt="${x.title}: a car in a monochrome studio with lime green equipment" loading="${i ? "lazy" : "eager"}" decoding="async" style="object-position:${x.pos}"></picture>
+</figure>`).join("");
+tabs.innerHTML = SCENES.map((x, i) => `<button type="button" role="tab" data-i="${i}">${x.tag}</button>`).join("");
+const figs = $$(".sc", track), btns = $$("button", tabs);
+const pinned = () => matchMedia("(min-width:900px)").matches && !reduce;
+let cur = -1;
+const mark = (i) => {
+  if (i === cur) return; cur = i;
+  btns.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); });
+  count.textContent = `${String(i + 1).padStart(2, "0")} — ${String(SCENES.length).padStart(2, "0")}`;
+  const x = SCENES[i], html = `<div class="n">${String(i + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}</div><h3>${x.title}</h3><p>${x.text}</p>`;
+  cap.classList.add("swap");
+  setTimeout(() => { cap.firstElementChild.innerHTML = html; cap.classList.remove("swap"); }, cap.firstElementChild.innerHTML ? 180 : 0);
+};
+const layout = () => { sec.style.height = pinned() ? `${SCENES.length * 100}vh` : ""; frame(); };
+const travel = () => Math.max(0, track.scrollWidth - innerWidth);
+function frame() {
+  if (!pinned()) return;
+  const r = sec.getBoundingClientRect(), span = sec.offsetHeight - (innerHeight - 72);
+  const p = Math.min(1, Math.max(0, (72 - r.top) / span));
+  track.style.transform = `translate3d(${-p * travel()}px,0,0)`;
+  bar.style.width = p * 100 + "%";
+  mark(Math.min(SCENES.length - 1, Math.round(p * (SCENES.length - 1))));
+}
+const go = (i) => {
+  if (pinned()) {
+    const span = sec.offsetHeight - (innerHeight - 72);
+    scrollTo({ top: sec.offsetTop - 72 + span * (i / Math.max(1, SCENES.length - 1)) + 1, behavior: "smooth" });
+  } else {
+    sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    figs[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+    mark(i);
+  }
+};
+btns.forEach((b, i) => b.addEventListener("click", () => go(i)));
+// the "Made for" chips jump to their scene
+$$(".fit .tags span").forEach((el) => {
+  const i = SCENES.findIndex((x) => x.tag === el.textContent.trim());
+  if (i < 0) return;
+  el.dataset.scene = i; el.setAttribute("role", "link"); el.tabIndex = 0;
+  el.addEventListener("click", () => go(i));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(i); });
+});
+track.addEventListener("scroll", () => {
+  if (pinned()) return;
+  const mid = track.scrollLeft + track.clientWidth / 2;
+  let best = 0; figs.forEach((f, k) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[best].offsetLeft + figs[best].offsetWidth / 2 - mid)) best = k; });
+  mark(best);
+}, { passive: true });
+addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
+addEventListener("resize", layout);
+mark(0); layout();
+}
 
 /* ---------- faq ---------- */
 $("#faqs").innerHTML = FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("");
