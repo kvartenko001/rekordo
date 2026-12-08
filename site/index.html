@@ -443,6 +443,24 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .sp-d .prot{margin-top:0}
 .sp-n{color:var(--dim);font-size:11.5px;margin-top:10px}
 @media(max-width:640px){.spk{grid-template-columns:1fr 1fr}.sp-d{grid-template-columns:minmax(0,1fr)}}
+.sp-t{font:600 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.sp-sk{display:flex;flex-wrap:wrap;gap:6px}
+.sp-sk span{font:700 12px/1 Inter;padding:8px 11px;border-radius:999px;background:var(--lime);color:var(--limeink);box-shadow:0 0 14px rgb(163 255 18 / .25)}
+.sp-docs{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sp-dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sp-dh h4{margin:0}
+.sp-dh span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--lime)}
+.sp-dh svg{width:13px;height:13px}
+.sp-dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sp-doc{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#1d1d22;aspect-ratio:4/3}
+.sp-pg{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;gap:5px;filter:blur(3px);opacity:.8}
+.sp-pg i{display:block;height:5px;border-radius:3px;background:#5b5b63}
+.sp-pg i:nth-child(1){width:60%;background:#8a8a92}.sp-pg i:nth-child(2){width:85%}.sp-pg i:nth-child(3){width:70%}.sp-pg i:nth-child(4){width:40%}
+.sp-pg b{position:absolute;right:9px;bottom:22px;width:22%;aspect-ratio:3/4;border-radius:4px;background:#6b6b73}
+.sp-lk{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(9 9 11 / .75);border:1px solid rgb(163 255 18 / .5);color:var(--lime)}
+.sp-lk svg{width:14px;height:14px}
+.sp-doc small{position:absolute;left:0;right:0;bottom:0;padding:5px 7px;font-size:10.5px;color:#d4d4d8;background:linear-gradient(transparent,rgb(9 9 11 / .9))}
+@media(max-width:640px){.sp-dg{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.cats,.fin{grid-template-columns:minmax(0,1fr)}.tm2{display:none}.pay-split{grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center}.legend{width:100%}.kpis3 b{font-size:15px}.lb,.tl .it{grid-template-columns:70px minmax(0,1fr) auto}}
 @media(max-width:640px){.tiers{grid-template-columns:1fr 1fr 1fr;gap:6px}.tier{padding:10px}.tier em{font-size:16px}.sgrid{grid-template-columns:minmax(0,1fr)}.tbl .hm{display:none}.shifts{grid-template-columns:48px repeat(5,minmax(0,1fr));gap:4px}.sh{font-size:9px}.stock{grid-template-columns:minmax(0,1fr) 70px 56px}}
 @media(max-width:1000px){.ins{grid-template-columns:minmax(0,1fr)}.win{position:relative;top:0;order:-1}}
@@ -531,11 +549,12 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
               </div>
               <div class="box sprof">
                 <div class="sp-h"><span class="av l">MA</span><span><b>Martin Weber</b><small>Ceramic &amp; PPF specialist · team lead</small></span><span class="chip l">ID 0002</span></div>
-                <div class="spk"><div><b class="mono">1,284</b><span>cars done</span></div><div><b class="mono">2021</b><span>with us · 5 years</span></div><div><b class="mono">€24/h</b><span>hourly rate</span></div><div><b class="mono">142 h</b><span>this month</span></div></div>
+                <div class="spk"><div><b class="mono">1,284</b><span>cars done</span></div><div><b class="mono">2021</b><span>with us · 5 years</span></div><div><b class="mono">€25/h</b><span>hourly rate</span></div><div><b class="mono">142 h</b><span>this month</span></div></div>
                 <div class="sp-d">
                   <dl class="dl"><dt>Phone</dt><dd class="mono">+31 6 4182 7730</dd><dt>Messenger</dt><dd>WhatsApp</dd><dt>Languages</dt><dd>German, English</dd><dt>Access</dt><dd>Manager</dd></dl>
-                  <div><div class="prot"><span class="chip">Ceramic coating</span><span class="chip">PPF</span><span class="chip">Paint correction</span></div><p class="sp-n">XPEL and Gyeon certified · documents visible to the owner only</p></div>
+                  <div><h4 class="sp-t">Specialties</h4><div class="sp-sk"><span>Ceramic coating</span><span>PPF</span><span>Paint correction</span></div><p class="sp-n">XPEL and Gyeon certified</p></div>
                 </div>
+                <div class="sp-docs"><div class="sp-dh"><h4 class="sp-t">Documents</h4><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Visible to the owner only</span></div><div class="sp-dg"><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Passport</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>ID card</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Work permit</small></div><div class="sp-doc"><div class="sp-pg"><i></i><i></i><i></i><i></i><b></b></div><span class="sp-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Contract</small></div></div></div>
               </div>
             </div>
             <div class="pane" data-p="4">
