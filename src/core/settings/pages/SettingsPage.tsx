@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
+import { CalendarCheck, MessageSquareText, Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
 import { Card } from "@/shared/ui/card";
 import { cn } from "@/shared/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
@@ -17,6 +17,8 @@ import BusinessDetailsSettings from "@/core/settings/components/BusinessDetailsS
 import IntegrationsSettings from "@/core/settings/components/IntegrationsSettings";
 import StaffSecuritySettings from "@/core/settings/components/StaffSecuritySettings";
 import AccountDetailsSettings from "@/core/settings/components/AccountDetailsSettings";
+import OnlineBookingSettings from "@/core/settings/components/OnlineBookingSettings";
+import ClientRemindersSettings from "@/core/settings/components/ClientRemindersSettings";
 
 
 const settingsSections = [
@@ -25,6 +27,18 @@ const settingsSections = [
     labelKey: "settings.nav.account",
     icon: UserCircle,
     component: AccountDetailsSettings
+  },
+  {
+    id: "booking",
+    labelKey: "settings.nav.booking",
+    icon: CalendarCheck,
+    component: OnlineBookingSettings
+  },
+  {
+    id: "reminders",
+    labelKey: "settings.nav.reminders",
+    icon: MessageSquareText,
+    component: ClientRemindersSettings
   },
   {
     id: "design",
@@ -97,7 +111,7 @@ const settingsSections = [
 
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const [activeSection, setActiveSection] = useState("account");
+  const [activeSection, setActiveSection] = useState(() => new URLSearchParams(window.location.search).get("section") || "account");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const ActiveComponent = settingsSections.find(

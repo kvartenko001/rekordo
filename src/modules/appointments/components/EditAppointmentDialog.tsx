@@ -17,6 +17,9 @@ import { orgFilePath } from "@/shared/api/org";
 import { format, parse, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import { useTranslation } from "react-i18next";
+import { useMembership, isManager } from "@/shared/api/organization";
+import { TeamPicker, loadTeam, saveTeam } from "@/modules/appointments/components/TeamPicker";
 
 const appointmentSchema = z.object({
   clientId: z.string().min(1, "Please select a client"),
@@ -31,7 +34,7 @@ const appointmentSchema = z.object({
   carProtection: z.enum(['none', 'ppf_film', 'ceramic_coating', 'both']),
   paymentMethod: z.enum(['none', 'cash', 'card', 'gift', 'online']).optional(),
   specialInstructions: z.string().optional(),
-  status: z.enum(['scheduled', 'completed', 'canceled']),
+  status: z.enum(['requested', 'scheduled', 'confirmed', 'in_progress', 'completed', 'canceled', 'no_show']),
   readinessStatus: z.enum(['not_started', 'in_progress', 'ready_for_pickup', 'completed']),
   actualCost: z.string().optional(),
   notes: z.string().optional(),
@@ -104,6 +107,12 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation();
+  const { data: me } = useMembership();
+  const [team, setTeam] = useState<number[]>([]);
+  useEffect(() => {
+    if (open) loadTeam(appointment.id).then(setTeam).catch(() => setTeam(appointment.staff_id ? [appointment.staff_id] : []));
+  }, [open, appointment.id, appointment.staff_id]);
   const [clientDiscount, setClientDiscount] = useState<number>(0);
   const [clientCardType, setClientCardType] = useState<string | null>(null);
 
@@ -150,7 +159,7 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
       carProtection: appointment.car_protection as "none" | "ppf_film" | "ceramic_coating" | "both",
       paymentMethod: (appointment.payment_method as "none" | "cash" | "card" | "gift" | "online") || "none",
       specialInstructions: appointment.special_instructions || "",
-      status: appointment.status as "scheduled" | "completed" | "canceled",
+      status: appointment.status as AppointmentFormData["status"],
       readinessStatus: appointment.readiness_status as "not_started" | "in_progress" | "ready_for_pickup" | "completed",
       actualCost: appointment.actual_cost?.toString() || "",
       notes: appointment.notes || "",
@@ -300,7 +309,6 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
         client_id: parseInt(data.clientId),
         vehicle_id: parseInt(data.vehicleId),
         service_id: parseInt(data.serviceId),
-        staff_id: data.staffId === "none" ? null : parseInt(data.staffId),
         scheduled_date: startDateTime.toISOString(),
         start_time: startDateTime.toISOString(),
         end_time: endDateTime.toISOString(),
@@ -320,6 +328,8 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
         .eq('id', appointment.id);
 
       if (error) throw error;
+
+      if (isManager(me?.role)) await saveTeam(appointment.id, team);
 
       // Record payment when appointment is completed with a payment method
       const paymentMethod = data.paymentMethod && data.paymentMethod !== "none" ? data.paymentMethod : null;
@@ -476,31 +486,11 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="staffId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Staff (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select staff member" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="none">No staff assigned</SelectItem>
-                        {staff.map((member) => (
-                          <SelectItem key={member.id} value={member.id.toString()}>
-                            {member.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="space-y-2 md:col-span-2">
+                <FormLabel>{t("team.label")}</FormLabel>
+                <TeamPicker value={team} onChange={setTeam} disabled={!isManager(me?.role)} />
+                <p className="text-xs text-muted-foreground">{t("team.hint")}</p>
+              </div>
             </div>
 
             {/* Date and Time Selection */}
@@ -576,9 +566,9 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="scheduled">Scheduled</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="canceled">Canceled</SelectItem>
+                        {['requested', 'scheduled', 'confirmed', 'in_progress', 'completed', 'canceled', 'no_show'].map((v) => (
+                          <SelectItem key={v} value={v}>{t(`status.appointment.${v}`)}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />

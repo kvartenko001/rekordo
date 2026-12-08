@@ -19,7 +19,8 @@ const ru = {
     "reports": "Отчёты",
     "ai": "AI-ассистент",
     "settings": "Настройки",
-    "home": "Главная"
+    "home": "Главная",
+    "messages": "Сообщения клиентам"
   },
   "status": {
     "readiness": {
@@ -31,7 +32,11 @@ const ru = {
     "appointment": {
       "scheduled": "Запланировано",
       "completed": "Выполнено",
-      "canceled": "Отменено"
+      "canceled": "Отменено",
+      "requested": "Заявка",
+      "confirmed": "Подтверждено",
+      "in_progress": "В работе",
+      "no_show": "Не пришёл"
     }
   },
   "role": {
@@ -159,7 +164,9 @@ const ru = {
       "notifications": "Уведомления",
       "language": "Язык и регион",
       "business": "Данные студии",
-      "integrations": "Интеграции"
+      "integrations": "Интеграции",
+      "booking": "Онлайн-запись",
+      "reminders": "Напоминания клиентам"
     },
     "language": {
       "title": "Язык интерфейса",
@@ -258,6 +265,172 @@ const ru = {
     "goal": "Цель",
     "note": "Заметка",
     "noHistory": "Записей у этого сотрудника пока нет."
+  },
+  "booking": {
+    "title": "Онлайн-запись",
+    "intro": "Выберите услугу и удобное время — {{studio}} подтвердит запись.",
+    "poweredBy": "работает на",
+    "closedTitle": "Онлайн-запись сейчас недоступна",
+    "closedText": "Свяжитесь со студией напрямую.",
+    "stepService": "Услуга",
+    "stepTime": "Дата и время",
+    "stepDetails": "Ваши данные и автомобиль",
+    "noServices": "Студия пока не открыла услуги для онлайн-записи.",
+    "noTimes": "В этот день свободного времени нет — выберите другой.",
+    "earlier": "Раньше",
+    "later": "Позже",
+    "change": "изменить",
+    "name": "Имя и фамилия",
+    "phone": "Телефон",
+    "email": "Эл. почта",
+    "contactHint": "Телефон или почта — чтобы мы могли подтвердить запись.",
+    "car": "Автомобиль",
+    "brand": "Марка",
+    "model": "Модель",
+    "plate": "Номер",
+    "note": "Комментарий",
+    "notePlaceholder": "Например: царапина на двери, нужна детская подушка…",
+    "consent": "Я согласен(на), что {{studio}} сохранит мои данные для записи и свяжется со мной.",
+    "send": "Отправить запись",
+    "afterSend": "Студия подтвердит время сообщением.",
+    "doneTitle": "Запись отправлена",
+    "doneText": "{{studio}} получила вашу запись и скоро подтвердит её.",
+    "reference": "Номер записи",
+    "error": {
+      "slot_taken": "Это время только что заняли — выберите другое.",
+      "consent_required": "Подтвердите согласие на обработку данных.",
+      "invalid_name": "Укажите имя.",
+      "contact_required": "Укажите телефон или почту.",
+      "invalid_email": "Проверьте адрес почты.",
+      "car_required": "Укажите марку и модель.",
+      "too_many_requests": "Слишком много заявок — свяжитесь со студией напрямую.",
+      "booking_unavailable": "Онлайн-запись сейчас недоступна.",
+      "generic": "Не получилось отправить. Попробуйте ещё раз."
+    }
+  },
+  "bookingSettings": {
+    "title": "Онлайн-запись",
+    "subtitle": "Клиенты записываются по ссылке, запись падает в календарь как заявка.",
+    "enabled": "Принимать онлайн-записи",
+    "enabledHint": "Когда выключено, страница записи закрыта.",
+    "link": "Ссылка для клиентов",
+    "linkHint": "Поставьте её в Instagram, Google Maps, на сайт и в WhatsApp-профиль.",
+    "copy": "Копировать",
+    "copied": "Ссылка скопирована",
+    "open": "Открыть",
+    "qrHint": "QR-код для стойки и визиток.",
+    "qrDownload": "Скачать PNG",
+    "hours": "Часы для записи",
+    "closed": "Выходной",
+    "rules": "Правила",
+    "capacity": "Машин одновременно",
+    "capacityHint": "Сколько записей может идти параллельно (боксы, мастера).",
+    "step": "Шаг времени",
+    "notice": "Минимум заранее",
+    "ahead": "Запись вперёд на",
+    "days": "дн.",
+    "showPrices": "Показывать цены",
+    "intro": "Текст вверху страницы",
+    "services": "Услуги для онлайн-записи",
+    "servicesHint": "Длительность берётся из услуги; без неё — 1 час.",
+    "noDuration": "без длительности",
+    "saved": "Онлайн-запись сохранена",
+    "saveError": "Не удалось сохранить",
+    "slugTaken": "Такая ссылка уже занята — выберите другую."
+  },
+  "reminders": {
+    "title": "Напоминания клиентам",
+    "subtitle": "Rekordo сам готовит сообщения: напоминание накануне, «машина готова», ответы на онлайн-заявки.",
+    "how": "Как они отправляются",
+    "howText": "Готовые сообщения появляются в разделе «Сообщения клиентам» — одна кнопка, и текст открывается в WhatsApp, SMS или почте. Письма на e-mail могут уходить сами.",
+    "emailAuto": "Отправлять e-mail автоматически",
+    "emailAutoHint": "Если у клиента есть почта. Остальные — в «Сообщениях клиентам».",
+    "address": "Адрес студии",
+    "phone": "Телефон студии",
+    "sendAt": "Отправлять в",
+    "dayBefore": "накануне",
+    "text": "Текст",
+    "reset": "Вернуть стандартный",
+    "placeholders": "В тексте можно использовать:",
+    "saved": "Напоминания сохранены",
+    "saveError": "Не удалось сохранить",
+    "kind": {
+      "day_before": "Напоминание накануне",
+      "ready": "Машина готова",
+      "request_received": "Заявка получена",
+      "booking_confirmed": "Запись подтверждена",
+      "booking_declined": "Запись невозможна"
+    },
+    "when": {
+      "day_before": "Вечером накануне визита.",
+      "ready": "Когда в записи ставят «Готово к выдаче».",
+      "request_received": "Сразу после онлайн-заявки.",
+      "booking_confirmed": "Когда вы подтверждаете заявку.",
+      "booking_declined": "Когда вы отклоняете заявку."
+    }
+  },
+  "messages": {
+    "title": "Сообщения клиентам",
+    "subtitle": "Напоминания и ответы, готовые к отправке.",
+    "settings": "Тексты и правила",
+    "due": "Отправить",
+    "upcoming": "Запланированы",
+    "done": "Отправлены",
+    "empty": {
+      "due": "Всё отправлено.",
+      "upcoming": "Пока ничего не запланировано.",
+      "done": "За 30 дней ничего не отправлялось."
+    },
+    "booking": "визит",
+    "goesOut": "уйдёт",
+    "sent": "отправлено",
+    "skipped": "не отправлялось",
+    "failed": "не ушло по почте",
+    "copy": "Копировать",
+    "copied": "Текст скопирован",
+    "markSent": "Отправлено",
+    "skip": "Не отправлять",
+    "dontSend": "Не отправлять",
+    "markedSent": "Отмечено как отправленное · {{name}}",
+    "undo": "Отменить",
+    "noContact": "У клиента нет телефона и почты."
+  },
+  "requests": {
+    "title": "Онлайн-заявки: {{count}}",
+    "accept": "Принять",
+    "decline": "Отклонить",
+    "open": "Открыть",
+    "accepted": "Запись принята · {{name}}",
+    "declined": "Заявка отклонена",
+    "error": "Не удалось обновить запись"
+  },
+  "team": {
+    "label": "Кто работает над машиной",
+    "lead": "Ответственный",
+    "more": "Ещё в работе",
+    "hint": "Каждый получит уведомление в приложении и напоминание вечером накануне.",
+    "managersOnly": "Назначать могут владелец и менеджеры",
+    "onlyMine": "Только мои машины",
+    "load": "{{count}} · {{hours}} ч"
+  },
+  "notices": {
+    "title": "Уведомления",
+    "empty": "Новых уведомлений нет.",
+    "aCar": "машина",
+    "assigned": "Вас поставили на {{car}} · {{service}} — {{when}}",
+    "tomorrow": "Завтра в {{time}}: {{car}} · {{service}}",
+    "rescheduled": "Перенесли: {{car}} — теперь {{when}}",
+    "canceled": "Отменено: {{car}} · {{when}}",
+    "unassigned": "Вас сняли с {{car}} · {{when}}",
+    "new_request": "Новая онлайн-заявка: {{client}} · {{when}}"
+  },
+  "myJobs": {
+    "title": "Мои машины",
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "empty": "На ближайшие две недели вас пока никуда не поставили.",
+    "summary": "Машин: {{count}} · {{hours}} ч",
+    "with": "вместе с {{names}}"
   }
 };
 
@@ -280,7 +453,8 @@ const de = {
     "reports": "Berichte",
     "ai": "KI-Assistent",
     "settings": "Einstellungen",
-    "home": "Start"
+    "home": "Start",
+    "messages": "Kundennachrichten"
   },
   "status": {
     "readiness": {
@@ -292,7 +466,11 @@ const de = {
     "appointment": {
       "scheduled": "Geplant",
       "completed": "Erledigt",
-      "canceled": "Storniert"
+      "canceled": "Storniert",
+      "requested": "Anfrage",
+      "confirmed": "Bestätigt",
+      "in_progress": "In Arbeit",
+      "no_show": "Nicht erschienen"
     }
   },
   "role": {
@@ -420,7 +598,9 @@ const de = {
       "notifications": "Benachrichtigungen",
       "language": "Sprache & Region",
       "business": "Studiodaten",
-      "integrations": "Integrationen"
+      "integrations": "Integrationen",
+      "booking": "Online-Buchung",
+      "reminders": "Kundenerinnerungen"
     },
     "language": {
       "title": "Sprache der Oberfläche",
@@ -519,6 +699,172 @@ const de = {
     "goal": "Ziel",
     "note": "Notiz",
     "noHistory": "Noch keine Termine."
+  },
+  "booking": {
+    "title": "Online-Termin",
+    "intro": "Wählen Sie Leistung und Termin – {{studio}} bestätigt Ihre Buchung.",
+    "poweredBy": "mit",
+    "closedTitle": "Online-Buchung derzeit nicht verfügbar",
+    "closedText": "Bitte kontaktieren Sie das Studio direkt.",
+    "stepService": "Leistung",
+    "stepTime": "Datum und Uhrzeit",
+    "stepDetails": "Ihre Daten und Ihr Fahrzeug",
+    "noServices": "Das Studio hat noch keine Leistungen freigegeben.",
+    "noTimes": "An diesem Tag ist nichts frei – bitte anderen Tag wählen.",
+    "earlier": "Früher",
+    "later": "Später",
+    "change": "ändern",
+    "name": "Vor- und Nachname",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "contactHint": "Telefon oder E-Mail – damit wir bestätigen können.",
+    "car": "Fahrzeug",
+    "brand": "Marke",
+    "model": "Modell",
+    "plate": "Kennzeichen",
+    "note": "Anmerkung",
+    "notePlaceholder": "Z. B. Kratzer an der Tür…",
+    "consent": "Ich bin einverstanden, dass {{studio}} meine Daten für die Buchung speichert und mich kontaktiert.",
+    "send": "Buchung senden",
+    "afterSend": "Das Studio bestätigt den Termin per Nachricht.",
+    "doneTitle": "Buchung gesendet",
+    "doneText": "{{studio}} hat Ihre Buchung erhalten und bestätigt sie in Kürze.",
+    "reference": "Buchungsnummer",
+    "error": {
+      "slot_taken": "Dieser Termin wurde gerade vergeben – bitte anderen wählen.",
+      "consent_required": "Bitte Einverständnis bestätigen.",
+      "invalid_name": "Bitte Namen angeben.",
+      "contact_required": "Bitte Telefon oder E-Mail angeben.",
+      "invalid_email": "Bitte E-Mail prüfen.",
+      "car_required": "Bitte Marke und Modell angeben.",
+      "too_many_requests": "Zu viele Anfragen – bitte direkt kontaktieren.",
+      "booking_unavailable": "Online-Buchung derzeit nicht verfügbar.",
+      "generic": "Senden fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "bookingSettings": {
+    "title": "Online-Buchung",
+    "subtitle": "Kunden buchen über einen Link; die Buchung landet als Anfrage im Kalender.",
+    "enabled": "Online-Buchungen annehmen",
+    "enabledHint": "Wenn aus, ist die Buchungsseite geschlossen.",
+    "link": "Link für Kunden",
+    "linkHint": "Für Instagram, Google Maps, Website und WhatsApp-Profil.",
+    "copy": "Kopieren",
+    "copied": "Link kopiert",
+    "open": "Öffnen",
+    "qrHint": "QR-Code für Theke und Visitenkarten.",
+    "qrDownload": "PNG herunterladen",
+    "hours": "Buchbare Zeiten",
+    "closed": "Geschlossen",
+    "rules": "Regeln",
+    "capacity": "Autos gleichzeitig",
+    "capacityHint": "Wie viele Termine parallel laufen können.",
+    "step": "Zeitraster",
+    "notice": "Mindestvorlauf",
+    "ahead": "Buchbar im Voraus",
+    "days": "Tage",
+    "showPrices": "Preise anzeigen",
+    "intro": "Text oben auf der Seite",
+    "services": "Online buchbare Leistungen",
+    "servicesHint": "Die Dauer kommt aus der Leistung; ohne Angabe 1 Stunde.",
+    "noDuration": "ohne Dauer",
+    "saved": "Online-Buchung gespeichert",
+    "saveError": "Speichern fehlgeschlagen",
+    "slugTaken": "Dieser Link ist vergeben – bitte anderen wählen."
+  },
+  "reminders": {
+    "title": "Kundenerinnerungen",
+    "subtitle": "Rekordo bereitet Nachrichten vor: Erinnerung am Vortag, „Auto ist fertig“, Antworten auf Anfragen.",
+    "how": "Wie sie verschickt werden",
+    "howText": "Fertige Nachrichten erscheinen unter „Kundennachrichten“ – ein Tipp öffnet sie in WhatsApp, SMS oder E-Mail. E-Mails können automatisch rausgehen.",
+    "emailAuto": "E-Mails automatisch senden",
+    "emailAutoHint": "Wenn der Kunde eine E-Mail hat. Andere unter „Kundennachrichten“.",
+    "address": "Adresse des Studios",
+    "phone": "Telefon des Studios",
+    "sendAt": "Senden um",
+    "dayBefore": "am Vortag",
+    "text": "Text",
+    "reset": "Standard wiederherstellen",
+    "placeholders": "Platzhalter:",
+    "saved": "Erinnerungen gespeichert",
+    "saveError": "Speichern fehlgeschlagen",
+    "kind": {
+      "day_before": "Erinnerung am Vortag",
+      "ready": "Auto ist fertig",
+      "request_received": "Anfrage erhalten",
+      "booking_confirmed": "Buchung bestätigt",
+      "booking_declined": "Buchung nicht möglich"
+    },
+    "when": {
+      "day_before": "Am Abend vor dem Termin.",
+      "ready": "Wenn der Termin auf „Abholbereit“ gesetzt wird.",
+      "request_received": "Direkt nach einer Online-Anfrage.",
+      "booking_confirmed": "Wenn Sie eine Anfrage bestätigen.",
+      "booking_declined": "Wenn Sie eine Anfrage ablehnen."
+    }
+  },
+  "messages": {
+    "title": "Kundennachrichten",
+    "subtitle": "Erinnerungen und Antworten, bereit zum Senden.",
+    "settings": "Texte und Regeln",
+    "due": "Zu senden",
+    "upcoming": "Geplant",
+    "done": "Gesendet",
+    "empty": {
+      "due": "Alles verschickt.",
+      "upcoming": "Nichts geplant.",
+      "done": "In 30 Tagen nichts gesendet."
+    },
+    "booking": "Termin",
+    "goesOut": "geht raus",
+    "sent": "gesendet",
+    "skipped": "nicht gesendet",
+    "failed": "E-Mail fehlgeschlagen",
+    "copy": "Kopieren",
+    "copied": "Text kopiert",
+    "markSent": "Gesendet",
+    "skip": "Nicht senden",
+    "dontSend": "Nicht senden",
+    "markedSent": "Als gesendet markiert · {{name}}",
+    "undo": "Rückgängig",
+    "noContact": "Kunde hat weder Telefon noch E-Mail."
+  },
+  "requests": {
+    "title": "Online-Anfragen: {{count}}",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "open": "Öffnen",
+    "accepted": "Buchung angenommen · {{name}}",
+    "declined": "Anfrage abgelehnt",
+    "error": "Termin konnte nicht geändert werden"
+  },
+  "team": {
+    "label": "Wer arbeitet am Auto",
+    "lead": "Verantwortlich",
+    "more": "Außerdem dabei",
+    "hint": "Jeder bekommt eine Benachrichtigung in der App und am Vorabend eine Erinnerung.",
+    "managersOnly": "Nur Inhaber und Manager",
+    "onlyMine": "Nur meine Autos",
+    "load": "{{count}} · {{hours}} Std."
+  },
+  "notices": {
+    "title": "Benachrichtigungen",
+    "empty": "Keine Benachrichtigungen.",
+    "aCar": "ein Auto",
+    "assigned": "Sie sind eingeteilt: {{car}} · {{service}} — {{when}}",
+    "tomorrow": "Morgen um {{time}}: {{car}} · {{service}}",
+    "rescheduled": "Verschoben: {{car}} — jetzt {{when}}",
+    "canceled": "Storniert: {{car}} · {{when}}",
+    "unassigned": "Nicht mehr eingeteilt: {{car}} · {{when}}",
+    "new_request": "Neue Online-Anfrage: {{client}} · {{when}}"
+  },
+  "myJobs": {
+    "title": "Meine Autos",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "empty": "In den nächsten zwei Wochen sind Sie noch nicht eingeteilt.",
+    "summary": "Autos: {{count}} · {{hours}} Std.",
+    "with": "zusammen mit {{names}}"
   }
 };
 
@@ -541,7 +887,8 @@ const en = {
     "reports": "Reports",
     "ai": "AI assistant",
     "settings": "Settings",
-    "home": "Home"
+    "home": "Home",
+    "messages": "Client messages"
   },
   "status": {
     "readiness": {
@@ -553,7 +900,11 @@ const en = {
     "appointment": {
       "scheduled": "Scheduled",
       "completed": "Completed",
-      "canceled": "Canceled"
+      "canceled": "Canceled",
+      "requested": "Request",
+      "confirmed": "Confirmed",
+      "in_progress": "In progress",
+      "no_show": "No-show"
     }
   },
   "role": {
@@ -681,7 +1032,9 @@ const en = {
       "notifications": "Notifications",
       "language": "Language & region",
       "business": "Business details",
-      "integrations": "Integrations"
+      "integrations": "Integrations",
+      "booking": "Online booking",
+      "reminders": "Client reminders"
     },
     "language": {
       "title": "Interface language",
@@ -780,6 +1133,172 @@ const en = {
     "goal": "Goal",
     "note": "Note",
     "noHistory": "No appointments yet."
+  },
+  "booking": {
+    "title": "Book a time",
+    "intro": "Pick a service and a time that suits you — {{studio}} will confirm your booking.",
+    "poweredBy": "powered by",
+    "closedTitle": "Online booking isn't available right now",
+    "closedText": "Please contact the studio directly.",
+    "stepService": "Service",
+    "stepTime": "Date and time",
+    "stepDetails": "Your details and car",
+    "noServices": "The studio hasn't opened any services for online booking yet.",
+    "noTimes": "No free times on this day — please pick another.",
+    "earlier": "Earlier",
+    "later": "Later",
+    "change": "change",
+    "name": "Full name",
+    "phone": "Phone",
+    "email": "Email",
+    "contactHint": "Phone or email, so we can confirm your booking.",
+    "car": "Car",
+    "brand": "Make",
+    "model": "Model",
+    "plate": "Plate",
+    "note": "Note",
+    "notePlaceholder": "E.g. scratch on the door, please call before…",
+    "consent": "I agree that {{studio}} stores my details for this booking and contacts me about it.",
+    "send": "Send booking",
+    "afterSend": "The studio will confirm the time by message.",
+    "doneTitle": "Booking sent",
+    "doneText": "{{studio}} has your booking and will confirm it shortly.",
+    "reference": "Reference",
+    "error": {
+      "slot_taken": "That time was just taken — please pick another.",
+      "consent_required": "Please tick the consent box.",
+      "invalid_name": "Please enter your name.",
+      "contact_required": "Please enter a phone number or email.",
+      "invalid_email": "Please check the email address.",
+      "car_required": "Please enter the make and model.",
+      "too_many_requests": "Too many requests — please contact the studio directly.",
+      "booking_unavailable": "Online booking isn't available right now.",
+      "generic": "Couldn't send. Please try again."
+    }
+  },
+  "bookingSettings": {
+    "title": "Online booking",
+    "subtitle": "Clients book through a link; the booking lands in your calendar as a request.",
+    "enabled": "Accept online bookings",
+    "enabledHint": "When off, the booking page is closed.",
+    "link": "Link for clients",
+    "linkHint": "Put it in your Instagram bio, Google Maps, website and WhatsApp profile.",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "open": "Open",
+    "qrHint": "QR code for the front desk and business cards.",
+    "qrDownload": "Download PNG",
+    "hours": "Bookable hours",
+    "closed": "Closed",
+    "rules": "Rules",
+    "capacity": "Cars at the same time",
+    "capacityHint": "How many bookings can run in parallel (bays, people).",
+    "step": "Time step",
+    "notice": "Minimum notice",
+    "ahead": "Bookable ahead",
+    "days": "days",
+    "showPrices": "Show prices",
+    "intro": "Text at the top of the page",
+    "services": "Services bookable online",
+    "servicesHint": "Duration comes from the service; without one it's 1 hour.",
+    "noDuration": "no duration",
+    "saved": "Online booking saved",
+    "saveError": "Couldn't save",
+    "slugTaken": "That link is taken — please choose another."
+  },
+  "reminders": {
+    "title": "Client reminders",
+    "subtitle": "Rekordo prepares the messages: a reminder the day before, 'your car is ready', replies to online requests.",
+    "how": "How they go out",
+    "howText": "Ready messages appear under 'Client messages' — one tap opens them in WhatsApp, SMS or email. Emails can go out on their own.",
+    "emailAuto": "Send emails automatically",
+    "emailAutoHint": "When the client has an email address. Others wait in 'Client messages'.",
+    "address": "Studio address",
+    "phone": "Studio phone",
+    "sendAt": "Send at",
+    "dayBefore": "the day before",
+    "text": "Text",
+    "reset": "Back to default",
+    "placeholders": "You can use:",
+    "saved": "Reminders saved",
+    "saveError": "Couldn't save",
+    "kind": {
+      "day_before": "Day-before reminder",
+      "ready": "Car ready for pickup",
+      "request_received": "Request received",
+      "booking_confirmed": "Booking confirmed",
+      "booking_declined": "Booking not possible"
+    },
+    "when": {
+      "day_before": "The evening before the visit.",
+      "ready": "When the booking is set to 'Ready for pickup'.",
+      "request_received": "Right after an online request.",
+      "booking_confirmed": "When you accept a request.",
+      "booking_declined": "When you decline a request."
+    }
+  },
+  "messages": {
+    "title": "Client messages",
+    "subtitle": "Reminders and replies, ready to send.",
+    "settings": "Texts and rules",
+    "due": "To send",
+    "upcoming": "Planned",
+    "done": "Sent",
+    "empty": {
+      "due": "All sent.",
+      "upcoming": "Nothing planned yet.",
+      "done": "Nothing sent in the last 30 days."
+    },
+    "booking": "visit",
+    "goesOut": "goes out",
+    "sent": "sent",
+    "skipped": "skipped",
+    "failed": "email failed",
+    "copy": "Copy",
+    "copied": "Text copied",
+    "markSent": "Mark sent",
+    "skip": "Skip",
+    "dontSend": "Don't send",
+    "markedSent": "Marked as sent · {{name}}",
+    "undo": "Undo",
+    "noContact": "The client has no phone or email."
+  },
+  "requests": {
+    "title": "Online requests: {{count}}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "open": "Open",
+    "accepted": "Booking accepted · {{name}}",
+    "declined": "Request declined",
+    "error": "Couldn't update the booking"
+  },
+  "team": {
+    "label": "Who works on this car",
+    "lead": "Lead",
+    "more": "Also working on it",
+    "hint": "Each of them gets a notice in the app and a reminder the evening before.",
+    "managersOnly": "Only the owner and managers assign people",
+    "onlyMine": "Only my cars",
+    "load": "{{count}} · {{hours}} h"
+  },
+  "notices": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "aCar": "a car",
+    "assigned": "You're on {{car}} · {{service}} — {{when}}",
+    "tomorrow": "Tomorrow at {{time}}: {{car}} · {{service}}",
+    "rescheduled": "Moved: {{car}} — now {{when}}",
+    "canceled": "Canceled: {{car}} · {{when}}",
+    "unassigned": "You're off {{car}} · {{when}}",
+    "new_request": "New online request: {{client}} · {{when}}"
+  },
+  "myJobs": {
+    "title": "My cars",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "empty": "You're not on any cars in the next two weeks yet.",
+    "summary": "Cars: {{count}} · {{hours}} h",
+    "with": "with {{names}}"
   }
 };
 
@@ -802,7 +1321,8 @@ const uk = {
     "reports": "Звіти",
     "ai": "AI-асистент",
     "settings": "Налаштування",
-    "home": "Головна"
+    "home": "Головна",
+    "messages": "Повідомлення клієнтам"
   },
   "status": {
     "readiness": {
@@ -814,7 +1334,11 @@ const uk = {
     "appointment": {
       "scheduled": "Заплановано",
       "completed": "Виконано",
-      "canceled": "Скасовано"
+      "canceled": "Скасовано",
+      "requested": "Заявка",
+      "confirmed": "Підтверджено",
+      "in_progress": "В роботі",
+      "no_show": "Не прийшов"
     }
   },
   "role": {
@@ -942,7 +1466,9 @@ const uk = {
       "notifications": "Сповіщення",
       "language": "Мова та регіон",
       "business": "Дані студії",
-      "integrations": "Інтеграції"
+      "integrations": "Інтеграції",
+      "booking": "Онлайн-запис",
+      "reminders": "Нагадування клієнтам"
     },
     "language": {
       "title": "Мова інтерфейсу",
@@ -1041,6 +1567,172 @@ const uk = {
     "goal": "Ціль",
     "note": "Нотатка",
     "noHistory": "Записів у цього співробітника поки немає."
+  },
+  "booking": {
+    "title": "Онлайн-запис",
+    "intro": "Оберіть послугу та зручний час — {{studio}} підтвердить запис.",
+    "poweredBy": "працює на",
+    "closedTitle": "Онлайн-запис зараз недоступний",
+    "closedText": "Зв'яжіться зі студією напряму.",
+    "stepService": "Послуга",
+    "stepTime": "Дата і час",
+    "stepDetails": "Ваші дані та автомобіль",
+    "noServices": "Студія ще не відкрила послуги для онлайн-запису.",
+    "noTimes": "Цього дня вільного часу немає — оберіть інший.",
+    "earlier": "Раніше",
+    "later": "Пізніше",
+    "change": "змінити",
+    "name": "Ім'я та прізвище",
+    "phone": "Телефон",
+    "email": "Ел. пошта",
+    "contactHint": "Телефон або пошта — щоб ми могли підтвердити запис.",
+    "car": "Автомобіль",
+    "brand": "Марка",
+    "model": "Модель",
+    "plate": "Номер",
+    "note": "Коментар",
+    "notePlaceholder": "Наприклад: подряпина на дверях…",
+    "consent": "Я погоджуюсь, що {{studio}} збереже мої дані для запису та зв'яжеться зі мною.",
+    "send": "Надіслати запис",
+    "afterSend": "Студія підтвердить час повідомленням.",
+    "doneTitle": "Запис надіслано",
+    "doneText": "{{studio}} отримала ваш запис і скоро його підтвердить.",
+    "reference": "Номер запису",
+    "error": {
+      "slot_taken": "Цей час щойно зайняли — оберіть інший.",
+      "consent_required": "Підтвердьте згоду.",
+      "invalid_name": "Вкажіть ім'я.",
+      "contact_required": "Вкажіть телефон або пошту.",
+      "invalid_email": "Перевірте адресу пошти.",
+      "car_required": "Вкажіть марку і модель.",
+      "too_many_requests": "Забагато заявок — зв'яжіться зі студією напряму.",
+      "booking_unavailable": "Онлайн-запис зараз недоступний.",
+      "generic": "Не вдалося надіслати. Спробуйте ще раз."
+    }
+  },
+  "bookingSettings": {
+    "title": "Онлайн-запис",
+    "subtitle": "Клієнти записуються за посиланням, запис потрапляє в календар як заявка.",
+    "enabled": "Приймати онлайн-записи",
+    "enabledHint": "Коли вимкнено, сторінка запису закрита.",
+    "link": "Посилання для клієнтів",
+    "linkHint": "Додайте її в Instagram, Google Maps, на сайт і в профіль WhatsApp.",
+    "copy": "Копіювати",
+    "copied": "Посилання скопійовано",
+    "open": "Відкрити",
+    "qrHint": "QR-код для стійки та візиток.",
+    "qrDownload": "Завантажити PNG",
+    "hours": "Години для запису",
+    "closed": "Вихідний",
+    "rules": "Правила",
+    "capacity": "Машин одночасно",
+    "capacityHint": "Скільки записів може йти паралельно.",
+    "step": "Крок часу",
+    "notice": "Мінімум заздалегідь",
+    "ahead": "Запис наперед на",
+    "days": "дн.",
+    "showPrices": "Показувати ціни",
+    "intro": "Текст угорі сторінки",
+    "services": "Послуги для онлайн-запису",
+    "servicesHint": "Тривалість береться з послуги; без неї — 1 година.",
+    "noDuration": "без тривалості",
+    "saved": "Онлайн-запис збережено",
+    "saveError": "Не вдалося зберегти",
+    "slugTaken": "Таке посилання вже зайняте."
+  },
+  "reminders": {
+    "title": "Нагадування клієнтам",
+    "subtitle": "Rekordo сам готує повідомлення: нагадування напередодні, «авто готове», відповіді на заявки.",
+    "how": "Як вони надсилаються",
+    "howText": "Готові повідомлення з'являються в розділі «Повідомлення клієнтам» — одна кнопка, і текст відкривається у WhatsApp, SMS чи пошті. Листи можуть надсилатися самі.",
+    "emailAuto": "Надсилати e-mail автоматично",
+    "emailAutoHint": "Якщо в клієнта є пошта. Інші — у «Повідомленнях клієнтам».",
+    "address": "Адреса студії",
+    "phone": "Телефон студії",
+    "sendAt": "Надсилати о",
+    "dayBefore": "напередодні",
+    "text": "Текст",
+    "reset": "Повернути стандартний",
+    "placeholders": "У тексті можна використовувати:",
+    "saved": "Нагадування збережено",
+    "saveError": "Не вдалося зберегти",
+    "kind": {
+      "day_before": "Нагадування напередодні",
+      "ready": "Авто готове",
+      "request_received": "Заявку отримано",
+      "booking_confirmed": "Запис підтверджено",
+      "booking_declined": "Запис неможливий"
+    },
+    "when": {
+      "day_before": "Увечері напередодні візиту.",
+      "ready": "Коли в записі ставлять «Готово до видачі».",
+      "request_received": "Одразу після онлайн-заявки.",
+      "booking_confirmed": "Коли ви підтверджуєте заявку.",
+      "booking_declined": "Коли ви відхиляєте заявку."
+    }
+  },
+  "messages": {
+    "title": "Повідомлення клієнтам",
+    "subtitle": "Нагадування та відповіді, готові до відправки.",
+    "settings": "Тексти та правила",
+    "due": "Надіслати",
+    "upcoming": "Заплановані",
+    "done": "Надіслані",
+    "empty": {
+      "due": "Усе надіслано.",
+      "upcoming": "Поки нічого не заплановано.",
+      "done": "За 30 днів нічого не надсилалось."
+    },
+    "booking": "візит",
+    "goesOut": "піде",
+    "sent": "надіслано",
+    "skipped": "не надсилалось",
+    "failed": "не пішло поштою",
+    "copy": "Копіювати",
+    "copied": "Текст скопійовано",
+    "markSent": "Надіслано",
+    "skip": "Не надсилати",
+    "dontSend": "Не надсилати",
+    "markedSent": "Позначено як надіслане · {{name}}",
+    "undo": "Скасувати",
+    "noContact": "У клієнта немає телефону та пошти."
+  },
+  "requests": {
+    "title": "Онлайн-заявки: {{count}}",
+    "accept": "Прийняти",
+    "decline": "Відхилити",
+    "open": "Відкрити",
+    "accepted": "Запис прийнято · {{name}}",
+    "declined": "Заявку відхилено",
+    "error": "Не вдалося оновити запис"
+  },
+  "team": {
+    "label": "Хто працює над авто",
+    "lead": "Відповідальний",
+    "more": "Ще в роботі",
+    "hint": "Кожен отримає сповіщення в застосунку і нагадування напередодні ввечері.",
+    "managersOnly": "Призначають власник і менеджери",
+    "onlyMine": "Тільки мої авто",
+    "load": "{{count}} · {{hours}} год"
+  },
+  "notices": {
+    "title": "Сповіщення",
+    "empty": "Нових сповіщень немає.",
+    "aCar": "авто",
+    "assigned": "Вас поставили на {{car}} · {{service}} — {{when}}",
+    "tomorrow": "Завтра о {{time}}: {{car}} · {{service}}",
+    "rescheduled": "Перенесли: {{car}} — тепер {{when}}",
+    "canceled": "Скасовано: {{car}} · {{when}}",
+    "unassigned": "Вас зняли з {{car}} · {{when}}",
+    "new_request": "Нова онлайн-заявка: {{client}} · {{when}}"
+  },
+  "myJobs": {
+    "title": "Мої авто",
+    "today": "Сьогодні",
+    "tomorrow": "Завтра",
+    "empty": "На найближчі два тижні вас ще нікуди не поставили.",
+    "summary": "Авто: {{count}} · {{hours}} год",
+    "with": "разом з {{names}}"
   }
 };
 

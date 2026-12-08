@@ -7,6 +7,7 @@ import { ScrollArea } from "@/shared/ui/scroll-area";
 import { menuFor, SETTINGS_SCREEN } from "@/app/navigation";
 import { getActiveNiche } from "@/niches";
 import { useMembership } from "@/shared/api/organization";
+import { StaffNoticesBell } from "@/core/notices/StaffNoticesBell";
 
 interface SidebarProps {
   onClose?: () => void;
@@ -26,11 +27,11 @@ export function Sidebar({ onClose }: SidebarProps) {
         <h1 className="text-xl font-bold text-sidebar-foreground">
           <span className="text-accent">Rekordo</span> {niche.productSuffix}
         </h1>
-        {onClose && (
+        {onClose ? (
           <Button variant="ghost" size="icon" onClick={onClose} className="lg:hidden">
             <X className="h-5 w-5" />
           </Button>
-        )}
+        ) : <StaffNoticesBell />}
       </div>
 
       <ScrollArea className="flex-1">

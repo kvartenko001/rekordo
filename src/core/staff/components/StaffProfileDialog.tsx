@@ -152,7 +152,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
           clients!inner(name),
           vehicles(brand, model, license_plate),
           services!inner(name, price, duration_minutes),
-          staff(name, position)
+          staff!appointments_staff_id_fkey(name, position)
         `)
         .eq('id', appointmentId)
         .maybeSingle();

@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Sidebar } from "@/app/layout/Sidebar";
 import { MobileNav } from "@/app/layout/MobileNav";
 import { cn } from "@/shared/lib/utils";
+import { StaffNoticesBell } from "@/core/notices/StaffNoticesBell";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -59,7 +60,7 @@ export function Layout({ children }: LayoutProps) {
           <h1 className="text-base font-bold">
             <span className="text-accent">Rekordo</span> {getActiveNiche().productSuffix}
           </h1>
-          <div className="w-8" />
+          <div className="w-8 flex justify-end"><StaffNoticesBell /></div>
         </header>
 
         {/* Page Content */}

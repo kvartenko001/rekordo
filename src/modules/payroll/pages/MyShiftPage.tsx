@@ -15,6 +15,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useToast } from "@/shared/hooks/use-toast";
+import { MyJobs } from "@/modules/appointments/components/MyJobs";
 
 interface ShiftRow {
   id: number;
@@ -126,6 +127,8 @@ export default function MyShiftPage() {
           </div>
         </CardContent>
       </Card>
+
+      {me.staffId && <MyJobs staffId={me.staffId} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ShiftList title={t("myShift.upcoming")} rows={upcoming} empty={t("myShift.noUpcoming")} day={day} time={time} t={t} />

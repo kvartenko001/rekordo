@@ -24,12 +24,11 @@ CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buc
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public, auth, storage, extensions TO authenticated, anon;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated, anon;
+-- like Supabase: new tables in public are granted to the API roles; migrations take away what they must
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
 `;
 const grants = `
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
-REVOKE UPDATE ON public.organizations FROM authenticated;
-GRANT UPDATE (name, enabled_modules, client_profile_level, currency, locale, timezone, settings) ON public.organizations TO authenticated;
-REVOKE ALL ON public.org_secrets FROM authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
 GRANT SELECT ON auth.users TO postgres;
 `;
@@ -167,6 +166,103 @@ ok(nb === String(codesList.filter((r) => r.staff_code).length + 1).padStart(4, "
 await as(A, () => db.exec(`UPDATE staff SET staff_code='0100' WHERE name='Newbie'`));
 ok((await db.query(`SELECT staff_code FROM staff WHERE name='Newbie'`)).rows[0].staff_code === "0100", "number can be changed");
 ok(await as(A, () => fails(db.exec(`UPDATE staff SET staff_code='0100' WHERE name='Max'`))), "numbers stay unique within a studio");
+
+
+// ---------- online booking ----------
+const asAnon = async (fn) => { await db.exec(`SET ROLE anon`); try { return await fn(); } finally { await db.exec(`RESET ROLE`); } };
+await db.exec(`UPDATE organizations SET subscription_status='active'`);
+await as(A, () => db.exec(`INSERT INTO booking_settings (slug, enabled, capacity, min_notice_hours) VALUES ('studio-a', true, 1, 0)`));
+await as(A, () => db.exec(`INSERT INTO services (name, duration_minutes, price) VALUES ('Hand wash', 60, 80)`));
+await as(A, () => db.exec(`INSERT INTO services (name, duration_minutes, price, online_bookable) VALUES ('Internal only', 60, 10, false)`));
+const washId = (await db.query(`SELECT id FROM services WHERE name='Hand wash'`)).rows[0].id;
+const page = (await asAnon(() => db.query(`SELECT booking_page('Studio-A') p`))).rows[0].p;
+ok(page && page.services.some((x) => x.name === "Hand wash") && !page.services.some((x) => x.name === "Internal only"), "booking page lists only bookable services, slug is case-insensitive");
+ok((await asAnon(() => db.query(`SELECT booking_page('nope') p`))).rows[0].p === null, "unknown slug shows nothing");
+ok(await asAnon(async () => { try { return (await db.query(`SELECT * FROM clients`)).rows.length === 0; } catch { return true; } }), "visitors cannot read clients");
+ok(await asAnon(() => fails(db.query(`SELECT * FROM booking_settings`))), "visitors cannot read booking settings");
+ok(await asAnon(() => fails(db.query(`SELECT * FROM notifications`))), "visitors cannot read the outbox");
+// a Wednesday at least 3 days ahead, inside opening hours
+const day = (await db.query(`SELECT d::text AS d FROM generate_series((now() AT TIME ZONE 'Europe/Vienna')::date + 3, (now() AT TIME ZONE 'Europe/Vienna')::date + 9, '1 day') d WHERE extract(isodow FROM d) = 3 LIMIT 1`)).rows[0].d;
+const slots = (await asAnon(() => db.query(`SELECT booking_slots('studio-a', ${washId}, '${day}') s`))).rows[0].s;
+ok(slots.length === 19 && slots[0].time === "08:00" && slots.at(-1).time === "17:00", "08:00–18:00, 60-min service, 30-min step → 19 start times");
+const sundaySlots = (await asAnon(() => db.query(`SELECT booking_slots('studio-a', ${washId}, '${day}'::date + 4) s`))).rows[0].s;
+ok(sundaySlots.length === 0, "closed on Sunday");
+const book = (at, phone = "+31 6 1234 5678", email = "jan@example.nl", plate = "GV-482-R") => asAnon(() => db.query(
+  `SELECT booking_create('studio-a', ${washId}, '${at}', 'Jan de Vries', '${phone}', '${email}', 'Porsche', '911 GT3', '${plate}', 'Please call', true) r`));
+const res = (await book(slots[4].at)).rows[0].r;
+ok(/^[0-9A-F]{6}$/.test(res.ref) && res.time === "10:00", "visitor books 10:00 and gets a reference");
+const appt = (await db.query(`SELECT a.*, c.tags FROM appointments a JOIN clients c ON c.id=a.client_id WHERE a.booking_ref='${res.ref}'`)).rows[0];
+ok(appt.status === "requested" && appt.source === "online" && appt.tags.includes("online booking"), "booking lands as a request from a new client");
+ok(await fails(book(slots[4].at, "+31 6 9999 0000", "other@example.nl", "XX-1")), "the same time cannot be taken twice (capacity 1)");
+ok(await fails(book(slots[5].at)), "a start overlapping a booked hour is refused");
+ok(await asAnon(() => fails(db.query(`SELECT booking_create('studio-a', ${washId}, '${slots[8].at}', 'Jan', '+31611', '', 'Porsche', '911', '', '', false)`))), "booking without consent is refused");
+const after = (await asAnon(() => db.query(`SELECT booking_slots('studio-a', ${washId}, '${day}') s`))).rows[0].s;
+ok(!after.some((x) => x.time === "10:00" || x.time === "09:30" || x.time === "10:30"), "taken hour disappears from free times");
+// second booking by the same person: reuses client and car
+await book(slots[10].at, "0031 6 1234 5678");
+ok((await db.query(`SELECT count(*)::int n FROM clients WHERE name='Jan de Vries'`)).rows[0].n === 1, "returning visitor is matched by phone, no duplicate client");
+ok((await db.query(`SELECT count(*)::int n FROM vehicles WHERE license_plate='GV-482-R'`)).rows[0].n === 1, "and their car is matched by plate");
+await book(slots[14].at);
+ok(await fails(book(slots[16].at)), "more than 3 online requests a day from one phone are refused");
+
+// ---------- reminders ----------
+const n1 = (await db.query(`SELECT kind, status FROM notifications WHERE appointment_id=${appt.id}`)).rows;
+ok(n1.length === 1 && n1[0].kind === "request_received", "a request queues the 'request received' message");
+await as(A, () => db.exec(`UPDATE appointments SET status='scheduled' WHERE id=${appt.id}`));
+const n2 = (await db.query(`SELECT kind, status, (scheduled_for AT TIME ZONE 'Europe/Vienna')::text AS local FROM notifications WHERE appointment_id=${appt.id} ORDER BY kind`)).rows;
+const byKind = Object.fromEntries(n2.map((r) => [r.kind, r]));
+ok(byKind.booking_confirmed?.status === "pending" && byKind.request_received?.status === "canceled", "confirming queues 'confirmed' and drops the unsent 'received'");
+ok(byKind.day_before?.local.endsWith("17:00:00") && byKind.day_before.local.startsWith((await db.query(`SELECT ('${day}'::date - 1)::text d`)).rows[0].d), "day-before reminder is set for 17:00 the evening before");
+const txt = (await as(A, () => db.query(`SELECT * FROM notification_render((SELECT id FROM notifications WHERE appointment_id=${appt.id} AND kind='day_before'))`))).rows[0];
+ok(txt.body.startsWith("Hi Jan,") && txt.body.includes("10:00") && txt.body.includes("Porsche 911 GT3") && txt.email === "jan@example.nl", "message text uses name, time and car");
+ok((await as(B, () => db.query(`SELECT * FROM notification_render((SELECT id FROM notifications WHERE appointment_id=${appt.id} AND kind='day_before'))`))).rows.length === 0, "another studio cannot read the message");
+ok(await asAnon(() => fails(db.query(`SELECT * FROM notification_render(1)`))), "visitors cannot render messages");
+await as(A, () => db.exec(`INSERT INTO notification_settings (templates) VALUES ('{"day_before":"Tot morgen {name}! {time}"}')`));
+const txt2 = (await as(A, () => db.query(`SELECT body FROM notification_render((SELECT id FROM notifications WHERE appointment_id=${appt.id} AND kind='day_before'))`))).rows[0];
+ok(txt2.body === "Tot morgen Jan! 10:00", "studio's own template is used");
+await as(A, () => db.exec(`UPDATE appointments SET readiness_status='ready_for_pickup' WHERE id=${appt.id}`));
+ok((await db.query(`SELECT 1 FROM notifications WHERE appointment_id=${appt.id} AND kind='ready' AND status='pending'`)).rows.length === 1, "car ready queues the pickup message");
+ok(await as(S, async () => { await db.exec(`UPDATE notifications SET status='sent', sent_via='whatsapp', sent_at=now() WHERE appointment_id=${appt.id} AND kind='ready'`); return (await db.query(`SELECT status FROM notifications WHERE appointment_id=${appt.id} AND kind='ready'`)).rows[0].status === "sent"; }), "team member ticks a message off as sent");
+ok(await as(S, () => fails(db.exec(`UPDATE notifications SET kind='day_before' WHERE appointment_id=${appt.id} AND kind='ready'`))), "but cannot change anything else");
+ok(await as(S, () => fails(db.exec(`INSERT INTO notifications (org_id, appointment_id, kind) VALUES ('${orgA}', ${appt.id}, 'ready')`))), "nor create messages");
+await as(A, () => db.exec(`UPDATE appointments SET status='canceled' WHERE id=${appt.id}`));
+ok((await db.query(`SELECT status FROM notifications WHERE appointment_id=${appt.id} AND kind='day_before'`)).rows[0].status === "canceled", "cancelling drops the pending reminder");
+const declined = (await db.query(`SELECT id FROM appointments WHERE status='requested' ORDER BY id LIMIT 1`)).rows[0].id;
+await as(A, () => db.exec(`UPDATE appointments SET status='canceled' WHERE id=${declined}`));
+ok((await db.query(`SELECT 1 FROM notifications WHERE appointment_id=${declined} AND kind='booking_declined'`)).rows.length === 1, "declining a request queues a polite 'not possible'");
+await db.exec(`UPDATE organizations SET subscription_status='canceled', trial_ends_at=now() - interval '1 day' WHERE id='${orgA}'`);
+ok((await asAnon(() => db.query(`SELECT booking_page('studio-a') p`))).rows[0].p === null, "booking page closes when the subscription ends");
+await db.exec(`UPDATE organizations SET subscription_status='active' WHERE id='${orgA}'`);
+
+const outbox = (await as(A, () => db.query(`SELECT * FROM notification_outbox('due')`))).rows;
+ok(outbox.length > 0 && outbox.every((r) => r.body && r.kind), "studio sees its messages with text");
+ok((await as(B, () => db.query(`SELECT * FROM notification_outbox('due')`))).rows.length === 0, "another studio's outbox is empty");
+ok(await asAnon(() => fails(db.query(`SELECT * FROM notification_outbox('due')`))), "visitors have no outbox");
+
+// ---------- several people on a booking ----------
+const annaId = otherStaff.id;
+await as(A, () => db.exec(`INSERT INTO appointments (client_id, service_id, start_time, end_time, scheduled_date, status)
+  SELECT id, ${washId}, now() + interval '3 days', now() + interval '3 days 2 hours', now() + interval '3 days', 'scheduled' FROM clients WHERE name='Jan de Vries'`));
+const job = (await db.query(`SELECT id FROM appointments ORDER BY id DESC LIMIT 1`)).rows[0].id;
+await as(A, () => db.exec(`INSERT INTO appointment_staff (appointment_id, staff_id) VALUES (${job}, ${maxId}), (${job}, ${annaId})`));
+ok(Number((await db.query(`SELECT staff_id FROM appointments WHERE id=${job}`)).rows[0].staff_id) === Number(maxId), "first person becomes the lead on the booking");
+const maxNotes = (await as(S, () => db.query(`SELECT kind, scheduled_for > now() AS later FROM staff_notifications ORDER BY kind`))).rows;
+ok(maxNotes.some((r) => r.kind === "assigned" && !r.later) && maxNotes.some((r) => r.kind === "tomorrow" && r.later), "Max gets 'assigned' now and 'tomorrow' for the evening before");
+ok(!(await as(S, () => db.query(`SELECT staff_id FROM staff_notifications`))).rows.some((r) => Number(r.staff_id) === Number(annaId)), "Max does not see Anna's notices");
+ok(await as(S, () => fails(db.exec(`INSERT INTO appointment_staff (appointment_id, staff_id) VALUES (${job}, ${annaId})`))), "an employee cannot assign people");
+await as(A, () => db.exec(`UPDATE appointments SET start_time = start_time + interval '1 day', scheduled_date = scheduled_date + interval '1 day' WHERE id=${job}`));
+ok((await as(S, () => db.query(`SELECT 1 FROM staff_notifications WHERE kind='rescheduled' AND appointment_id=${job}`))).rows.length === 1, "moving the booking tells the team");
+await as(A, () => db.exec(`DELETE FROM appointment_staff WHERE appointment_id=${job} AND staff_id=${annaId}`));
+ok((await db.query(`SELECT kind FROM staff_notifications WHERE staff_id=${annaId} AND appointment_id=${job}`)).rows.map((r) => r.kind).join() === "unassigned", "taking Anna off leaves her only an 'unassigned' notice");
+await as(S, () => db.exec(`UPDATE staff_notifications SET read_at = now()`));
+ok((await as(S, () => db.query(`SELECT count(*)::int n FROM staff_notifications WHERE read_at IS NULL`))).rows[0].n === 0, "Max marks his notices read");
+ok(await as(S, () => fails(db.exec(`UPDATE staff_notifications SET kind='canceled'`))), "but cannot change them");
+await as(A, () => db.exec(`UPDATE appointments SET status='canceled' WHERE id=${job}`));
+const maxAfter = (await as(S, () => db.query(`SELECT kind FROM staff_notifications WHERE appointment_id=${job} ORDER BY kind`))).rows.map((r) => r.kind);
+ok(maxAfter.includes("canceled") && !maxAfter.includes("tomorrow"), "cancelling tells Max and removes his 'tomorrow' notice");
+await as(A, () => db.exec(`INSERT INTO appointments (client_id, service_id, staff_id, start_time, scheduled_date, status)
+  SELECT id, ${washId}, ${annaId}, now() + interval '5 days', now() + interval '5 days', 'scheduled' FROM clients WHERE name='Jan de Vries'`));
+ok((await db.query(`SELECT 1 FROM appointment_staff a JOIN appointments p ON p.id=a.appointment_id WHERE p.staff_id=${annaId} AND a.staff_id=${annaId} AND p.status='scheduled' AND p.start_time > now() + interval '4 days'`)).rows.length === 1, "older screens picking one person still add them to the team");
 
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

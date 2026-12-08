@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from 'react';
 import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns';
-import { ChevronLeft, ChevronRight, Plus, Clock, User, Car, Wrench } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Clock, User, Car, Wrench, Users, Check, X, Globe, Phone } from 'lucide-react';
+import { Switch } from '@/shared/ui/switch';
+import { useMembership, isManager } from '@/shared/api/organization';
+import { useStaffList } from '@/modules/appointments/components/TeamPicker';
+import { currentLocaleTag } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import { Badge } from '@/shared/ui/badge';
@@ -24,11 +28,22 @@ interface CalendarAppointment {
   service_type: string | null;
   price: number | null;
   special_instructions: string | null;
-  clients: { name: string } | null;
+  source?: string | null;
+  clients: { name: string; phone?: string | null } | null;
   vehicles: { brand: string; model: string; license_plate: string } | null;
   services: { name: string; duration_minutes: number | null; price: number | null } | null;
   staff: { name: string } | null;
+  appointment_staff?: { staff_id: number; created_at: string }[];
 }
+
+const CLOSED = ['canceled', 'cancelled', 'no_show'];
+const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+const hoursOf = (a: CalendarAppointment) => {
+  if (!a.start_time) return 0;
+  const end = a.end_time ? parseISO(a.end_time) : null;
+  const mins = end ? (end.getTime() - parseISO(a.start_time).getTime()) / 60000 : (a.services?.duration_minutes ?? 60);
+  return Math.max(0, mins) / 60;
+};
 
 interface EditableAppointment {
   id: number;
@@ -61,6 +76,23 @@ export default function CalendarPage() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<EditableAppointment | null>(null);
   const [mobileSelectedDay, setMobileSelectedDay] = useState<Date>(new Date());
+  const { data: me } = useMembership();
+  const staffList = useStaffList();
+  const staffName = (id: number) => staffList.data?.find((s) => s.id === Number(id))?.name ?? '?';
+  const [onlyMine, setOnlyMine] = useState(false);
+  const teamOf = (a: CalendarAppointment) =>
+    [...(a.appointment_staff ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((r) => Number(r.staff_id));
+  const visible = appointments.filter((a) => !onlyMine || (me?.staffId != null && teamOf(a).includes(Number(me.staffId))));
+  const requests = appointments
+    .filter((a) => a.status === 'requested')
+    .sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''));
+
+  const decide = async (apt: CalendarAppointment, accept: boolean) => {
+    const { error } = await supabase.from('appointments').update({ status: accept ? 'scheduled' : 'canceled' } as never).eq('id', apt.id);
+    if (error) { toast.error(t('requests.error')); return; }
+    toast.success(accept ? t('requests.accepted', { name: apt.clients?.name ?? '' }) : t('requests.declined'));
+    fetchAppointments();
+  };
 
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -75,7 +107,8 @@ export default function CalendarPage() {
           clients (id, name, phone),
           vehicles (id, brand, model, license_plate),
           services (id, name, duration_minutes, price),
-          staff (id, name)
+          staff!appointments_staff_id_fkey (id, name),
+          appointment_staff (staff_id, created_at)
         `)
         .order('scheduled_date', { ascending: true });
 
@@ -94,7 +127,7 @@ export default function CalendarPage() {
   }, []);
 
   const getAppointmentsForDay = (date: Date) => {
-    return appointments.filter((apt) => {
+    return visible.filter((apt) => {
       if (!apt.scheduled_date) return false;
       const aptDate = parseISO(apt.scheduled_date);
       return isSameDay(aptDate, date);
@@ -103,13 +136,18 @@ export default function CalendarPage() {
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
+      case 'requested':
+        return 'bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-300';
       case 'scheduled':
+      case 'confirmed':
         return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
       case 'in_progress':
         return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
       case 'completed':
         return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
       case 'cancelled':
+      case 'canceled':
+      case 'no_show':
         return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
       default:
         return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
@@ -135,7 +173,7 @@ export default function CalendarPage() {
   const handleAppointmentClick = async (apt: CalendarAppointment) => {
     const { data, error } = await supabase
       .from('appointments')
-      .select(`*, clients(name), vehicles(brand, model, license_plate), services(name, price, duration_minutes), staff(name, position)`)
+      .select(`*, clients(name), vehicles(brand, model, license_plate), services(name, price, duration_minutes), staff!appointments_staff_id_fkey(name, position)`)
       .eq('id', apt.id)
       .single();
     
@@ -177,12 +215,12 @@ export default function CalendarPage() {
 
   const AppointmentCard = ({ apt }: { apt: CalendarAppointment }) => (
     <div
-      className="p-2 rounded-lg bg-card border cursor-pointer hover:shadow-md transition-shadow"
+      className={`p-2 rounded-lg bg-card border cursor-pointer hover:shadow-md transition-shadow ${apt.status === 'requested' ? 'border-dashed border-violet-400' : ''} ${CLOSED.includes(apt.status ?? '') ? 'opacity-50' : ''}`}
       onClick={() => handleAppointmentClick(apt)}
     >
-      <div className="flex items-center justify-between mb-1">
-        <Badge className={`${getStatusColor(apt.status)} text-xs px-1.5`} variant="secondary">
-          {apt.status || 'Unknown'}
+      <div className="flex items-center justify-between mb-1 gap-1">
+        <Badge className={`${getStatusColor(apt.status)} text-xs px-1.5 truncate`} variant="secondary">
+          {t(`status.appointment.${apt.status}`, { defaultValue: apt.status || '—' })}
         </Badge>
         <span className="text-xs text-muted-foreground flex items-center gap-0.5">
           <Clock className="h-2.5 w-2.5" />
@@ -210,6 +248,16 @@ export default function CalendarPage() {
             </span>
           </div>
         )}
+        {teamOf(apt).length > 0 && (
+          <div className="flex items-center gap-1 pt-0.5">
+            {teamOf(apt).map((id) => (
+              <span key={id} title={staffName(id)}
+                className={`h-5 min-w-5 px-1 rounded-full text-[10px] font-semibold grid place-items-center ${Number(id) === Number(me?.staffId) ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                {initials(staffName(id))}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -229,6 +277,51 @@ export default function CalendarPage() {
           New Appointment
         </Button>
       </div>
+
+      {/* Online booking requests */}
+      {requests.length > 0 && (
+        <Card className="border-violet-300 dark:border-violet-800">
+          <CardContent className="p-3 md:p-4 space-y-3">
+            <div className="flex items-center gap-2 font-semibold">
+              <Globe className="h-4 w-4 text-violet-500" />
+              {t('requests.title', { count: requests.length })}
+            </div>
+            <div className="space-y-2">
+              {requests.map((r) => (
+                <div key={r.id} className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 rounded-lg border p-3 bg-card">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">
+                      {r.start_time ? new Date(r.start_time).toLocaleString(currentLocaleTag(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                      {' · '}{r.services?.name || r.service_type}
+                    </div>
+                    <div className="text-sm text-muted-foreground truncate">
+                      {r.clients?.name}{r.vehicles ? ` · ${r.vehicles.brand} ${r.vehicles.model}${r.vehicles.license_plate ? ` · ${r.vehicles.license_plate}` : ''}` : ''}
+                    </div>
+                    {r.special_instructions && <div className="text-sm text-muted-foreground italic truncate">“{r.special_instructions}”</div>}
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    {r.clients?.phone && (
+                      <Button size="sm" variant="ghost" className="gap-1.5" asChild>
+                        <a href={`tel:${r.clients.phone.replace(/\s/g, '')}`}><Phone className="h-4 w-4" />{r.clients.phone}</a>
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="gap-1.5" onClick={() => handleAppointmentClick(r)}>{t('requests.open')}</Button>
+                    <Button size="sm" variant="outline" className="gap-1.5" onClick={() => decide(r, false)}><X className="h-4 w-4" />{t('requests.decline')}</Button>
+                    <Button size="sm" className="gap-1.5" onClick={() => decide(r, true)}><Check className="h-4 w-4" />{t('requests.accept')}</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {me?.staffId != null && (
+        <label className="flex items-center gap-2 text-sm cursor-pointer w-fit">
+          <Switch checked={onlyMine} onCheckedChange={setOnlyMine} />
+          <Users className="h-4 w-4 text-muted-foreground" />{t('team.onlyMine')}
+        </label>
+      )}
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
@@ -282,8 +375,16 @@ export default function CalendarPage() {
 
         {/* Mobile Day Content */}
         <div className="mt-3 space-y-2">
-          <h3 className="text-sm font-medium text-foreground">
-            {format(mobileSelectedDay, 'EEEE, MMMM d')}
+          <h3 className="text-sm font-medium text-foreground flex justify-between">
+            <span>{format(mobileSelectedDay, 'EEEE, MMMM d')}</span>
+            {mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length > 0 && (
+              <span className="text-muted-foreground font-normal tabular-nums">
+                {t('team.load', {
+                  count: mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
+                  hours: Math.round(mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOf(a), 0) * 10) / 10,
+                })}
+              </span>
+            )}
           </h3>
           {isLoading ? (
             <p className="text-sm text-muted-foreground py-4 text-center">Loading...</p>
@@ -327,6 +428,14 @@ export default function CalendarPage() {
                     >
                       {format(day, 'd')}
                     </div>
+                    {dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length > 0 && (
+                      <div className="text-[11px] text-muted-foreground tabular-nums">
+                        {t('team.load', {
+                          count: dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
+                          hours: Math.round(dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOf(a), 0) * 10) / 10,
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <CardContent className="p-2 space-y-1.5">

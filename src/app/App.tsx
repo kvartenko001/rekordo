@@ -12,12 +12,15 @@ import { SETTINGS_SCREEN, screensFor, KioskPage, CheckinPage } from "@/app/navig
 import { InviteLanding, InviteAcceptor } from "@/core/auth/InviteHandler";
 import { getActiveNiche } from "@/niches";
 import PinEntryScreen from "@/core/auth/components/PinEntryScreen";
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, lazy } from "react";
 import { supabase } from "@/shared/api/supabase/client";
 import { resetCurrentOrg } from "@/shared/api/org";
 import type { Session } from "@supabase/supabase-js";
 
 const queryClient = new QueryClient();
+const BookingPage = lazy(() => import("@/modules/booking/pages/BookingPage"));
+/** The client booking page is public: no login, no PIN. */
+const isPublicPage = () => window.location.pathname.startsWith(`${import.meta.env.BASE_URL}book/`);
 const niche = getActiveNiche();
 const screens = screensFor(niche);
 
@@ -105,7 +108,12 @@ const App = () => {
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Toaster />
             <Sonner />
-            {!session ? (
+            {isPublicPage() ? (
+              <Routes>
+                <Route path="/book/:slug" element={<Suspense fallback={null}><BookingPage /></Suspense>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            ) : !session ? (
               <Routes>
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/invite" element={<InviteLanding />} />

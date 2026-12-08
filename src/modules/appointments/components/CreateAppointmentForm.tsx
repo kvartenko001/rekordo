@@ -19,6 +19,8 @@ import { cn } from "@/shared/lib/utils";
 import { supabase } from "@/shared/api/supabase/client";
 import { orgFilePath } from "@/shared/api/org";
 import { toast } from "@/shared/ui/use-toast";
+import { useTranslation } from "react-i18next";
+import { TeamPicker, saveTeam } from "@/modules/appointments/components/TeamPicker";
 
 const appointmentSchema = z.object({
   clientId: z.string().min(1, "Please select a client"),
@@ -79,6 +81,8 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
   const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation();
+  const [extraTeam, setExtraTeam] = useState<number[]>([]);
   const [clientOpen, setClientOpen] = useState(false);
   const [vehicleOpen, setVehicleOpen] = useState(false);
   const [isNewClientDialogOpen, setIsNewClientDialogOpen] = useState(false);
@@ -433,6 +437,11 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
 
       if (error) throw error;
 
+      if (extraTeam.length) {
+        const lead = data.staffId ? parseInt(data.staffId) : null;
+        await saveTeam(appointment.id, [...(lead ? [lead] : []), ...extraTeam.filter((id) => id !== lead)]);
+      }
+
       // Upload photos if any
       if (selectedFiles.length > 0) {
         const photoUrls = await uploadServicePhotos(appointment.id);
@@ -655,7 +664,7 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
             name="staffId"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Staff (Optional)</FormLabel>
+                <FormLabel>{t("team.lead")}</FormLabel>
                 <Popover open={staffOpen} onOpenChange={setStaffOpen}>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -708,6 +717,12 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
                                     : "opacity-0"
                                 )}
                               />
+
+          <div className="space-y-2 md:col-span-2">
+            <FormLabel>{t("team.more")}</FormLabel>
+            <TeamPicker value={extraTeam} onChange={setExtraTeam} exclude={form.watch("staffId") ? Number(form.watch("staffId")) : null} />
+            <p className="text-xs text-muted-foreground">{t("team.hint")}</p>
+          </div>
                               <div className="flex flex-col">
                                 <span>{member.name}</span>
                                 {member.position && (
