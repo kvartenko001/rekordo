@@ -1066,6 +1066,51 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
   </div>
 </section>
 
+<!-- ================= STUDIOS / PILOT ================= -->
+<style>
+#studios{background:var(--bg2);border-block:1px solid var(--line)}
+.stu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;margin-top:48px;align-items:stretch}
+.fnd{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:clamp(26px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.fnd::before{content:"\201C";position:absolute;right:22px;top:-34px;font:800 220px/1 var(--fd);color:var(--lime);opacity:.12;pointer-events:none}
+.fnd blockquote{margin:0;font:700 clamp(22px,2.3vw,30px)/1.25 var(--fd);letter-spacing:-.02em}
+.fnd blockquote em{font-style:normal;color:var(--lime)}
+.fnd .by{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px}
+.fnd .by b{display:block;color:var(--ink);font-size:15px}
+.plt{border:1px solid rgb(163 255 18 / .45);border-radius:22px;background:radial-gradient(120% 90% at 100% 0,#1f2a0d,var(--panel) 60%);padding:clamp(26px,3vw,36px);display:flex;flex-direction:column;gap:18px}
+.plt h3{font-size:clamp(22px,2.2vw,28px);font-weight:800;letter-spacing:-.02em}
+.plt h3 em{font-style:normal;color:var(--lime)}
+.slots{display:flex;gap:8px}
+.slots i{flex:1;height:38px;border-radius:10px;border:1px dashed rgb(163 255 18 / .5);display:grid;place-items:center;font:600 11px/1 var(--fm);color:var(--lime);font-style:normal}
+.plt ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:#c9c9cf;font-size:15px}
+.plt li{padding-left:22px;position:relative}
+.plt li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:2px;background:var(--lime)}
+.plt .btn{align-self:flex-start;margin-top:auto}
+.plt small{color:var(--dim);font-size:12.5px}
+@media(max-width:900px){.stu{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="studios">
+  <div class="wrap">
+    <div class="rv"><div class="kick">Studios on Rekordo</div><h2>Built inside a studio. <span class="lime">Now looking for five more.</span></h2></div>
+    <div class="stu">
+      <div class="fnd rv">
+        <blockquote>“I spent a year and a half in a premium detailing studio, where Rolls-Royces were still booked in a paper notebook. <em>Rekordo is the tool I wished we had</em> — every car, every client, remembered.”</blockquote>
+        <div class="by"><span class="av l">R</span><span><b>Founder of Rekordo</b>Former detailer, Vienna</span></div>
+      </div>
+      <div class="plt rv">
+        <div class="slots" aria-label="5 pilot spots, all open"><i>01</i><i>02</i><i>03</i><i>04</i><i>05</i></div>
+        <h3>Pilot programme: <em>half price</em> for your first three months.</h3>
+        <ul>
+          <li>We set Rekordo up for your studio and move your client list for you.</li>
+          <li>A direct line to the founder — your requests go straight into the product.</li>
+          <li>In return: honest feedback and a short review once it works for you.</li>
+        </ul>
+        <a class="btn go" href="mailto:rekordo.detail@gmail.com?subject=Rekordo%20pilot%20studio">Apply for a pilot spot</a>
+        <small>Reviews from our pilot studios will appear here.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= CALCULATOR ================= -->
 <style>
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px;align-items:center}
