@@ -1037,7 +1037,7 @@ details p{color:#c9c9cf;padding:0 52px 24px 0;font-size:15.5px}
 </style>
 <section id="faq" style="padding-top:clamp(56px,8vw,110px)">
   <div class="wrap faqg">
-    <div class="side2 rv"><div class="kick">FAQ</div><h2>Good questions.</h2><p>Anything else? Message us on <a id="faqTg" href="#">Telegram</a> or <a id="faqIg" href="#">Instagram</a>, or write to <a href="mailto:rekordo.detail@gmail.com">rekordo.detail@gmail.com</a>.</p></div>
+    <div class="side2 rv"><div class="kick">FAQ</div><h2>Good questions.</h2><p>Anything else? Message us on <a id="faqTg" href="#">Telegram</a> or <a id="faqIg" href="#">Instagram</a>, or send us an <a href="mailto:rekordo.detail@gmail.com">email</a>.</p></div>
     <div class="rv" id="faqs"></div>
   </div>
 </section>
@@ -1076,7 +1076,7 @@ footer a:hover{color:var(--ink)}
 <footer>
   <div class="wrap">
     <span><b style="color:var(--ink)">Rekordo</b> Detail · CRM for detailing studios · © <span id="yr">2026</span></span>
-    <nav aria-label="Footer"><a href="#inside">Inside</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a data-app>Log in</a><a href="mailto:rekordo.detail@gmail.com">rekordo.detail@gmail.com</a><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#inside">Inside</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a data-app>Log in</a><a href="mailto:rekordo.detail@gmail.com">Email</a><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a></nav>
   </div>
 </footer>
 
@@ -1086,8 +1086,9 @@ footer a:hover{color:var(--ink)}
 const APP = "app/"; // the CRM lives next to the site: <domain>/app/
 const SOCIAL = [
   { name: "Instagram", url: "https://instagram.com/rekordo.detail", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>' },
+  { name: "TikTok", url: "https://www.tiktok.com/@rekordo.detail", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.2 1.9 3.8 4 4v3.1a7.2 7.2 0 0 1-4-1.3v6.4A5.8 5.8 0 1 1 10.7 9.4v3.2a2.7 2.7 0 1 0 2.7 2.7V3h3.1z"/></svg>' },
   { name: "Telegram", url: "https://t.me/rekordodetail", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.1 2.9 11.2c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6zM9.6 14.2l8.4-7.6-6.9 8.6-.3 3.3-1.2-4.3z"/></svg>' },
-  { name: "rekordo.detail@gmail.com", url: "mailto:rekordo.detail@gmail.com", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>' },
+  { name: "Email", url: "mailto:rekordo.detail@gmail.com", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>' },
 ];
 const PLANS = [
   { id: "trial", name: "Trial", desc: "Get to know Rekordo", price: 0, per: "14 days", seats: "whole team", cta: "Start trial",
@@ -1121,7 +1122,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 $$("[data-app]").forEach((a) => (a.href = APP));
 $("#fromPrice").textContent = eur(PLANS[1].price);
 $("#yr").textContent = new Date().getFullYear();
-$("#faqTg").href = SOCIAL[1].url; $("#faqIg").href = SOCIAL[0].url;
+$("#faqTg").href = SOCIAL[2].url; $("#faqIg").href = SOCIAL[0].url;
 $("#soc").innerHTML = SOCIAL.map((s) => `<a href="${s.url}"${s.url.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener"'}>${s.icon}${s.name}</a>`).join("");
 
 /* nav border on scroll */
