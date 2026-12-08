@@ -42,7 +42,7 @@ p{margin:0}
 
 
 /* hero */
-.hero{position:relative;min-height:min(820px,100dvh);padding:calc(var(--top) + 64px) 0 56px;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.hero{position:relative;min-height:min(820px,100dvh);padding:calc(var(--top) + 64px) 0 56px;display:flex;align-items:center;overflow-x:clip;isolation:isolate;z-index:2}
 .hero-bg{position:absolute;inset:0;z-index:-1}
 .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;opacity:.55}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 18%,rgba(9,9,11,.72) 52%,rgba(9,9,11,.25)),linear-gradient(180deg,transparent 60%,var(--bg))}
@@ -54,8 +54,8 @@ p{margin:0}
 .hero .lead{font-size:clamp(17px,1.6vw,20px);color:#d4d4d8;max-width:560px;margin-top:22px}
 .hero .lead b{color:var(--ink);font-weight:600}
 .hsearch{margin-top:34px;display:grid;grid-template-columns:1.1fr 1.1fr auto;gap:8px;padding:8px;border-radius:20px;background:rgba(19,19,23,.86);border:1px solid var(--line2);max-width:760px}
-.hsearch label{display:flex;flex-direction:column;gap:2px;padding:8px 14px;border-radius:14px;cursor:pointer}
-.hsearch label:hover{background:var(--panel2)}
+.hsearch .hf{display:flex;flex-direction:column;gap:2px;padding:8px 14px;border-radius:14px;position:relative}
+.hsearch .hf:hover{background:var(--panel2)}
 .hsearch small{font:600 11px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .hsearch select{appearance:none;border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0 2px;outline:none;cursor:pointer}
 .hsearch select option{background:var(--panel);color:var(--ink)}
@@ -88,7 +88,7 @@ p{margin:0}
 .foot nav{display:flex;gap:20px;flex-wrap:wrap}
 
 /* filters in the explorer */
-.frow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.frow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px;position:relative;z-index:6}
 .frow select{height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);padding:0 12px;outline:none;font-size:14px}
 .tog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
 .tog input{accent-color:var(--lime);width:16px;height:16px;margin:0}
@@ -103,6 +103,24 @@ p{margin:0}
 .nobook{margin-top:24px;padding:18px;border-radius:18px;border:1px dashed var(--line2);background:var(--panel)}
 .nobook h3{font-size:18px}
 .nobook p{color:var(--mute);font-size:13.5px;margin-top:6px}
+
+/* multi-select dropdown */
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;padding:6px 0 2px;font-weight:600;font-size:16px;cursor:pointer;text-align:left}
+.dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn svg{width:16px;height:16px;flex:none;color:var(--dim);transition:transform .15s}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd.box .dd-btn{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-weight:500;font-size:14px}
+.dd.box.has .dd-btn{border-color:var(--lime)}
+.dd-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:80;width:max(100%,260px);max-height:340px;display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.dd-pop[hidden]{display:none}
+.dd-list{overflow:auto;padding:6px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.dd-list label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.dd-list label:hover{background:#24242b}
+.dd-list input{width:17px;height:17px;margin:0;accent-color:var(--lime)}
+.dd-list small{margin-left:auto;color:var(--dim);font:500 12px "JetBrains Mono",monospace}
+.dd-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.dd-foot .btn{height:32px;padding:0 14px;font-size:13px}
 
 /* layout */
 .app{position:relative;height:calc(100dvh - var(--top));min-height:640px;display:grid;grid-template-columns:440px 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -314,8 +332,8 @@ p{margin:0}
     <h1>Find the studio for your <span>car</span></h1>
     <p class="lead">Whether you need detailing, PPF, colour wrap, tint, tuning or service, across the Netherlands. <b>Book a time straight into the studio's calendar.</b></p>
     <form class="hsearch" id="hsearch">
-      <label><small>City</small><select id="hcity" aria-label="City"></select></label>
-      <label><small>Service</small><select id="hcat" aria-label="Service"></select></label>
+      <div class="hf"><small>Cities</small><div class="dd" id="hcity"></div></div>
+      <div class="hf"><small>Services</small><div class="dd" id="hcat"></div></div>
       <button class="btn pri" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         Show studios
@@ -339,7 +357,7 @@ p{margin:0}
         <input id="q" type="search" placeholder="City, studio or service" autocomplete="off" aria-label="Search studios">
       </div>
       <div class="frow">
-        <select id="city" aria-label="City"></select>
+        <div class="dd box" id="city"></div>
         <label class="tog"><input type="checkbox" id="online">Book online</label>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filter by service"></div>
@@ -544,10 +562,10 @@ async function rpc(fn, args) {
 }
 
 /* ---------- state ---------- */
-const state = { q: "", cat: null, city: null, online: false, sel: null };
+const state = { q: "", cats: new Set(), cities: new Set(), online: false, sel: null };
 const params = new URLSearchParams(location.search);
-if (params.get("cat") && CAT[params.get("cat")]) state.cat = params.get("cat");
-if (params.get("city")) state.city = params.get("city");
+(params.get("cat") || "").split(",").filter((c) => CAT[c]).forEach((c) => state.cats.add(c));
+(params.get("city") || "").split(",").filter(Boolean).forEach((c) => state.cities.add(c));
 
 /* ---------- map (Mapbox, dark with Rekordo lime) ---------- */
 mapboxgl.accessToken = "pk.eyJ1IjoicGxhdGluaSIsImEiOiJjbXdlMmc4cjcwY2pnMnhzMTh1eHdrdDgwIn0.p9Z2yYNpX0MtWcljc683-w";
@@ -568,7 +586,7 @@ map.on("style.load", () => {
   for (const l of map.getStyle().layers) {
     const id = l.id;
     if (l.type === "background") set(id, "background-color", "#09090b");
-    else if (id === "water" || id.startsWith("water")) l.type === "fill" ? set(id, "fill-color", "#0b130a") : l.type === "line" && set(id, "line-color", "#16240f");
+    else if (id === "water" || id.startsWith("water")) l.type === "fill" ? set(id, "fill-color", "#101216") : l.type === "line" && set(id, "line-color", "#16181d");
     else if (/^land|national-park|landuse/.test(id) && l.type === "fill") set(id, "fill-color", "#0e0e11");
     else if (/building/.test(id) && l.type === "fill") set(id, "fill-color", "#131317");
     else if (/motorway|trunk/.test(id) && l.type === "line" && !/label|shield/.test(id)) { set(id, "line-color", "#a3ff12"); set(id, "line-opacity", .38); }
@@ -611,30 +629,71 @@ chips.innerHTML = `<button class="chip" type="button" data-cat="">All</button>` 
   CATS.map((c) => `<button class="chip" type="button" data-cat="${c.id}">${esc(c.name)}</button>`).join("");
 chips.addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
-  state.cat = b.dataset.cat || null; render(true);
+  const c = b.dataset.cat;
+  if (!c) state.cats.clear(); else state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c);
+  render(true);
 });
-const cityOpts = `<option value="">All cities</option>` + CITIES.map((c) => `<option>${esc(c)}</option>`).join("");
-const catOpts = `<option value="">All services</option>` + CATS.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
-$("#city").innerHTML = cityOpts; $("#hcity").innerHTML = cityOpts; $("#hcat").innerHTML = catOpts;
-$("#city").addEventListener("change", (e) => { state.city = e.target.value || null; render(true); });
+
+/* Multi-select dropdown: pick several cities or services at once. */
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const dds = [];
+function makeDD(el, { options, set, all, live, onChange }) {
+  el.innerHTML = `<button class="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span></span>${CHEV}</button>
+    <div class="dd-pop" hidden><div class="dd-list">${options.map((o) =>
+      `<label><input type="checkbox" value="${esc(o.v)}"><span>${esc(o.label)}</span>${o.n != null ? `<small>${o.n}</small>` : ""}</label>`).join("")}</div>
+    <div class="dd-foot"><button class="lnk" type="button" data-clear>Clear</button><button class="btn pri" type="button" data-done>Done</button></div></div>`;
+  const btn = el.querySelector(".dd-btn"), pop = el.querySelector(".dd-pop"), lab = btn.querySelector("span");
+  const name = (v) => options.find((o) => o.v === v)?.label ?? v;
+  const sync = () => {
+    const vals = [...set()];
+    lab.textContent = !vals.length ? all : vals.length <= 2 ? vals.map(name).join(", ") : `${name(vals[0])} +${vals.length - 1}`;
+    el.classList.toggle("has", vals.length > 0);
+    pop.querySelectorAll("input").forEach((i) => { i.checked = set().has(i.value); });
+  };
+  const show = (on) => { pop.hidden = !on; el.classList.toggle("open", on); btn.setAttribute("aria-expanded", on); };
+  const open = (on) => { if (on) dds.forEach((d) => d !== api && d.close()); show(on); };
+  btn.addEventListener("click", () => open(pop.hidden));
+  pop.addEventListener("change", (e) => {
+    const v = e.target.value; e.target.checked ? set().add(v) : set().delete(v);
+    sync(); if (live) onChange();
+  });
+  pop.querySelector("[data-clear]").addEventListener("click", () => { set().clear(); sync(); if (live) onChange(); });
+  pop.querySelector("[data-done]").addEventListener("click", () => { open(false); if (!live) onChange(); });
+  const api = { el, sync, close: () => show(false) };
+  dds.push(api); sync();
+  return api;
+}
+document.addEventListener("click", (e) => { dds.forEach((d) => { if (!d.el.contains(e.target)) d.close(); }); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") dds.forEach((d) => d.close()); });
+
+const countIn = (c) => STUDIOS.filter((s) => s.c === c).length;
+const cityOptions = CITIES.map((c) => ({ v: c, label: c, n: countIn(c) }));
+const catOptions = CATS.map((c) => ({ v: c.id, label: c.name }));
+const hSel = { cities: new Set(), cats: new Set() };
+const ddCity = makeDD($("#city"), { options: cityOptions, set: () => state.cities, all: "All cities", live: true, onChange: () => render(true) });
+const ddHCity = makeDD($("#hcity"), { options: cityOptions, set: () => hSel.cities, all: "All cities", live: false, onChange: () => {} });
+const ddHCat = makeDD($("#hcat"), { options: catOptions, set: () => hSel.cats, all: "All services", live: false, onChange: () => {} });
+
 $("#online").addEventListener("change", (e) => { state.online = e.target.checked; render(true); });
 $("#hsearch").addEventListener("submit", (e) => {
   e.preventDefault();
-  state.city = $("#hcity").value || null; state.cat = $("#hcat").value || null;
+  state.cities = new Set(hSel.cities); state.cats = new Set(hSel.cats);
+  dds.forEach((d) => d.close());
   closeStudio(); render(true); $("#find").scrollIntoView({ behavior: "smooth" });
 });
 $("#hchips").innerHTML = ["detailing", "ppf", "tint", "tuning", "wash"].map((c) => `<button type="button" data-hc="${c}">${esc(CAT[c])}</button>`).join("");
 $("#hchips").addEventListener("click", (e) => {
   const b = e.target.closest("[data-hc]"); if (!b) return;
-  state.cat = b.dataset.hc; state.city = null; closeStudio(); render(true); $("#find").scrollIntoView({ behavior: "smooth" });
+  state.cats = new Set([b.dataset.hc]); state.cities.clear(); closeStudio(); render(true); $("#find").scrollIntoView({ behavior: "smooth" });
 });
 $("#st-n").textContent = STUDIOS.length; $("#st-c").textContent = CITIES.length;
 let qt;
 $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(true); }, 120); });
 
 function matches(s) {
-  if (state.cat && !s.cats.includes(state.cat)) return false;
-  if (state.city && s.c !== state.city) return false;
+  // Services: the studio must offer every service picked. Cities: any of the picked ones.
+  for (const c of state.cats) if (!s.cats.includes(c)) return false;
+  if (state.cities.size && !state.cities.has(s.c)) return false;
   if (state.online && !s.rk) return false;
   if (!state.q) return true;
   const hay = [s.n, s.c, s.a, s.ab, ...s.cats.map((c) => CAT[c])].join(" ").toLowerCase();
@@ -643,7 +702,7 @@ function matches(s) {
 
 function render(fit) {
   chips.querySelectorAll(".chip").forEach((b) => {
-    const on = (b.dataset.cat || null) === state.cat;
+    const on = b.dataset.cat ? state.cats.has(b.dataset.cat) : state.cats.size === 0;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
   });
   const vis = STUDIOS.filter(matches);
@@ -652,15 +711,15 @@ function render(fit) {
     if (show && !m._on) { m.addTo(map); m._on = true; }
     if (!show && m._on) { m.remove(); m._on = false; }
   }
-  $("#city").value = state.city || ""; $("#online").checked = state.online;
+  ddCity.sync(); $("#online").checked = state.online;
   const cities = new Set(vis.map((s) => s.c)).size;
   $("#count").innerHTML = `<b>${vis.length}</b> ${vis.length === 1 ? "studio" : "studios"} in <b>${cities}</b> ${cities === 1 ? "city" : "cities"}`;
   $("#list").innerHTML = vis.length ? vis.map(card).join("") + promo() :
-    `<div class="empty">No studios match yet.<br>Try another city or service.</div>${promo()}`;
+    `<div class="empty">No studio offers all of that yet.<br>Try fewer services or another city.</div>${promo()}`;
   if (fit) fitTo(vis);
   const u = new URL(location.href);
-  state.cat ? u.searchParams.set("cat", state.cat) : u.searchParams.delete("cat");
-  state.city ? u.searchParams.set("city", state.city) : u.searchParams.delete("city");
+  state.cats.size ? u.searchParams.set("cat", [...state.cats].join(",")) : u.searchParams.delete("cat");
+  state.cities.size ? u.searchParams.set("city", [...state.cities].join(",")) : u.searchParams.delete("city");
   history.replaceState(null, "", u);
 }
 const card = (s) => `
@@ -923,7 +982,7 @@ function showThanks(name, viaMail) {
 render(false);
 const startId = +params.get("studio");
 if (startId && STUDIOS.some((s) => s.id === startId)) openStudio(startId);
-else if (state.cat) render(true);
+else if (state.cats.size || state.cities.size) render(true);
 </script>
 </body>
 </html>
