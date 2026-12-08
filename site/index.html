@@ -214,8 +214,9 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
 .scenes{padding:0;position:relative;background:#050506}
 .sc-pin{position:sticky;top:72px;height:calc(100vh - 72px);overflow:hidden}
 .sc-track{display:flex;height:100%;will-change:transform}
-.sc{position:relative;flex:none;width:max(100vw,calc((100vh - 72px) * 1.777));height:100%;margin:0}
-.sc+.sc{margin-left:-9vw;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9vw);mask-image:linear-gradient(90deg,transparent 0,#000 9vw)}
+.sc{position:relative;flex:none;height:100%;aspect-ratio:var(--ar);margin:0}
+.sc picture{position:absolute;inset:0;display:block}
+.sc-col{flex:none;height:100%;aspect-ratio:88/941;transform:scaleX(1.9);transform-origin:center;margin:0 calc((100vh - 72px) * 88 / 941 * .45 - 26px);position:relative;z-index:2;background:url(img/scenes/column.webp) center/100% 100% no-repeat}
 .sc img{width:100%;height:100%;object-fit:cover;display:block}
 .sc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .35) 0,transparent 22%,transparent 58%,rgb(5 5 6 / .88) 100%);pointer-events:none}
 .sc-cap{position:absolute;left:0;right:0;bottom:104px;z-index:3;pointer-events:none}
@@ -239,7 +240,9 @@ section{padding:clamp(72px,10vw,140px) 0;position:relative}
   .sc-pin{position:relative;top:0;height:auto;overflow:visible}
   .sc-track{overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 20px;transform:none!important;scrollbar-width:none}
   .sc-track::-webkit-scrollbar{display:none}
-  .sc,.sc+.sc{width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center;-webkit-mask-image:none;mask-image:none}
+  .sc-col{display:none}
+  .sc{width:86vw;height:auto;aspect-ratio:4/3;margin:0;border-radius:18px;overflow:hidden;scroll-snap-align:center}
+  .sc img{width:100%;height:100%;object-fit:cover}
   .sc-cap{position:static;padding:0 20px;margin-top:16px}
   .sc-cap h3{font-size:24px}
   .sc-ui{position:static;margin-top:18px}
@@ -1051,13 +1054,13 @@ $("#plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}
 /* ---------- scenes: one studio after another, scrolled sideways ---------- */
 {
 const SCENES = [
-  { img: "img/scenes/01-detailing", tag: "Detailing studios", title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch.", pos: "38% 50%" },
-  { img: "img/scenes/02-car-wash", tag: "Premium car washes", title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name.", pos: "50% 50%" },
-  { img: "img/scenes/03-tuning", tag: "Tuning ateliers", title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record.", pos: "62% 50%" },
+  { img: "img/scenes/01-detailing", w: 1544, tag: "Detailing studios", title: "Detailing studios", text: "Ceramic, polish and protection — with the full history of every car you touch.", pos: "38% 50%" },
+  { img: "img/scenes/02-car-wash", w: 1494, tag: "Premium car washes", title: "Premium car washes", text: "Fast turnaround, and every regular still greeted by name.", pos: "50% 50%" },
+  { img: "img/scenes/03-tuning", w: 1434, tag: "Tuning ateliers", title: "Tuning ateliers", text: "Parts, hours and every change to the car, on record.", pos: "62% 50%" },
 ];
 const cap = $("#scCap"), sec = $("#scenes"), track = $("#scTrack"), tabs = $("#scTabs"), bar = $("#scBar"), count = $("#scCount");
-track.innerHTML = SCENES.map((x, i) => `<figure class="sc" data-i="${i}">
-  <picture><source media="(max-width:899px)" srcset="${x.img}-900.webp"><img src="${x.img}.webp" alt="${x.title}: a car in a monochrome studio with lime green equipment" loading="${i ? "lazy" : "eager"}" decoding="async" style="object-position:${x.pos}"></picture>
+track.innerHTML = SCENES.map((x, i) => `${i ? '<span class="sc-col" aria-hidden="true"></span>' : ""}<figure class="sc" data-i="${i}" style="--ar:${x.w}/941">
+  <picture><source media="(max-width:899px), (prefers-reduced-motion: reduce)" srcset="${x.img}-900.webp"><img src="${x.img}-wide.webp" alt="${x.title}: a car in a monochrome studio with lime green equipment" decoding="async" style="object-position:${x.pos}"></picture>
 </figure>`).join("");
 tabs.innerHTML = SCENES.map((x, i) => `<button type="button" role="tab" data-i="${i}">${x.tag}</button>`).join("");
 const figs = $$(".sc", track), btns = $$("button", tabs);
