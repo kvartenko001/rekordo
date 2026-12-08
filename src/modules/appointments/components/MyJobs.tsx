@@ -53,7 +53,7 @@ export function MyJobs({ staffId }: { staffId: number }) {
   }
   const label = (k: string) => k === today ? t("myJobs.today") : k === tomorrow ? t("myJobs.tomorrow")
     : new Date(`${k}T12:00:00`).toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" });
-  const hours = (jobs.data ?? []).reduce((h, a) => h + (a.start_time && a.end_time ? (Date.parse(a.end_time) - Date.parse(a.start_time)) / 36e5 : 0), 0);
+  const hours = (jobs.data ?? []).reduce((h, a) => h + (a.start_time && a.end_time ? Math.min(12, (Date.parse(a.end_time) - Date.parse(a.start_time)) / 36e5) : 0), 0);
 
   return (
     <Card>

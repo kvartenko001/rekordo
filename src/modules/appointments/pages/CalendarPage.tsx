@@ -38,11 +38,14 @@ interface CalendarAppointment {
 
 const CLOSED = ['canceled', 'cancelled', 'no_show'];
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
-const hoursOf = (a: CalendarAppointment) => {
+/** Hours of a booking that fall on this day, counting a working day as 07:00–19:00 (multi-day jobs count per day). */
+const hoursOn = (a: CalendarAppointment, day: Date) => {
   if (!a.start_time) return 0;
-  const end = a.end_time ? parseISO(a.end_time) : null;
-  const mins = end ? (end.getTime() - parseISO(a.start_time).getTime()) / 60000 : (a.services?.duration_minutes ?? 60);
-  return Math.max(0, mins) / 60;
+  const start = parseISO(a.start_time).getTime();
+  const end = a.end_time ? parseISO(a.end_time).getTime() : start + (a.services?.duration_minutes ?? 60) * 60000;
+  const open = new Date(day); open.setHours(7, 0, 0, 0);
+  const close = new Date(day); close.setHours(19, 0, 0, 0);
+  return Math.max(0, Math.min(end, close.getTime()) - Math.max(start, open.getTime())) / 36e5;
 };
 
 interface EditableAppointment {
@@ -381,7 +384,7 @@ export default function CalendarPage() {
               <span className="text-muted-foreground font-normal tabular-nums">
                 {t('team.load', {
                   count: mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
-                  hours: Math.round(mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOf(a), 0) * 10) / 10,
+                  hours: Math.round(mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOn(a, mobileSelectedDay), 0) * 10) / 10,
                 })}
               </span>
             )}
@@ -432,7 +435,7 @@ export default function CalendarPage() {
                       <div className="text-[11px] text-muted-foreground tabular-nums">
                         {t('team.load', {
                           count: dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
-                          hours: Math.round(dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOf(a), 0) * 10) / 10,
+                          hours: Math.round(dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOn(a, day), 0) * 10) / 10,
                         })}
                       </div>
                     )}
