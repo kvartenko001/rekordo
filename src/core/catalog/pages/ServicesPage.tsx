@@ -20,6 +20,9 @@ export interface Service {
   duration_minutes: number | null;
   description: string | null;
   created_at: string;
+  is_active?: boolean | null;
+  step_instructions?: string | null;
+  cost_breakdown?: { total_cost?: number; profit_margin?: number; media?: { url: string; type: string; name: string }[] } | null;
 }
 
 export default function ServicesPage() {
@@ -52,7 +55,7 @@ export default function ServicesPage() {
 
       if (error) throw error;
       
-      setServices(data || []);
+      setServices((data || []) as unknown as Service[]);
     } catch (error) {
       console.error('Error fetching services:', error);
       toast.error('Failed to fetch services');

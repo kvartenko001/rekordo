@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,8 @@ import { currentLocaleTag } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { cn } from "@/shared/lib/utils";
+import { useToast } from "@/shared/hooks/use-toast";
+import { getNoticePrefs, playNoticeSound } from "@/core/notices/noticePrefs";
 
 export interface Notice {
   id: number; kind: string; scheduled_for: string; read_at: string | null;
@@ -36,9 +39,16 @@ export function useNoticeText() {
   };
 }
 
+/** The person's notices, minus the kinds they switched off in Settings → Notifications. */
 export function useStaffNotices() {
   const { data: me } = useMembership();
-  return useQuery({
+  const [prefs, setPrefs] = useState(getNoticePrefs);
+  useEffect(() => {
+    const on = () => setPrefs(getNoticePrefs());
+    window.addEventListener("rk-notice-prefs", on);
+    return () => window.removeEventListener("rk-notice-prefs", on);
+  }, []);
+  const q = useQuery({
     queryKey: ["staff-notices", me?.staffId],
     enabled: !!me?.staffId,
     refetchInterval: 60_000,
@@ -56,6 +66,8 @@ export function useStaffNotices() {
       return (data ?? []) as unknown as Notice[];
     },
   });
+  const data = q.data?.filter((n) => !prefs.off.includes(n.kind));
+  return { ...q, data } as typeof q;
 }
 
 /** Bell with the person's own notices: new jobs, tomorrow's cars, changes. */
@@ -67,6 +79,23 @@ export function StaffNoticesBell({ className }: { className?: string }) {
   const notices = useStaffNotices();
   const text = useNoticeText();
   const unread = (notices.data ?? []).filter((n) => !n.read_at);
+  const { toast } = useToast();
+  const seen = useRef<Set<number> | null>(null);
+  // Announce notices that arrived since the last check, the way the person chose.
+  useEffect(() => {
+    if (!notices.data) return;
+    const ids = new Set(notices.data.map((n) => n.id));
+    if (seen.current) {
+      const fresh = notices.data.filter((n) => !n.read_at && !seen.current!.has(n.id));
+      if (fresh.length) {
+        const p = getNoticePrefs();
+        if (p.sound) playNoticeSound();
+        if (p.popup) toast({ title: t("notices.title"), description: fresh.length === 1 ? text(fresh[0]) : `${fresh.length} new notices` });
+      }
+    }
+    seen.current = ids;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notices.data]);
 
   const markRead = useMutation({
     mutationFn: async () => {

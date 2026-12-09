@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { Lock } from "lucide-react";
+import { Lock, Fingerprint } from "lucide-react";
+import { Button } from "@/shared/ui/button";
+import { biometricEnabled, unlockWithBiometric } from "@/core/auth/biometric";
 import { useToast } from "@/shared/hooks/use-toast";
 
 interface PinEntryScreenProps {
@@ -27,6 +29,21 @@ export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
   };
+
+  const bio = biometricEnabled();
+  const tryBiometric = async () => {
+    if (await unlockWithBiometric()) {
+      sessionStorage.setItem("pinVerified", "true");
+      onSuccess();
+    } else {
+      toast({ title: "Not recognised", description: "Use your PIN instead." });
+    }
+  };
+  // Offer Face ID / fingerprint straight away when it's set up on this device.
+  useEffect(() => {
+    if (bio) tryBiometric();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const validatePin = async () => {
     const storedPin = localStorage.getItem("pinCode");
@@ -95,6 +112,11 @@ export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
             />
           ))}
         </div>
+        {bio && (
+          <Button variant="outline" className="gap-2" onClick={tryBiometric}>
+            <Fingerprint className="h-4 w-4" />Use Face ID or fingerprint
+          </Button>
+        )}
       </div>
     </div>
   );

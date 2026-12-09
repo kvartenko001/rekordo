@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { DollarSign, Users, Calendar, CheckCircle, Clock, TrendingUp } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
+import { formatMoney } from "@/shared/lib/money";
+import { payFor, payoutKey, usePayouts } from "@/modules/payroll/lib/payouts";
 
 interface SalarySummaryProps {
   year: number;
@@ -28,71 +30,46 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-const DEFAULT_DAILY_RATE = 100;
 
 export function SalarySummary({ year }: SalarySummaryProps) {
   const [stats, setStats] = useState<SummaryStats | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const payouts = usePayouts();
   useEffect(() => {
     fetchSummaryStats();
-  }, [year]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year, JSON.stringify(payouts)]);
 
   const fetchSummaryStats = async () => {
     try {
       setLoading(true);
+      const [{ data: staffData }, { data: shiftsData }] = await Promise.all([
+        supabase.from('staff').select('id, payment_type, hourly_rate, daily_rate, monthly_salary'),
+        supabase.from('shifts').select('staff_id, shift_date, start_time, end_time')
+          .gte('shift_date', `${year}-01-01`).lt('shift_date', `${year + 1}-01-01`),
+      ]);
+      const staffList = (staffData || []) as { id: number; payment_type: string | null; hourly_rate: number | null; daily_rate: number | null; monthly_salary: number | null }[];
+      const shifts = (shiftsData || []) as { staff_id: number; shift_date: string; start_time: string; end_time: string }[];
+      const totalShiftsCount = shifts.length;
 
-      // Fetch staff count
-      const { count: staffCount } = await supabase
-        .from('staff')
-        .select('id', { count: 'exact' });
-
-      // Fetch shifts count for the year
-      const { count: shiftsCount } = await supabase
-        .from('shifts')
-        .select('id', { count: 'exact' })
-        .gte('shift_date', `${year}-01-01`)
-        .lt('shift_date', `${year + 1}-01-01`);
-
-      // Fetch shifts data with staff_id for calculations
-      const { data: shiftsData } = await supabase
-        .from('shifts')
-        .select('staff_id, shift_date')
-        .gte('shift_date', `${year}-01-01`)
-        .lt('shift_date', `${year + 1}-01-01`);
-
-      // Calculate total payroll based on shifts
-      const totalShiftsCount = shiftsCount || 0;
-      const totalPayroll = totalShiftsCount * DEFAULT_DAILY_RATE;
-
-      // No payroll tracking - all unpaid
-      const totalPaidOut = 0;
-      const totalPending = 0;
-
-      // Calculate monthly breakdown
+      // Each person's pay from their own rate, month by month; paid or pending from the payout marks.
       const monthlyBreakdown = MONTHS.map((monthName, index) => {
-        const monthNumber = index + 1;
-        
-        // Count shifts for this month
-        const monthShifts = (shiftsData || []).filter(shift => {
-          const shiftDate = new Date(shift.shift_date);
-          return shiftDate.getMonth() + 1 === monthNumber && shiftDate.getFullYear() === year;
-        });
-
-        const monthTotalSalary = monthShifts.length * DEFAULT_DAILY_RATE;
-
-        // No payroll tracking
-        const monthPaidOut = 0;
-        const monthPending = 0;
-
-        return {
-          month: monthName,
-          totalSalary: monthTotalSalary,
-          paidOut: monthPaidOut,
-          pending: monthPending,
-        };
+        const m = index + 1;
+        let total = 0, paid = 0, pending = 0;
+        for (const st of staffList) {
+          const own = shifts.filter((x) => x.staff_id === st.id && Number(x.shift_date.slice(5, 7)) === m);
+          const pay = Math.round(payFor(st, own) * 100) / 100;
+          total += pay;
+          const status = payouts[payoutKey(st.id, year, m)];
+          if (status === 'paid_out') paid += pay; else if (pay > 0) pending += pay;
+        }
+        return { month: monthName, totalSalary: total, paidOut: paid, pending };
       });
-
+      const totalPayroll = monthlyBreakdown.reduce((a, x) => a + x.totalSalary, 0);
+      const totalPaidOut = monthlyBreakdown.reduce((a, x) => a + x.paidOut, 0);
+      const totalPending = monthlyBreakdown.reduce((a, x) => a + x.pending, 0);
+      const staffCount = staffList.length;
       const averageSalaryPerStaff = staffCount ? totalPayroll / staffCount : 0;
 
       setStats({
@@ -172,7 +149,7 @@ export function SalarySummary({ year }: SalarySummaryProps) {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalPayroll.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(stats.totalPayroll, undefined, 0)}</div>
             <p className="text-xs text-muted-foreground">
               Total salary calculation for {year}
             </p>
@@ -185,7 +162,7 @@ export function SalarySummary({ year }: SalarySummaryProps) {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${Math.round(stats.averageSalaryPerStaff).toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(Math.round(stats.averageSalaryPerStaff), undefined, 0)}</div>
             <p className="text-xs text-muted-foreground">
               Average yearly salary
             </p>
@@ -202,7 +179,7 @@ export function SalarySummary({ year }: SalarySummaryProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              ${stats.totalPaidOut.toLocaleString()}
+              {formatMoney(stats.totalPaidOut, undefined, 0)}
             </div>
             <div className="flex items-center gap-2 mt-1">
               <Badge className="bg-green-100 text-green-700 border-green-200">
@@ -219,7 +196,7 @@ export function SalarySummary({ year }: SalarySummaryProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-yellow-600">
-              ${stats.totalPending.toLocaleString()}
+              {formatMoney(stats.totalPending, undefined, 0)}
             </div>
             <div className="flex items-center gap-2 mt-1">
               <Badge className="bg-yellow-100 text-yellow-700 border-yellow-200">
@@ -236,7 +213,7 @@ export function SalarySummary({ year }: SalarySummaryProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-muted-foreground">
-              ${(stats.totalPayroll - stats.totalPaidOut - stats.totalPending).toLocaleString()}
+              {formatMoney((stats.totalPayroll - stats.totalPaidOut - stats.totalPending), undefined, 0)}
             </div>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline">
@@ -261,19 +238,19 @@ export function SalarySummary({ year }: SalarySummaryProps) {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Total:</span>
-                      <span className="font-medium">${monthData.totalSalary}</span>
+                      <span className="font-medium">{formatMoney(monthData.totalSalary, undefined, 0)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-green-600">Paid:</span>
-                      <span className="text-green-600 font-medium">${monthData.paidOut}</span>
+                      <span className="text-green-600 font-medium">{formatMoney(Number(monthData.paidOut) || 0)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-yellow-600">Pending:</span>
-                      <span className="text-yellow-600 font-medium">${monthData.pending}</span>
+                      <span className="text-yellow-600 font-medium">{formatMoney(Number(monthData.pending) || 0)}</span>
                     </div>
                     <div className="flex justify-between text-sm border-t pt-2">
                       <span className="text-muted-foreground">Unpaid:</span>
-                      <span className="font-medium">${monthData.totalSalary - monthData.paidOut - monthData.pending}</span>
+                      <span className="font-medium">{formatMoney(Number(monthData.totalSalary - monthData.paidOut - monthData.pending) || 0)}</span>
                     </div>
                   </div>
                 </CardContent>

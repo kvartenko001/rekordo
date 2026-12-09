@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatMoney } from "@/shared/lib/money";
 import { Eye } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import { Badge } from '@/shared/ui/badge';
@@ -65,7 +66,7 @@ export function ServicesTable({ services, onServiceClick }: ServicesTableProps) 
                 {service.duration_minutes || 0} min
               </TableCell>
               <TableCell className="font-medium text-foreground">
-                ${service.price || 0}
+                {formatMoney(Number(service.price || 0) || 0)}
               </TableCell>
               <TableCell className="text-right">
                 <Button

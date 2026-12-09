@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { format, parseISO } from "date-fns";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -133,7 +134,7 @@ export function PaymentsList() {
                 <h2 className="text-lg font-semibold text-foreground">{group.label}</h2>
                 <div className="text-sm text-muted-foreground">
                   {group.items.length} payment{group.items.length !== 1 ? "s" : ""} ·{" "}
-                  <span className="font-semibold text-foreground">${group.total.toFixed(2)}</span>
+                  <span className="font-semibold text-foreground">{formatMoney(Number(group.total) || 0)}</span>
                 </div>
               </div>
               <div className="space-y-2">
@@ -161,7 +162,7 @@ export function PaymentsList() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-semibold text-foreground">${Number(p.amount).toFixed(2)}</div>
+                          <div className="font-semibold text-foreground">{formatMoney(Number(Number(p.amount)) || 0)}</div>
                           <div className="text-xs text-muted-foreground">
                             {format(parseISO(p.payment_date), "MMM d, HH:mm")}
                           </div>

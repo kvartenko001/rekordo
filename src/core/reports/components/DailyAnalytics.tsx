@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Calendar } from "@/shared/ui/calendar";
@@ -333,7 +334,7 @@ export function DailyAnalytics() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats?.totalIncome.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(Number(stats?.totalIncome) || 0)}</div>
             <p className="text-xs text-muted-foreground">
               for {format(selectedDate, "MMMM d, yyyy")}
             </p>
@@ -375,7 +376,7 @@ export function DailyAnalytics() {
             <Banknote className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cashPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cashPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">cash transactions</p>
           </CardContent>
         </Card>
@@ -386,7 +387,7 @@ export function DailyAnalytics() {
             <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cardPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cardPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">card transactions</p>
           </CardContent>
         </Card>
@@ -397,7 +398,7 @@ export function DailyAnalytics() {
             <Award className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.certificatePayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.certificatePayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">certificate payments</p>
           </CardContent>
         </Card>
@@ -408,7 +409,7 @@ export function DailyAnalytics() {
             <Zap className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cryptoPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cryptoPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">crypto transactions</p>
           </CardContent>
         </Card>
@@ -454,7 +455,7 @@ export function DailyAnalytics() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold">${payment.amount.toLocaleString()}</p>
+                      <p className="font-semibold">{formatMoney(Number(payment.amount) || 0)}</p>
                       <p className="text-sm text-muted-foreground">
                         {stats.totalIncome > 0 ? ((payment.amount / stats.totalIncome) * 100).toFixed(1) : 0}%
                       </p>

@@ -2,18 +2,31 @@ import { Card } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
 import { Button } from "@/shared/ui/button";
-import { Lock, Fingerprint, Smartphone, Clock } from "lucide-react";
+import { Lock, Fingerprint, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { biometricAvailable, biometricEnabled, disableBiometric, enableBiometric } from "@/core/auth/biometric";
 import { useToast } from "@/shared/hooks/use-toast";
 
 export default function LoginAccessSettings() {
   const [pinEnabled, setPinEnabled] = useState(false);
   const [pinType, setPinType] = useState<"4" | "6">("4");
-  const [faceIdEnabled, setFaceIdEnabled] = useState(false);
+  const [faceIdEnabled, setFaceIdEnabled] = useState(biometricEnabled);
+  const [bioSupported, setBioSupported] = useState(false);
+  useEffect(() => { biometricAvailable().then(setBioSupported); }, []);
+  const toggleBiometric = async (on: boolean) => {
+    if (!on) { disableBiometric(); setFaceIdEnabled(false); toast({ title: "Face ID unlock turned off" }); return; }
+    try {
+      await enableBiometric("Rekordo on this device");
+      setFaceIdEnabled(true);
+      toast({ title: "Face ID unlock is on", description: "Next time the lock screen asks for it first." });
+    } catch {
+      toast({ title: "Not set up", description: "The device didn't confirm. Try again.", variant: "destructive" });
+    }
+  };
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [inactivityHours, setInactivityHours] = useState<string>("24");
@@ -79,6 +92,8 @@ export default function LoginAccessSettings() {
     if (!enabled) {
       localStorage.setItem("pinEnabled", "false");
       sessionStorage.removeItem("pinVerified");
+      disableBiometric();
+      setFaceIdEnabled(false);
       toast({
         title: "PIN protection disabled",
         description: "Your database is no longer protected",
@@ -118,7 +133,6 @@ export default function LoginAccessSettings() {
               <div className="space-y-3">
                 <Label>PIN Type</Label>
                 <RadioGroup value={pinType} onValueChange={(value) => {
-                  console.log("PIN type changed to:", value);
                   setPinType(value as "4" | "6");
                 }}>
                   <div className="flex items-center space-x-2">
@@ -142,7 +156,6 @@ export default function LoginAccessSettings() {
                   maxLength={parseInt(pinType)}
                   value={pin}
                   onChange={(value) => {
-                    console.log("PIN changed:", value);
                     setPin(value);
                   }}
                   pattern={REGEXP_ONLY_DIGITS}
@@ -164,7 +177,6 @@ export default function LoginAccessSettings() {
                   maxLength={parseInt(pinType)}
                   value={confirmPin}
                   onChange={(value) => {
-                    console.log("Confirm PIN changed:", value);
                     setConfirmPin(value);
                   }}
                   pattern={REGEXP_ONLY_DIGITS}
@@ -234,39 +246,23 @@ export default function LoginAccessSettings() {
         <div className="flex items-start gap-3 mb-6">
           <Fingerprint className="h-6 w-6 text-primary mt-1" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Biometric Access</h2>
-            <p className="text-muted-foreground">Use Face ID or fingerprint (App version only)</p>
+            <h2 className="text-2xl font-bold text-foreground">Face ID and fingerprint</h2>
+            <p className="text-muted-foreground">Unlock Rekordo on this device without typing the PIN</p>
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label htmlFor="face-id">Face ID / Fingerprint</Label>
-              <p className="text-sm text-muted-foreground">
-                Quick access with biometric authentication
-              </p>
-            </div>
-            <Switch
-              id="face-id"
-              checked={faceIdEnabled}
-              onCheckedChange={setFaceIdEnabled}
-            />
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <Label htmlFor="face-id">Unlock with Face ID / fingerprint</Label>
+            <p className="text-sm text-muted-foreground">
+              {!bioSupported
+                ? "This device or browser has no Face ID, Touch ID or fingerprint reader."
+                : !pinEnabled
+                  ? "Turn on PIN protection first; Face ID then unlocks instead of the PIN."
+                  : "Uses the device's own Face ID, Touch ID or fingerprint."}
+            </p>
           </div>
-
-          {faceIdEnabled && (
-            <div className="pl-6 border-l-2 border-border">
-              <div className="flex items-center gap-3 p-4 bg-accent rounded-lg">
-                <Smartphone className="h-5 w-5 text-primary" />
-                <div className="flex-1">
-                  <p className="font-medium text-sm">App Version Required</p>
-                  <p className="text-xs text-muted-foreground">
-                    Biometric authentication is available in the mobile app
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          <Switch id="face-id" checked={faceIdEnabled} disabled={!bioSupported || !pinEnabled} onCheckedChange={toggleBiometric} />
         </div>
       </Card>
     </div>

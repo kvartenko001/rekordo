@@ -1,198 +1,73 @@
-import { Card } from "@/shared/ui/card";
+import { useState } from "react";
+import { Bell, Volume2, MessageSquare } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
-import { Bell, Volume2, VolumeX } from "lucide-react";
-import { useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Separator } from "@/shared/ui/separator";
+import { Button } from "@/shared/ui/button";
+import { useToast } from "@/shared/hooks/use-toast";
+import { getNoticePrefs, setNoticePrefs, playNoticeSound, NOTICE_KINDS, type NoticePrefs } from "@/core/notices/noticePrefs";
 
-const notificationFeatures = [
-  {
-    category: "Calendar & Appointments",
-    items: [
-      { id: "appointment-created", label: "New appointment created" },
-      { id: "appointment-updated", label: "Appointment updated" },
-      { id: "appointment-cancelled", label: "Appointment cancelled" },
-      { id: "appointment-reminder", label: "Upcoming appointment reminder" },
-    ]
-  },
-  {
-    category: "Staff",
-    items: [
-      { id: "staff-absent", label: "Staff member not on shift" },
-      { id: "staff-added", label: "New staff member added" },
-      { id: "shift-changed", label: "Shift schedule changed" },
-    ]
-  },
-  {
-    category: "Vehicles",
-    items: [
-      { id: "vehicle-added", label: "New vehicle registered" },
-      { id: "vehicle-maintenance", label: "Vehicle maintenance due" },
-      { id: "vehicle-inspection", label: "Vehicle inspection reminder" },
-    ]
-  },
-  {
-    category: "Clients",
-    items: [
-      { id: "client-added", label: "New client registered" },
-      { id: "client-updated", label: "Client information updated" },
-    ]
-  },
-  {
-    category: "Payments",
-    items: [
-      { id: "payment-received", label: "Payment received" },
-      { id: "payment-pending", label: "Payment pending" },
-      { id: "invoice-created", label: "New invoice created" },
-    ]
-  },
-  {
-    category: "Warehouse",
-    items: [
-      { id: "stock-low", label: "Low stock alert" },
-      { id: "stock-updated", label: "Inventory updated" },
-    ]
-  },
-];
-
+/** Which notices reach the bell on this device, and how they announce themselves. */
 export default function NotificationsSettings() {
-  const [notificationStyle, setNotificationStyle] = useState("banner");
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [enabledNotifications, setEnabledNotifications] = useState<Set<string>>(
-    new Set(notificationFeatures.flatMap(f => f.items.map(i => i.id)))
-  );
-
-  const toggleNotification = (id: string) => {
-    const newSet = new Set(enabledNotifications);
-    if (newSet.has(id)) {
-      newSet.delete(id);
-    } else {
-      newSet.add(id);
-    }
-    setEnabledNotifications(newSet);
-  };
-
-  const toggleCategory = (categoryItems: { id: string; label: string }[]) => {
-    const allEnabled = categoryItems.every(item => enabledNotifications.has(item.id));
-    const newSet = new Set(enabledNotifications);
-    
-    categoryItems.forEach(item => {
-      if (allEnabled) {
-        newSet.delete(item.id);
-      } else {
-        newSet.add(item.id);
-      }
-    });
-    
-    setEnabledNotifications(newSet);
-  };
+  const { toast } = useToast();
+  const [p, setP] = useState<NoticePrefs>(getNoticePrefs);
+  const update = (next: NoticePrefs) => { setP(next); setNoticePrefs(next); };
+  const toggleKind = (k: string) => update({ ...p, off: p.off.includes(k) ? p.off.filter((x) => x !== k) : [...p.off, k] });
+  const allOn = p.off.length === 0;
 
   return (
     <div className="space-y-6">
-      <Card className="p-6">
-        <div className="flex items-start gap-3 mb-6">
-          <Bell className="h-6 w-6 text-primary mt-1" />
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Notification Preferences</h2>
-            <p className="text-muted-foreground">Customize how you receive notifications</p>
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <Label htmlFor="notification-style">Notification Style</Label>
-            <Select value={notificationStyle} onValueChange={setNotificationStyle}>
-              <SelectTrigger id="notification-style">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="banner">Banner</SelectItem>
-                <SelectItem value="message">Message</SelectItem>
-                <SelectItem value="alert">Alert</SelectItem>
-                <SelectItem value="minimal">Minimal</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Separator />
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {soundEnabled ? (
-                <Volume2 className="h-5 w-5 text-primary" />
-              ) : (
-                <VolumeX className="h-5 w-5 text-muted-foreground" />
-              )}
-              <div className="space-y-0.5">
-                <Label htmlFor="notification-sound">Notification Sound</Label>
-                <p className="text-sm text-muted-foreground">
-                  Play sound for notifications
-                </p>
-              </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" />How notices arrive</CardTitle>
+          <CardDescription>Saved on this device. Set it up separately on your phone and on the studio laptop.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <Label htmlFor="n-popup" className="flex items-center gap-2"><MessageSquare className="h-4 w-4" />Pop-up</Label>
+              <p className="text-sm text-muted-foreground">Show a short message on screen when a new notice comes in.</p>
             </div>
-            <Switch
-              id="notification-sound"
-              checked={soundEnabled}
-              onCheckedChange={setSoundEnabled}
-            />
+            <Switch id="n-popup" checked={p.popup} onCheckedChange={(v) => update({ ...p, popup: v })} />
           </div>
-        </div>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <Label htmlFor="n-sound" className="flex items-center gap-2"><Volume2 className="h-4 w-4" />Sound</Label>
+              <p className="text-sm text-muted-foreground">Play a short chime with each new notice.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => playNoticeSound()}>Test</Button>
+              <Switch id="n-sound" checked={p.sound} onCheckedChange={(v) => update({ ...p, sound: v })} />
+            </div>
+          </div>
+        </CardContent>
       </Card>
 
-      <Card className="p-6">
-        <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground mb-2">
-            Notification Events
-          </h3>
-          <p className="text-muted-foreground text-sm">
-            Choose which events trigger notifications
-          </p>
-        </div>
-
-        <div className="space-y-6">
-          {notificationFeatures.map((feature) => {
-            const allEnabled = feature.items.every(item => 
-              enabledNotifications.has(item.id)
-            );
-
-            return (
-              <div key={feature.category} className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-medium text-foreground">{feature.category}</h4>
-                  <Switch
-                    checked={allEnabled}
-                    onCheckedChange={() => toggleCategory(feature.items)}
-                  />
-                </div>
-                <div className="space-y-2 pl-6 border-l-2 border-border">
-                  {feature.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between">
-                      <Label 
-                        htmlFor={item.id}
-                        className="text-sm font-normal cursor-pointer"
-                      >
-                        {item.label}
-                      </Label>
-                      <Switch
-                        id={item.id}
-                        checked={enabledNotifications.has(item.id)}
-                        onCheckedChange={() => toggleNotification(item.id)}
-                      />
-                    </div>
-                  ))}
-                </div>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>What you get notified about</CardTitle>
+              <CardDescription>Notices about your own jobs. Switched-off kinds don't show in the bell.</CardDescription>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => update({ ...p, off: allOn ? NOTICE_KINDS.map((k) => k.id) : [] })}>
+              {allOn ? "Turn all off" : "Turn all on"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="divide-y">
+          {NOTICE_KINDS.map((k) => (
+            <div key={k.id} className="flex items-center justify-between gap-4 py-3">
+              <div>
+                <Label htmlFor={`k-${k.id}`}>{k.label}</Label>
+                <p className="text-sm text-muted-foreground">{k.hint}</p>
               </div>
-            );
-          })}
-        </div>
+              <Switch id={`k-${k.id}`} checked={!p.off.includes(k.id)} onCheckedChange={() => toggleKind(k.id)} />
+            </div>
+          ))}
+        </CardContent>
       </Card>
+      <p className="text-xs text-muted-foreground">Changes apply straight away. <button type="button" className="underline" onClick={() => { update(getNoticePrefs(true)); toast({ title: "Back to defaults" }); }}>Reset to defaults</button></p>
     </div>
   );
 }

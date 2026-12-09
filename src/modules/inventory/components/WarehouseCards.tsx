@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
@@ -83,7 +84,7 @@ export function WarehouseCards({ refreshToken = 0 }: { refreshToken?: number }) 
               {item.cost_per_unit ? (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Price/unit</span>
-                  <span className="font-medium">${Number(item.cost_per_unit).toFixed(2)}</span>
+                  <span className="font-medium">{formatMoney(Number(Number(item.cost_per_unit)) || 0)}</span>
                 </div>
               ) : null}
             </div>

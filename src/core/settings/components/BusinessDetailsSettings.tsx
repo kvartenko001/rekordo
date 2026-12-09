@@ -1,350 +1,127 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Building2, MapPin, Phone, Mail, MessageSquare, Calendar, Languages } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Building2, MapPin, Phone, Globe } from "lucide-react";
+import { useMembership } from "@/shared/api/organization";
+import { useOrgSection, useSaveOrgSection } from "@/shared/api/orgSettings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { Label } from "@/shared/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/shared/ui/form";
-import { toast } from "sonner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { useToast } from "@/shared/hooks/use-toast";
 
-const businessSchema = z.object({
-  businessType: z.string().min(1, "Business type is required"),
-  country: z.string().min(1, "Country is required"),
-  city: z.string().min(1, "City is required"),
-  address: z.string().min(1, "Address is required"),
-  phone: z.string().min(1, "Phone number is required"),
-  messenger: z.string().min(1, "Messenger is required"),
-  email: z.string().email("Invalid email address"),
-  services: z.string().min(1, "Service description is required"),
-  foundedDate: z.string().min(1, "Business creation date is required"),
-  languages: z.string().min(1, "Languages are required"),
-});
+const TYPES = ["Detailing studio", "Car wash", "Wrap and PPF studio", "Tuning workshop", "Mobile detailer", "Window tint studio"];
+const COUNTRIES = ["Austria", "Germany", "Netherlands", "Switzerland", "Belgium", "Poland", "Czechia", "Ukraine", "United Kingdom", "Other"];
+const MESSENGERS = ["WhatsApp", "Telegram", "Signal", "Viber", "Instagram"];
 
-type BusinessFormValues = z.infer<typeof businessSchema>;
+export interface Business {
+  type: string; country: string; city: string; address: string; phone: string; messenger: string; messenger_handle: string;
+  email: string; website: string; instagram: string; tiktok: string; about: string; founded: string; languages: string;
+}
+const EMPTY: Business = {
+  type: "", country: "", city: "", address: "", phone: "", messenger: "", messenger_handle: "",
+  email: "", website: "", instagram: "", tiktok: "", about: "", founded: "", languages: "",
+};
 
-const businessTypes = [
-  "Detailing Studio",
-  "Carwash",
-  "Tuning Workshop",
-  "Mobile Detailer",
-];
-
-const countries = [
-  "United States",
-  "United Kingdom",
-  "Germany",
-  "France",
-  "Spain",
-  "Italy",
-  "Canada",
-  "Australia",
-  "Japan",
-  "Other",
-];
-
-const messengers = [
-  "WhatsApp",
-  "Telegram",
-  "Facebook Messenger",
-  "Signal",
-  "WeChat",
-  "Viber",
-  "Other",
-];
-
+/** The studio's public details: used on booking pages, invoices and the Rekordo Map listing. */
 export default function BusinessDetailsSettings() {
-  const [isFormComplete, setIsFormComplete] = useState(false);
+  const { toast } = useToast();
+  const { data: me } = useMembership();
+  const isOwner = me?.role === "owner";
+  const { data: saved, loading } = useOrgSection<Business>("business", EMPTY);
+  const save = useSaveOrgSection();
+  const [name, setName] = useState("");
+  const [f, setF] = useState<Business>(EMPTY);
 
-  const form = useForm<BusinessFormValues>({
-    resolver: zodResolver(businessSchema),
-    mode: "onChange",
-    defaultValues: {
-      businessType: "",
-      country: "",
-      city: "",
-      address: "",
-      phone: "",
-      messenger: "",
-      email: "",
-      services: "",
-      foundedDate: "",
-      languages: "",
-    },
-  });
+  useEffect(() => {
+    if (!loading) { setF(saved); setName(me?.org.name ?? ""); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, me?.org.name, JSON.stringify(saved)]);
 
-  const onSubmit = (data: BusinessFormValues) => {
-    console.log("Business details:", data);
-    toast.success("Business details saved successfully!");
-  };
+  const set = (k: keyof Business) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const pick = (k: keyof Business) => (v: string) => setF({ ...f, [k]: v });
+  const emailOk = !f.email || /^\S+@\S+\.\S+$/.test(f.email);
+  const ok = name.trim().length > 1 && emailOk;
+  const filled = [name, f.type, f.city, f.address, f.phone, f.email].filter((x) => x.trim()).length;
 
-  // Watch form validity
-  const watchAllFields = form.watch();
-  const formState = form.formState;
+  const submit = () =>
+    save.mutate({ key: "business", value: f, columns: { name: name.trim() } }, {
+      onSuccess: () => toast({ title: "Business details saved" }),
+      onError: (e) => toast({ title: "Couldn't save", description: (e as Error).message, variant: "destructive" }),
+    });
 
-  // Check if form is complete
-  useState(() => {
-    const isComplete = formState.isValid && !formState.isDirty;
-    setIsFormComplete(formState.isValid);
-  });
+  const field = (k: keyof Business, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="space-y-1">
+      <Label htmlFor={`bd-${k}`}>{label}</Label>
+      <Input id={`bd-${k}`} value={f[k]} onChange={set(k)} disabled={!isOwner} {...props} />
+    </div>
+  );
+  const select = (k: keyof Business, label: string, opts: string[]) => (
+    <div className="space-y-1">
+      <Label>{label}</Label>
+      <Select value={f[k] || undefined} onValueChange={pick(k)} disabled={!isOwner}>
+        <SelectTrigger><SelectValue placeholder="Choose" /></SelectTrigger>
+        <SelectContent>{opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+  );
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Building2 className="h-5 w-5" />
-          Business Details
-        </CardTitle>
-        <CardDescription>
-          Tell us more about your business to become a Rekordo Partner
-        </CardDescription>
+        <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" />Business details</CardTitle>
+        <CardDescription>Shown on your booking page and invoices. {filled}/6 key fields filled.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Business Type */}
-            <FormField
-              control={form.control}
-              name="businessType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4" />
-                    Type of Business
-                  </FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select business type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {businessTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Location Section */}
-            <div className="space-y-4">
-              <Label className="flex items-center gap-2 text-base font-semibold">
-                <MapPin className="h-4 w-4" />
-                Location
-              </Label>
-              
-              <div className="grid gap-4 md:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="country"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Country</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select country" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {countries.map((country) => (
-                            <SelectItem key={country} value={country}>
-                              {country}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>City</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter city" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter full address" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      <CardContent className="space-y-8">
+        <section className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="bd-name">Studio name</Label>
+              <Input id="bd-name" value={name} onChange={(e) => setName(e.target.value)} disabled={!isOwner} />
             </div>
+            {select("type", "Type of business", TYPES)}
+            {field("founded", "Founded", { type: "date" })}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="bd-about">What you do</Label>
+            <Textarea id="bd-about" rows={3} value={f.about} onChange={set("about")} disabled={!isOwner}
+              placeholder="Paint correction, ceramic coatings and full-body PPF for premium cars." />
+          </div>
+        </section>
 
-            {/* Contact Information */}
-            <div className="space-y-4">
-              <Label className="text-base font-semibold">Contact Information</Label>
-              
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Phone className="h-4 w-4" />
-                      Business Phone Number
-                    </FormLabel>
-                    <FormControl>
-                      <Input placeholder="+1 (555) 000-0000" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        <section className="space-y-4">
+          <h4 className="flex items-center gap-2 font-medium"><MapPin className="h-4 w-4" />Location</h4>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {select("country", "Country", COUNTRIES)}
+            {field("city", "City")}
+            <div className="sm:col-span-2">{field("address", "Street address")}</div>
+          </div>
+        </section>
 
-              <FormField
-                control={form.control}
-                name="messenger"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <MessageSquare className="h-4 w-4" />
-                      Preferred Messenger
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select messenger" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {messengers.map((messenger) => (
-                          <SelectItem key={messenger} value={messenger}>
-                            {messenger}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        <section className="space-y-4">
+          <h4 className="flex items-center gap-2 font-medium"><Phone className="h-4 w-4" />Contact</h4>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {field("phone", "Phone", { type: "tel" })}
+            {field("email", "Email", { type: "email" })}
+            {select("messenger", "Messenger", MESSENGERS)}
+            {field("messenger_handle", "Messenger number or name")}
+            {field("languages", "Languages you speak", { placeholder: "German, English, Russian" })}
+          </div>
+        </section>
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Mail className="h-4 w-4" />
-                      Business Email
-                    </FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="business@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+        <section className="space-y-4">
+          <h4 className="flex items-center gap-2 font-medium"><Globe className="h-4 w-4" />Online</h4>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {field("website", "Website", { placeholder: "https://" })}
+            {field("instagram", "Instagram", { placeholder: "@studio" })}
+            {field("tiktok", "TikTok", { placeholder: "@studio" })}
+          </div>
+        </section>
 
-            {/* Additional Information */}
-            <FormField
-              control={form.control}
-              name="services"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Services Offered</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Describe the services your business offers..."
-                      className="min-h-[100px]"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="foundedDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
-                    Business Founded Date
-                  </FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="languages"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Languages className="h-4 w-4" />
-                    Languages Spoken
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., English, Spanish, French" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Become Partner Button */}
-            <div className="pt-4">
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                variant={formState.isValid ? "default" : "secondary"}
-                disabled={!formState.isValid}
-              >
-                Become a Rekordo Partner
-              </Button>
-            </div>
-          </form>
-        </Form>
+        {!emailOk && <p className="text-sm text-destructive">Check the email address.</p>}
+        {isOwner
+          ? <Button onClick={submit} disabled={!ok || save.isPending} className="w-full sm:w-auto">{save.isPending ? "Saving…" : "Save business details"}</Button>
+          : <p className="text-sm text-muted-foreground">Only the studio owner can change business details.</p>}
       </CardContent>
     </Card>
   );

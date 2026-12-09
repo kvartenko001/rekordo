@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
+import { payoutKey, usePayouts } from "@/modules/payroll/lib/payouts";
 import { supabase } from "@/shared/api/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
@@ -154,8 +156,10 @@ export function SalaryGrid({ year }: SalaryGridProps) {
     }
   };
 
+  const payouts = usePayouts();
   const getSalaryDataForStaffAndMonth = (staffId: number, month: number) => {
-    return salaryData.find(data => data.staffId === staffId && data.month === month);
+    const d = salaryData.find(data => data.staffId === staffId && data.month === month);
+    return d ? { ...d, payoutStatus: payouts[payoutKey(staffId, d.year, month)] ?? null } : d;
   };
 
   const getStaffById = (staffId: number) => {
@@ -296,7 +300,7 @@ export function SalaryGrid({ year }: SalaryGridProps) {
                               <span className="text-sm font-medium">Earned:</span>
                             </div>
                             <div className="text-xl font-bold text-primary mt-1">
-                              ${salaryInfo?.totalSalary?.toLocaleString() || 0}
+                              {formatMoney(salaryInfo?.totalSalary || 0, undefined, 0)}
                             </div>
                           </div>
                         </div>

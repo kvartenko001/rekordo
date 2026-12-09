@@ -1,199 +1,107 @@
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  CalendarCheck, QrCode, Bell, MapPinned, CalendarDays, MessageCircle, Send, Instagram, CreditCard, Mail, Wallet, Check,
+} from "lucide-react";
+import { useMembership } from "@/shared/api/organization";
+import { useOrgSection, useSaveOrgSection } from "@/shared/api/orgSettings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
-import { CreditCard, MessageSquare, Instagram, Facebook, Linkedin, MessageCircle, Smartphone, Briefcase } from "lucide-react";
 import { useToast } from "@/shared/hooks/use-toast";
 
-interface Integration {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ElementType;
-  category: "payment" | "messenger" | "social" | "business";
-  regions?: string[];
-  connected: boolean;
-}
+type Item = {
+  id: string; name: string; desc: string; icon: React.ElementType;
+  live?: { label: string; to?: string; href?: string };
+};
 
+const GROUPS: { title: string; items: Item[] }[] = [
+  {
+    title: "Built into Rekordo",
+    items: [
+      { id: "booking", name: "Online booking", desc: "Your own booking link and QR. Requests land in the calendar.", icon: CalendarCheck, live: { label: "Set up", to: "/settings?section=booking" } },
+      { id: "reminders", name: "Client reminders", desc: "Confirmation and reminder emails before each visit.", icon: Bell, live: { label: "Set up", to: "/settings?section=reminders" } },
+      { id: "kiosk", name: "QR shift kiosk", desc: "A tablet or laptop in the studio shows the code staff scan to start a shift.", icon: QrCode, live: { label: "Open kiosk", to: "/kiosk" } },
+      { id: "map", name: "Rekordo Map", desc: "Car owners find your studio on the map and book a free time.", icon: MapPinned, live: { label: "Open map", href: "https://kvartenko001.github.io/rekordo/map/" } },
+    ],
+  },
+  {
+    title: "Coming next",
+    items: [
+      { id: "google-calendar", name: "Google and Apple Calendar", desc: "See studio bookings in your phone's calendar.", icon: CalendarDays },
+      { id: "whatsapp", name: "WhatsApp Business", desc: "Send confirmations and reminders on WhatsApp.", icon: MessageCircle },
+      { id: "telegram", name: "Telegram bot", desc: "Reminders and booking requests in Telegram.", icon: Send },
+      { id: "instagram", name: "Instagram booking button", desc: "A Book button on your Instagram profile.", icon: Instagram },
+      { id: "stripe", name: "Card payments (Stripe)", desc: "Take deposits and payments online at booking.", icon: CreditCard },
+      { id: "email-domain", name: "Emails from your domain", desc: "Reminders sent from you@yourstudio.com.", icon: Mail },
+      { id: "wallet", name: "Apple and Google Wallet", desc: "Loyalty cards and gift certificates in the client's wallet.", icon: Wallet },
+    ],
+  },
+];
+
+/**
+ * What Rekordo connects to. Built-in tools open their screen; the planned ones can be requested,
+ * and the requests tell us which studio wants what first.
+ */
 export default function IntegrationsSettings() {
+  const navigate = useNavigate();
   const { toast } = useToast();
-  const [integrations, setIntegrations] = useState<Integration[]>([
-    {
-      id: "monobank",
-      name: "Monobank",
-      description: "Connect your Monobank account to track payments automatically",
-      icon: CreditCard,
-      category: "payment",
-      regions: ["Ukraine"],
-      connected: false,
-    },
-    {
-      id: "stripe",
-      name: "Stripe",
-      description: "Accept payments via Stripe payment gateway",
-      icon: CreditCard,
-      category: "payment",
-      connected: false,
-    },
-    {
-      id: "paypal",
-      name: "PayPal",
-      description: "Process payments through PayPal",
-      icon: CreditCard,
-      category: "payment",
-      connected: false,
-    },
-    {
-      id: "instagram",
-      name: "Instagram",
-      description: "Connect Instagram to communicate with customers",
-      icon: Instagram,
-      category: "social",
-      connected: false,
-    },
-    {
-      id: "facebook",
-      name: "Facebook",
-      description: "Sync your Facebook page and messages",
-      icon: Facebook,
-      category: "social",
-      connected: false,
-    },
-    {
-      id: "whatsapp",
-      name: "WhatsApp Business",
-      description: "Integrate WhatsApp for customer communication",
-      icon: MessageCircle,
-      category: "messenger",
-      connected: false,
-    },
-    {
-      id: "telegram",
-      name: "Telegram",
-      description: "Connect Telegram bot for notifications and chat",
-      icon: MessageSquare,
-      category: "messenger",
-      connected: false,
-    },
-    {
-      id: "viber",
-      name: "Viber",
-      description: "Use Viber for customer messaging",
-      icon: Smartphone,
-      category: "messenger",
-      regions: ["Ukraine", "Eastern Europe"],
-      connected: false,
-    },
-    {
-      id: "zapier",
-      name: "Zapier",
-      description: "Automate workflows with 5000+ apps",
-      icon: Briefcase,
-      category: "business",
-      connected: false,
-    },
-  ]);
+  const { data: me } = useMembership();
+  const isOwner = me?.role === "owner";
+  const { data: req } = useOrgSection<Record<string, string>>("integration_requests", {});
+  const save = useSaveOrgSection();
 
-  const handleToggleConnection = (integrationId: string) => {
-    setIntegrations(prev =>
-      prev.map(integration =>
-        integration.id === integrationId
-          ? { ...integration, connected: !integration.connected }
-          : integration
-      )
-    );
-
-    const integration = integrations.find(i => i.id === integrationId);
-    if (integration) {
-      toast({
-        title: integration.connected ? "Disconnected" : "Connected",
-        description: `${integration.name} has been ${integration.connected ? "disconnected" : "connected"} successfully.`,
-      });
-    }
+  const toggle = (it: Item) => {
+    const on = !!req[it.id];
+    save.mutate({ key: "integration_requests", value: { [it.id]: on ? undefined : new Date().toISOString() } }, {
+      onSuccess: () => toast({ title: on ? "Request withdrawn" : `${it.name} requested`, description: on ? undefined : "We'll let you know as soon as it's ready for your studio." }),
+      onError: (e) => toast({ title: "Couldn't save", description: (e as Error).message, variant: "destructive" }),
+    });
   };
-
-  const categories = [
-    { key: "payment", label: "Payment Systems", icon: CreditCard },
-    { key: "messenger", label: "Messengers", icon: MessageSquare },
-    { key: "social", label: "Social Media", icon: Instagram },
-    { key: "business", label: "Business Tools", icon: Briefcase },
-  ] as const;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Integrations</CardTitle>
-        <CardDescription>
-          Connect your business tools, payment systems, and communication channels
-        </CardDescription>
+        <CardDescription>Tools Rekordo works with. Ask for the ones you need and we build those first.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
-        {categories.map(category => {
-          const categoryIntegrations = integrations.filter(
-            i => i.category === category.key
-          );
-
-          if (categoryIntegrations.length === 0) return null;
-
-          return (
-            <div key={category.key} className="space-y-4">
-              <div className="flex items-center gap-2">
-                <category.icon className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{category.label}</h3>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {categoryIntegrations.map(integration => {
-                  const Icon = integration.icon;
-                  return (
-                    <Card key={integration.id} className="relative">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-primary/10">
-                              <Icon className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <CardTitle className="text-base">{integration.name}</CardTitle>
-                              {integration.regions && (
-                                <div className="flex gap-1 mt-1">
-                                  {integration.regions.map(region => (
-                                    <Badge key={region} variant="secondary" className="text-xs">
-                                      {region}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <Badge
-                            variant={integration.connected ? "default" : "outline"}
-                            className="text-xs"
-                          >
-                            {integration.connected ? "Connected" : "Not Connected"}
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <CardDescription className="text-sm">
-                          {integration.description}
-                        </CardDescription>
-                        <Button
-                          variant={integration.connected ? "outline" : "default"}
-                          size="sm"
-                          className="w-full"
-                          onClick={() => handleToggleConnection(integration.id)}
-                        >
-                          {integration.connected ? "Disconnect" : "Connect"}
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
+        {GROUPS.map((g) => (
+          <section key={g.title} className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground">{g.title}</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              {g.items.map((it) => {
+                const Icon = it.icon;
+                const asked = !!req[it.id];
+                return (
+                  <div key={it.id} className="flex gap-3 rounded-xl border p-4">
+                    <div className="h-10 w-10 shrink-0 rounded-lg bg-primary/10 text-primary grid place-items-center"><Icon className="h-5 w-5" /></div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-medium">{it.name}</p>
+                        {it.live ? <Badge variant="outline" className="bg-emerald-500/15 text-emerald-600">Live</Badge>
+                          : asked ? <Badge variant="outline" className="bg-primary/15 text-primary">Requested</Badge>
+                          : <Badge variant="outline">Planned</Badge>}
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{it.desc}</p>
+                      <div className="mt-3">
+                        {it.live ? (
+                          it.live.href
+                            ? <Button size="sm" variant="outline" asChild><a href={it.live.href} target="_blank" rel="noopener noreferrer">{it.live.label}</a></Button>
+                            : <Button size="sm" variant="outline" onClick={() => navigate(it.live!.to!)}>{it.live.label}</Button>
+                        ) : (
+                          <Button size="sm" variant={asked ? "secondary" : "default"} disabled={!isOwner || save.isPending} onClick={() => toggle(it)} className="gap-2">
+                            {asked && <Check className="h-4 w-4" />}{asked ? "Requested · withdraw" : "I want this"}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </section>
+        ))}
+        {!isOwner && <p className="text-sm text-muted-foreground">Only the studio owner can request integrations.</p>}
       </CardContent>
     </Card>
   );

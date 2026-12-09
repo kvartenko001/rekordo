@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search, Plus, User, Phone, Mail, MessageCircle, Eye, Edit, Grid, List } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
@@ -9,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { supabase } from "@/shared/api/supabase/client";
 import { ClientProfileDialog } from "@/core/clients/components/ClientProfileDialog";
-import { CreateClientForm } from "@/core/clients/components/CreateClientForm";
+import { CreateClientForm, type ClientRow } from "@/core/clients/components/CreateClientForm";
 import { ClientsTable } from "@/core/clients/components/ClientsTable";
 
 interface Client {
@@ -36,6 +37,17 @@ export default function ClientsPage() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Client | null>(null);
+  const [params, setParams] = useSearchParams();
+  // Other screens link here with ?open=<client id> to show that client's card.
+  useEffect(() => {
+    const id = Number(params.get("open"));
+    if (!id || !clients.length) return;
+    const c = clients.find((x) => x.id === id);
+    if (c) { setSelectedClient(c); setIsProfileModalOpen(true); }
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clients, params]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
@@ -176,7 +188,7 @@ export default function ClientsPage() {
         </div>
       ) : viewMode === 'table' ? (
         <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-          <ClientsTable clients={filteredClients} onViewProfile={handleViewProfile} />
+          <ClientsTable clients={filteredClients} onViewProfile={handleViewProfile} onEdit={setEditing} />
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
@@ -244,8 +256,25 @@ export default function ClientsPage() {
           open={isProfileModalOpen}
           onOpenChange={setIsProfileModalOpen}
           onClientUpdated={fetchClients}
+          onEdit={() => { setIsProfileModalOpen(false); setEditing(selectedClient); }}
         />
       )}
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit client</DialogTitle>
+            <DialogDescription>{editing?.name}</DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <CreateClientForm
+              key={editing.id}
+              client={editing as unknown as ClientRow}
+              onSuccess={() => { setEditing(null); fetchClients(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

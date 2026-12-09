@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
@@ -227,7 +228,7 @@ export function MonthlyAnalytics() {
         <div className="bg-card border border-border rounded-lg p-3 shadow-lg">
           <p className="font-semibold text-foreground">{dataPoint?.date || label}</p>
           <p className="text-primary">
-            Income: <span className="font-bold">${payload[0].value.toLocaleString()}</span>
+            Income: <span className="font-bold">{formatMoney(Number(payload[0].value) || 0)}</span>
           </p>
         </div>
       );
@@ -358,7 +359,7 @@ export function MonthlyAnalytics() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats?.totalIncome.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(Number(stats?.totalIncome) || 0)}</div>
             <p className="text-xs text-muted-foreground">for {selectedMonthName} {selectedYear}</p>
           </CardContent>
         </Card>
@@ -381,7 +382,7 @@ export function MonthlyAnalytics() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${((stats?.totalIncome || 0) / (stats?.dailyTrend.length || 1)).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              {formatMoney((stats?.totalIncome || 0) / (stats?.dailyTrend.length || 1), undefined, 0)}
             </div>
             <p className="text-xs text-muted-foreground">average per day</p>
           </CardContent>
@@ -396,7 +397,7 @@ export function MonthlyAnalytics() {
             <Banknote className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cashPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cashPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">cash transactions</p>
           </CardContent>
         </Card>
@@ -407,7 +408,7 @@ export function MonthlyAnalytics() {
             <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cardPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cardPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">card transactions</p>
           </CardContent>
         </Card>
@@ -418,7 +419,7 @@ export function MonthlyAnalytics() {
             <Award className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.certificatePayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.certificatePayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">certificate payments</p>
           </CardContent>
         </Card>
@@ -429,7 +430,7 @@ export function MonthlyAnalytics() {
             <Zap className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">${stats?.cryptoPayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-foreground">{formatMoney(Number(stats?.cryptoPayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">crypto transactions</p>
           </CardContent>
         </Card>
@@ -541,7 +542,7 @@ export function MonthlyAnalytics() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold">${service.revenue.toLocaleString()}</p>
+                    <p className="font-semibold">{formatMoney(Number(service.revenue) || 0)}</p>
                     <p className="text-sm text-muted-foreground">revenue</p>
                   </div>
                 </div>

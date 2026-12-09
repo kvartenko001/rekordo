@@ -23,9 +23,10 @@ interface Client {
 interface ClientsTableProps {
   clients: Client[];
   onViewProfile: (client: Client) => void;
+  onEdit: (client: Client) => void;
 }
 
-export function ClientsTable({ clients, onViewProfile }: ClientsTableProps) {
+export function ClientsTable({ clients, onViewProfile, onEdit }: ClientsTableProps) {
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   };
@@ -146,6 +147,8 @@ export function ClientsTable({ clients, onViewProfile }: ClientsTableProps) {
                     size="sm"
                     variant="outline"
                     className="h-8 w-8 p-0"
+                    aria-label="Edit client"
+                    onClick={() => onEdit(client)}
                   >
                     <Edit className="h-3 w-3" />
                   </Button>

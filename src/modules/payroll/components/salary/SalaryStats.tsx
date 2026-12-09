@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DollarSign, TrendingUp, Users, Calendar } from "lucide-react";
@@ -71,7 +72,7 @@ export function SalaryStats({ year }: SalaryStatsProps) {
           <DollarSign className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-xl sm:text-2xl font-bold">${stats.totalPayroll.toLocaleString()}</div>
+          <div className="text-xl sm:text-2xl font-bold">{formatMoney(Number(stats.totalPayroll) || 0)}</div>
           <p className="text-xs text-muted-foreground">
             Year {year}
           </p>
@@ -97,7 +98,7 @@ export function SalaryStats({ year }: SalaryStatsProps) {
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-xl sm:text-2xl font-bold">${stats.avgMonthlySalary.toLocaleString()}</div>
+          <div className="text-xl sm:text-2xl font-bold">{formatMoney(Number(stats.avgMonthlySalary) || 0)}</div>
           <p className="text-xs text-muted-foreground">
             Per employee average
           </p>

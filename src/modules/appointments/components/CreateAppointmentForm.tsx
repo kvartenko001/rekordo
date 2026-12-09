@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -648,7 +649,7 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
                   <SelectContent>
                     {services.map((service) => (
                       <SelectItem key={service.id} value={service.id.toString()}>
-                        {service.name} - ${service.price} ({service.duration_minutes}min)
+                        {service.name} - {formatMoney(Number(service.price) || 0)} ({service.duration_minutes}min)
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -819,7 +820,7 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
             name="estimatedCost"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Service Price ($)</FormLabel>
+                <FormLabel>Service Price</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
@@ -847,7 +848,7 @@ export function CreateAppointmentForm({ onSuccess }: CreateAppointmentFormProps)
               </FormControl>
             </FormItem>
             <FormItem>
-              <FormLabel>Final Price ($)</FormLabel>
+              <FormLabel>Final Price</FormLabel>
               <FormControl>
                 <Input
                   type="text"

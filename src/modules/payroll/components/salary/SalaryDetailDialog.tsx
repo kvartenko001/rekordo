@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -9,6 +10,8 @@ import { Calendar, Clock, DollarSign, CheckCircle, User } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
 import { toast } from "@/shared/ui/use-toast";
 import { format } from "date-fns";
+import { useSaveOrgSection } from "@/shared/api/orgSettings";
+import { payoutKey, usePayouts } from "@/modules/payroll/lib/payouts";
 
 interface Shift {
   id: number;
@@ -75,7 +78,9 @@ export function SalaryDetailDialog({
   onStatusUpdate 
 }: SalaryDetailDialogProps) {
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [payoutStatus, setPayoutStatus] = useState<'pending' | 'paid_out' | null>(null);
+  const payouts = usePayouts();
+  const savePayout = useSaveOrgSection();
+  const payoutStatus = staff ? payouts[payoutKey(staff.id, year, month)] ?? null : null;
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
 
@@ -105,7 +110,6 @@ export function SalaryDetailDialog({
       if (shiftsError) throw shiftsError;
 
       setShifts(shiftsData || []);
-      setPayoutStatus(null);
     } catch (error) {
       console.error('Error fetching shifts data:', error);
       toast({
@@ -120,10 +124,14 @@ export function SalaryDetailDialog({
 
   const updatePayoutStatus = async (newStatus: 'pending' | 'paid_out') => {
     if (!staff) return;
-    toast({
-      title: "Not Implemented",
-      description: "Payroll tracking requires a payrolls table to be created",
-      variant: "destructive",
+    setUpdating(true);
+    savePayout.mutate({ key: "payouts", value: { [payoutKey(staff.id, year, month)]: newStatus } }, {
+      onSuccess: () => {
+        toast({ title: newStatus === "paid_out" ? "Marked as paid out" : "Marked as pending" });
+        onStatusUpdate();
+      },
+      onError: (e) => toast({ title: "Couldn't save", description: (e as Error).message, variant: "destructive" }),
+      onSettled: () => setUpdating(false),
     });
   };
 
@@ -261,7 +269,7 @@ export function SalaryDetailDialog({
                   </div>
                   <div className="flex justify-between text-lg font-bold border-t pt-3">
                     <span>Total Earned:</span>
-                    <span className="text-primary">${totalSalary.toLocaleString()}</span>
+                    <span className="text-primary">{formatMoney(Number(totalSalary) || 0)}</span>
                   </div>
                 </div>
 
@@ -370,7 +378,7 @@ export function SalaryDetailDialog({
                     <div className="border-t pt-3 mt-3">
                       <div className="flex justify-between items-center font-bold">
                         <span>Month Total:</span>
-                        <span className="text-xl text-primary">${totalSalary.toLocaleString()}</span>
+                        <span className="text-xl text-primary">{formatMoney(Number(totalSalary) || 0)}</span>
                       </div>
                     </div>
                   </div>

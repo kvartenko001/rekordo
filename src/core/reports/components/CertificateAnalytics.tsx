@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
@@ -243,7 +244,7 @@ export function CertificateAnalytics() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalCertificateSales.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(Number(stats.totalCertificateSales) || 0)}</div>
             <p className="text-xs text-muted-foreground">
               from certificate sales
             </p>
@@ -269,7 +270,7 @@ export function CertificateAnalytics() {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalCertificatePayments.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMoney(Number(stats.totalCertificatePayments) || 0)}</div>
             <p className="text-xs text-muted-foreground">
               from certificate payments
             </p>
@@ -419,9 +420,9 @@ export function CertificateAnalytics() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold">${service.totalAmount.toLocaleString()}</p>
+                    <p className="font-semibold">{formatMoney(Number(service.totalAmount) || 0)}</p>
                     <p className="text-sm text-muted-foreground">
-                      ${(service.totalAmount / service.count).toFixed(2)} avg value
+                      {formatMoney(Number((service.totalAmount / service.count)) || 0)} avg value
                     </p>
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarCheck, MessageSquareText, Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
 import { Card } from "@/shared/ui/card";
@@ -111,7 +112,9 @@ const settingsSections = [
 
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const [activeSection, setActiveSection] = useState(() => new URLSearchParams(window.location.search).get("section") || "account");
+  const [params, setParams] = useSearchParams();
+  const activeSection = params.get("section") || "account";
+  const setActiveSection = (id: string) => setParams({ section: id }, { replace: true });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const ActiveComponent = settingsSections.find(

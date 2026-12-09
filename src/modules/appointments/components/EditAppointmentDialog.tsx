@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -476,7 +477,7 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange, onSucce
                       <SelectContent>
                         {services.map((service) => (
                           <SelectItem key={service.id} value={service.id.toString()}>
-                            {service.name} - ${service.price} ({service.duration_minutes}min)
+                            {service.name} - {formatMoney(Number(service.price) || 0)} ({service.duration_minutes}min)
                           </SelectItem>
                         ))}
                       </SelectContent>

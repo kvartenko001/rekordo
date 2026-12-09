@@ -8,6 +8,7 @@ const base = process.env.BASE_PATH ?? "/";
 
 export default defineConfig(() => ({
   base,
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   server: {
     host: "::",
     port: 3000, // matches Supabase default Site URL (auth email links)

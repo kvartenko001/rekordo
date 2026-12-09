@@ -419,7 +419,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
                   name="hourly_rate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hourly Rate ($)</FormLabel>
+                      <FormLabel>Hourly Rate</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="25.00" />
                       </FormControl>
@@ -435,7 +435,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
                   name="daily_rate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Daily Rate ($)</FormLabel>
+                      <FormLabel>Daily Rate</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="200.00" />
                       </FormControl>
@@ -451,7 +451,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
                   name="monthly_salary"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Monthly Salary ($)</FormLabel>
+                      <FormLabel>Monthly Salary</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="5000.00" />
                       </FormControl>

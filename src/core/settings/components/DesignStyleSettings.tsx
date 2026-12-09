@@ -286,9 +286,9 @@ export default function DesignStyleSettings() {
             
             <div className="space-y-2 md:space-y-3">
               <div className="flex flex-wrap gap-1.5 md:gap-2">
-                <Button variant="default" size="sm" className="text-xs h-7 md:h-8">Primary</Button>
-                <Button variant="secondary" size="sm" className="text-xs h-7 md:h-8">Secondary</Button>
-                <Button variant="outline" size="sm" className="text-xs h-7 md:h-8">Outline</Button>
+                <Button variant="default" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Primary</Button>
+                <Button variant="secondary" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Secondary</Button>
+                <Button variant="outline" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Outline</Button>
               </div>
               
               <div className="flex flex-wrap gap-1.5 md:gap-2">

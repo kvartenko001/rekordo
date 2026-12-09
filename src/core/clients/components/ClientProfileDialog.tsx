@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { formatMoney } from "@/shared/lib/money";
 import { format, parseISO } from "date-fns";
-import { User, Phone, Mail, MessageCircle, Car, Calendar, CreditCard, Coffee, Droplet, Briefcase, Plus, Trash2, Award, Crown, Star } from "lucide-react";
+import { Pencil, User, Phone, Mail, MessageCircle, Car, Calendar, CreditCard, Coffee, Droplet, Briefcase, Plus, Trash2, Award, Crown, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
@@ -69,6 +70,7 @@ interface ClientProfileDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onClientUpdated: () => void;
+  onEdit?: () => void;
 }
 
 const CARD_TIERS = [
@@ -77,7 +79,7 @@ const CARD_TIERS = [
   { type: 'superior', name: 'Superior', discount: 15, icon: Star, bgColor: 'bg-amber-100', textColor: 'text-amber-700' },
 ];
 
-export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdated }: ClientProfileDialogProps) {
+export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdated, onEdit }: ClientProfileDialogProps) {
   const [certificates, setCertificates] = useState<ClientCertificate[]>([]);
   const [cards, setCards] = useState<ClientCard[]>([]);
   const [visits, setVisits] = useState<ClientVisit[]>([]);
@@ -196,12 +198,17 @@ export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdate
                 {getInitials(client.name)}
               </AvatarFallback>
             </Avatar>
-            <div>
+            <div className="flex-1 min-w-0">
               <h2 className="text-2xl font-bold text-foreground">{client.name}</h2>
               <p className="text-muted-foreground">
                 Customer ID: {client.customer_id || `CUST${String(client.id).padStart(4, '0')}`}
               </p>
             </div>
+            {onEdit && (
+              <Button variant="outline" size="sm" className="gap-2 mr-6" onClick={onEdit}>
+                <Pencil className="h-4 w-4" />Edit
+              </Button>
+            )}
           </DialogTitle>
         </DialogHeader>
 
@@ -299,7 +306,7 @@ export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdate
                       <p className="text-xs sm:text-sm text-muted-foreground">Total Visits</p>
                     </div>
                     <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
-                      <p className="text-lg sm:text-2xl font-bold text-accent">${getTotalSpent().toFixed(2)}</p>
+                      <p className="text-lg sm:text-2xl font-bold text-accent">{formatMoney(Number(getTotalSpent()) || 0)}</p>
                       <p className="text-xs sm:text-sm text-muted-foreground">Total Spent</p>
                     </div>
                     <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
@@ -381,7 +388,7 @@ export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdate
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-lg font-bold text-foreground">${visit.cost || 0}</p>
+                          <p className="text-lg font-bold text-foreground">{formatMoney(Number(visit.cost || 0) || 0)}</p>
                         </div>
                       </div>
                     </CardContent>
@@ -491,7 +498,7 @@ export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdate
                         <div key={cert.id} className="p-3 bg-muted rounded-lg">
                           <div className="flex justify-between">
                             <span className="font-medium">{cert.certificate_number || 'Certificate'}</span>
-                            <span className="text-accent font-bold">${cert.amount || 0}</span>
+                            <span className="text-accent font-bold">{formatMoney(Number(cert.amount || 0) || 0)}</span>
                           </div>
                           <p className="text-xs text-muted-foreground">
                             {cert.appointments || 0} appointments used

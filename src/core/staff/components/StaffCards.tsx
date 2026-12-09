@@ -1,4 +1,5 @@
 import { cn } from "@/shared/lib/utils";
+import { formatMoney } from "@/shared/lib/money";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
@@ -167,19 +168,19 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
                   {member.payment_type === 'hourly' && member.hourly_rate && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Hourly Rate:</span>
-                      <span className="font-medium">${member.hourly_rate}/hr</span>
+                      <span className="font-medium">{formatMoney(Number(member.hourly_rate) || 0)}/hr</span>
                     </div>
                   )}
                   {member.payment_type === 'daily' && member.daily_rate && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Daily Rate:</span>
-                      <span className="font-medium">${member.daily_rate}/day</span>
+                      <span className="font-medium">{formatMoney(Number(member.daily_rate) || 0)}/day</span>
                     </div>
                   )}
                   {member.payment_type === 'monthly' && member.monthly_salary && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Monthly Salary:</span>
-                      <span className="font-medium">${member.monthly_salary.toLocaleString()}/mo</span>
+                      <span className="font-medium">{formatMoney(Number(member.monthly_salary) || 0)}/mo</span>
                     </div>
                   )}
                   {!member.payment_type && (

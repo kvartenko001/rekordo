@@ -34,14 +34,22 @@ const clientSchema = z.object({
 
 type ClientFormData = z.infer<typeof clientSchema>;
 
+/** A client row as stored; passing one switches the form to editing. */
+export type ClientRow = Record<string, unknown> & { id: number; name: string };
+
 interface CreateClientFormProps {
   onSuccess: () => void;
+  client?: ClientRow;
 }
 
-export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
-  const [interests, setInterests] = useState<string[]>([]);
-  const [hobbies, setHobbies] = useState<string[]>([]);
-  const [tags, setTags] = useState<string[]>([]);
+const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+
+export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
+  const editing = !!client;
+  const [interests, setInterests] = useState<string[]>(arr(client?.interests));
+  const [hobbies, setHobbies] = useState<string[]>(arr(client?.hobbies));
+  const [tags, setTags] = useState<string[]>(arr(client?.tags));
   const [newInterest, setNewInterest] = useState("");
   const [newHobby, setNewHobby] = useState("");
   const [newTag, setNewTag] = useState("");
@@ -49,7 +57,13 @@ export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
 
   const form = useForm<ClientFormData>({
     resolver: zodResolver(clientSchema),
-    defaultValues: {
+    defaultValues: client ? {
+      name: str(client.name), phone: str(client.phone), email: str(client.email), customerId: str(client.customer_id),
+      messengerApp: str(client.messenger_app), messengerUsername: str(client.messenger_username), occupation: str(client.occupation),
+      workPreferences: str(client.work_preferences), favoriteCoffee: str(client.favorite_coffee), favoriteWater: str(client.favorite_water),
+      communicationLanguage: str(client.communication_language) || "English", city: str(client.city), nationality: str(client.nationality),
+      dateOfBirth: str(client.date_of_birth), gender: str(client.gender), notes: str(client.notes),
+    } : {
       communicationLanguage: "English",
     },
   });
@@ -93,7 +107,7 @@ export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
 
       // Generate customer ID if not provided
       let customerId = data.customerId;
-      if (!customerId) {
+      if (!customerId && !editing) {
         // Get the next available customer ID
         const { count } = await supabase
           .from('clients')
@@ -124,15 +138,15 @@ export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
         tags: tags.length > 0 ? tags : [],
       };
 
-      const { error } = await supabase
-        .from('clients')
-        .insert(clientData as any);
+      const { error } = editing
+        ? await supabase.from('clients').update(clientData as any).eq('id', client!.id)
+        : await supabase.from('clients').insert(clientData as any);
 
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Client created successfully",
+        title: editing ? "Client updated" : "Client created",
+        description: data.name,
       });
 
       onSuccess();
@@ -140,7 +154,7 @@ export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
       console.error('Error creating client:', error);
       toast({
         title: "Error",
-        description: "Failed to create client",
+        description: editing ? "Failed to save the client" : "Failed to create client",
         variant: "destructive",
       });
     } finally {
@@ -572,7 +586,7 @@ export function CreateClientForm({ onSuccess }: CreateClientFormProps) {
             Reset Form
           </Button>
           <Button type="submit" disabled={loading} className="bg-accent text-accent-foreground hover:bg-accent/90">
-            {loading ? "Creating..." : "Create Client"}
+            {loading ? "Saving..." : editing ? "Save changes" : "Create Client"}
           </Button>
         </div>
       </form>

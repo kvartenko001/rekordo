@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { formatMoney } from "@/shared/lib/money";
 import { Upload, X, Image, Video } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
@@ -7,6 +8,7 @@ import { Textarea } from '@/shared/ui/textarea';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { supabase } from '@/shared/api/supabase/client';
+import { orgFilePath } from '@/shared/api/org';
 import { toast } from 'sonner';
 
 interface CreateServiceDialogProps {
@@ -93,6 +95,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
   const [useTemplate, setUseTemplate] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     name: '',
     category: '',
@@ -202,6 +205,15 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
       const initialCost = materialsTotal + operationalNum + workersNum;
       const profit = (isFinite(priceNum) ? priceNum : 0) - initialCost;
 
+      // Step-by-step photos and videos go to the studio's service-photos folder.
+      const media: { url: string; type: string; name: string }[] = [];
+      for (const file of uploadedFiles) {
+        const path = await orgFilePath(`services/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`);
+        const up = await supabase.storage.from('service-photos').upload(path, file, { contentType: file.type });
+        if (up.error) throw up.error;
+        media.push({ url: supabase.storage.from('service-photos').getPublicUrl(path).data.publicUrl, type: file.type, name: file.name });
+      }
+
       const serviceData = {
         name: formData.name,
         category: formData.category,
@@ -215,7 +227,8 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
           overhead: operationalNum,
           labor_cost: workersNum,
           total_cost: initialCost,
-          profit_margin: profit
+          profit_margin: profit,
+          media,
         }
       };
 
@@ -241,6 +254,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
         step_instructions: ''
       });
       setMaterials([]);
+      setUploadedFiles([]);
       setNewMaterial({ name: '', quantity: '', unit_cost: '' });
       setSelectedTemplate('');
       setUseTemplate(false);
@@ -287,7 +301,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
                 <SelectContent>
                   {predefinedServices.map((service) => (
                     <SelectItem key={service.name} value={service.name}>
-                      {service.name} - ${service.price} ({service.duration_min}min)
+                      {service.name} - {formatMoney(Number(service.price) || 0)} ({service.duration_min}min)
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -329,7 +343,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="price">Price ($) *</Label>
+              <Label htmlFor="price">Price *</Label>
               <Input
                 id="price"
                 type="number"
@@ -361,7 +375,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
               <div className="flex items-center justify-between">
                 <h4 className="font-medium">Materials Used</h4>
                 <span className="text-sm text-muted-foreground">
-                  Total: ${calculateMaterialsCost().toFixed(2)}
+                  Total: {formatMoney(Number(calculateMaterialsCost()) || 0)}
                 </span>
               </div>
               
@@ -397,11 +411,11 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
                       <div className="flex-1">
                         <span className="font-medium">{material.name}</span>
                         <span className="text-sm text-muted-foreground ml-2">
-                          {material.quantity} × ${parseFloat(material.unit_cost).toFixed(2)}
+                          {material.quantity} × {formatMoney(Number(parseFloat(material.unit_cost)) || 0)}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-medium">${material.total_cost.toFixed(2)}</span>
+                        <span className="font-medium">{formatMoney(Number(material.total_cost) || 0)}</span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -420,7 +434,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
             {/* Other Costs */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="operational_cost">Operational Cost ($)</Label>
+                <Label htmlFor="operational_cost">Operational Cost</Label>
                 <Input
                   id="operational_cost"
                   type="number"
@@ -431,7 +445,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
                 />
               </div>
               <div>
-                <Label htmlFor="workers_payment">Workers Payment ($)</Label>
+                <Label htmlFor="workers_payment">Workers Payment</Label>
                 <Input
                   id="workers_payment"
                   type="number"
@@ -447,23 +461,23 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
             <div className="bg-muted p-4 rounded-lg space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Materials Cost:</span>
-                <span>${calculateMaterialsCost().toFixed(2)}</span>
+                <span>{formatMoney(Number(calculateMaterialsCost()) || 0)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span>Operational Cost:</span>
-                <span>${(parseFloat(formData.operational_cost) || 0).toFixed(2)}</span>
+                <span>{formatMoney(Number((parseFloat(formData.operational_cost) || 0)) || 0)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span>Workers Payment:</span>
-                <span>${(parseFloat(formData.workers_payment) || 0).toFixed(2)}</span>
+                <span>{formatMoney(Number((parseFloat(formData.workers_payment) || 0)) || 0)}</span>
               </div>
               <div className="border-t pt-2 flex justify-between font-medium">
                 <span>Total Initial Cost:</span>
-                <span>${calculateInitialCost().toFixed(2)}</span>
+                <span>{formatMoney(Number(calculateInitialCost()) || 0)}</span>
               </div>
               <div className="flex justify-between font-medium text-primary">
                 <span>Profit Margin:</span>
-                <span>${calculateMargin().toFixed(2)}</span>
+                <span>{formatMoney(Number(calculateMargin()) || 0)}</span>
               </div>
             </div>
           </div>
@@ -500,6 +514,7 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
                     Upload step-by-step photos or videos
                   </p>
                   <input
+                    ref={fileInput}
                     type="file"
                     multiple
                     accept="image/*,video/*"
@@ -510,12 +525,10 @@ export function CreateServiceDialog({ open, onOpenChange, onServiceCreated }: Cr
                     className="hidden"
                     id="media-files"
                   />
-                  <label htmlFor="media-files">
-                    <Button type="button" variant="outline" className="gap-2">
-                      <Upload className="h-4 w-4" />
-                      Choose Files
-                    </Button>
-                  </label>
+                  <Button type="button" variant="outline" className="gap-2" onClick={() => fileInput.current?.click()}>
+                    <Upload className="h-4 w-4" />
+                    Choose Files
+                  </Button>
                 </div>
               </div>
 
