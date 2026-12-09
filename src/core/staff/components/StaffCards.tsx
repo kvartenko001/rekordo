@@ -1,71 +1,54 @@
-import { cn } from "@/shared/lib/utils";
-import { formatMoney } from "@/shared/lib/money";
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
-import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Separator } from "@/shared/ui/separator";
-import { Calendar, Mail, MapPin, Phone, User, Eye, Pencil, DollarSign } from "lucide-react";
+import { Crown, MessageCircle, Pencil, Phone, CarFront, Clock3, Moon } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
+import { formatMoney, currentLocaleTag } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { orderStaff, isOwnerStaff } from "@/core/staff/lib/order";
-import { Crown } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
 import { StaffProfileDialog } from "@/core/staff/components/StaffProfileDialog";
 import { EditStaffDialog } from "@/core/staff/components/EditStaffDialog";
+import { Plate } from "@/modules/appointments/components/BookingCard";
+import { monthName, payTermsLabel, usePayroll, jobTeam, type PayStaff } from "@/modules/payroll/lib/pay";
 
-interface StaffMember {
-  id: number;
-  staff_code?: string | null;
-  name: string;
-  email: string | null;
-  phone: string | null;
-  role: string;
-  id_number: string | null;
-  job_position: string | null;
-  skills: string[] | null;
-  date_of_employment: string | null;
-  address: string | null;
-  personality_traits_positive: string[] | null;
-  personality_traits_negative: string[] | null;
-  ambitions: string | null;
-  admin_comments: string | null;
-  profile_photo: string | null;
-  hourly_rate: number | null;
-  daily_rate: number | null;
-  monthly_salary: number | null;
-  payment_type: string | null;
-  created_at: string;
+type StaffMember = PayStaff & Record<string, unknown>;
+
+interface NextJob {
+  id: number; start_time: string; end_time: string; staff_id: number | null; service_type: string | null;
+  vehicles: { brand: string; model: string; license_plate: string | null } | null;
+  appointment_staff: { staff_id: number }[] | null;
 }
 
-interface StaffCardsProps {
-  refreshTrigger: number;
-}
+interface StaffCardsProps { refreshTrigger: number }
 
+/** Staff cards in the landing's style: who's on shift, this month in numbers, six months of pay, the next car. */
 export function StaffCards({ refreshTrigger }: StaffCardsProps) {
-  const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
+  const now = new Date();
+  const from = useMemo(() => new Date(now.getFullYear(), now.getMonth() - 5, 1), [now.getFullYear(), now.getMonth()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const to = useMemo(() => new Date(now.getFullYear(), now.getMonth() + 1, 1), [now.getFullYear(), now.getMonth()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const payroll = usePayroll(from, to);
+  useEffect(() => { if (refreshTrigger) payroll.refetch(); }, [refreshTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
+  const staff = useMemo(() => orderStaff((payroll.data?.staff ?? []) as StaffMember[]), [payroll.data]);
+
+  const upcoming = useQuery({
+    queryKey: ["staff-next-jobs"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.from("appointments")
+        .select("id, start_time, end_time, staff_id, service_type, vehicles(brand, model, license_plate), appointment_staff(staff_id)")
+        .gte("end_time", new Date().toISOString())
+        .not("status", "in", "(cancelled,canceled,no_show,completed)")
+        .order("start_time").limit(200);
+      return (data ?? []) as unknown as NextJob[];
+    },
+  });
+
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
-  const fetchStaff = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('staff')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      setStaff(orderStaff((data as unknown as StaffMember[]) || []));
-    } catch (error) {
-      console.error('Error fetching staff:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStaff();
-  }, [refreshTrigger]);
 
   // Other screens link here with ?open=<staff id> to show that person's card.
   const [params, setParams] = useSearchParams();
@@ -78,174 +61,153 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [staff, params]);
 
-  if (loading) {
-    return <div className="text-center py-8">Loading staff...</div>;
-  }
+  if (payroll.isLoading) return <div className="py-8 text-center text-muted-foreground">{t("common.loading")}</div>;
+  if (staff.length === 0) return <div className="py-8 text-center text-muted-foreground">{t("staffList.empty")}</div>;
 
-  if (staff.length === 0) {
-    return (
-      <div className="text-center py-8">
-        <p className="text-muted-foreground">No staff members found. Add your first employee to get started.</p>
-      </div>
-    );
-  }
+  const y = now.getFullYear(), m = now.getMonth() + 1;
+  const today = now.toISOString().slice(0, 10);
+  const hhmm = now.toTimeString().slice(0, 5);
+  const last6 = Array.from({ length: 6 }, (_, i) => { const d = new Date(y, m - 6 + i, 1); return { y: d.getFullYear(), m: d.getMonth() + 1 }; });
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {staff.map((member) => (
-          <Card
-            key={member.id}
-            className={cn("hover:shadow-lg transition-shadow group", isOwnerStaff(member) && "border-accent/70")}
-            style={isOwnerStaff(member) ? { boxShadow: "0 0 0 1px hsl(var(--accent) / .5), 0 0 28px -10px hsl(var(--accent))" } : undefined}
-          >
-            <CardHeader className="pb-4">
-              <div className="flex items-center space-x-4">
-                <Avatar className="h-14 w-14 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
-                  <AvatarImage src={member.profile_photo || undefined} className="object-cover" />
-                  <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
-                    {member.name.split(' ').map(n => n[0]).join('')}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <CardTitle className="text-lg truncate flex items-center gap-2">
-                    {member.name}
-                    {isOwnerStaff(member) && <Crown className="h-4 w-4 shrink-0 text-accent" aria-label="Owner" />}
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">{member.job_position || 'No position assigned'}</p>
-                </div>
-                <Button 
-                  variant="ghost" 
-                  size="icon"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={() => setEditingStaff(member)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardHeader>
-            
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <User className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-mono">№ {member.staff_code || '—'}</span>
-              </div>
-              
-              {member.phone && (
-                <div className="flex items-center space-x-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">{member.phone}</span>
-                </div>
-              )}
-              
-              {member.email && (
-                <div className="flex items-center space-x-2">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm truncate">{member.email}</span>
-                </div>
-              )}
-              
-              {member.date_of_employment && (
-                <div className="flex items-center space-x-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">Started {new Date(member.date_of_employment).toLocaleDateString()}</span>
-                </div>
-              )}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {staff.map((p) => {
+          const owner = isOwnerStaff(p);
+          const month = payroll.pay(p, y, m);
+          const history = last6.map((x) => payroll.pay(p, x.y, x.m).total);
+          const maxH = Math.max(1, ...history);
+          const shiftToday = (payroll.data?.shifts ?? []).find((s) => s.staff_id === p.id && s.shift_date === today);
+          const onShift = !!shiftToday && shiftToday.start_time.slice(0, 5) <= hhmm && hhmm <= shiftToday.end_time.slice(0, 5);
+          const next = (upcoming.data ?? []).find((j) => jobTeam(j).includes(p.id));
+          const digits = (p.phone ?? "").replace(/[^\d]/g, "");
+          const initials = p.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+          const skills = (p.skills as string[] | null) ?? [];
 
-              {member.skills && member.skills.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium mb-2">Skills:</p>
-                  <div className="flex flex-wrap gap-1">
-                    {member.skills.slice(0, 3).map((skill, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {skill}
-                      </Badge>
-                    ))}
-                    {member.skills.length > 3 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{member.skills.length - 3} more
-                      </Badge>
-                    )}
+          return (
+            <div key={p.id} role="button" tabIndex={0}
+              onClick={() => setSelectedStaff(p)} onKeyDown={(e) => e.key === "Enter" && setSelectedStaff(p)}
+              className={cn("group grid cursor-pointer gap-4 rounded-[22px] border bg-card p-5 text-left transition-colors hover:border-foreground/30",
+                owner && "border-accent/60")}
+              style={owner ? { boxShadow: "0 0 0 1px hsl(var(--accent) / .35), 0 0 32px -14px hsl(var(--accent))" } : undefined}>
+
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5">
+                <div className="relative">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage src={p.profile_photo || undefined} className="object-cover" />
+                    <AvatarFallback className="text-sm font-semibold">{initials}</AvatarFallback>
+                  </Avatar>
+                  <span title={onShift ? t("staffList.onShift") : t("staffList.offShift")}
+                    className={cn("absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card", onShift ? "bg-accent" : "bg-muted-foreground/40")} />
+                </div>
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 truncate text-lg font-extrabold leading-tight">
+                    <span className="truncate">{p.name}</span>
+                    {owner && <Crown className="h-4 w-4 shrink-0 text-accent" aria-label={t("role.owner")} />}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {p.job_position || p.position || t(`role.${(p.role || "staff").toLowerCase()}`, { defaultValue: p.role ?? "" })}
+                  </p>
+                </div>
+                <span className="rounded-md border px-2 py-1 font-mono text-[11px] text-muted-foreground">№ {p.staff_code || "—"}</span>
+              </div>
+
+              <div className="grid grid-cols-[1fr_1fr_1.5fr] gap-2">
+                <Kpi label={t("pay.shifts")} value={String(month.shifts.length)} />
+                <Kpi label={t("pay.hours")} value={String(Math.round(month.hours))} />
+                <Kpi label={t("staffList.earned")} value={formatMoney(month.total, undefined, 0)} />
+              </div>
+
+              <div>
+                <div className="flex h-16 items-end gap-1.5">
+                  {history.map((v, i) => (
+                    <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                      <i className={cn("block w-full rounded-t-[5px] rounded-b-[2px]", i === 5 ? "bg-gradient-to-t from-accent/30 to-accent" : "bg-gradient-to-t from-accent/10 to-accent/45")}
+                        style={{ height: `${Math.max(4, (v / maxH) * 100)}%` }} title={formatMoney(v, undefined, 0)} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-1 flex gap-1.5">
+                  {last6.map((x) => <span key={`${x.y}-${x.m}`} className="flex-1 text-center font-mono text-[9.5px] uppercase text-muted-foreground">{monthName(x.y, x.m, "short").replace(".", "")}</span>)}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11.5px] font-semibold text-accent">{payTermsLabel(p, payroll.terms, t)}</span>
+                {skills.slice(0, 2).map((s) => <span key={s} className="rounded-full border px-2.5 py-1 text-[11.5px] font-medium">{s}</span>)}
+                {skills.length > 2 && <span className="rounded-full border px-2.5 py-1 text-[11.5px] text-muted-foreground">+{skills.length - 2}</span>}
+              </div>
+
+              {onShift || next ? (
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3">
+                  <i className="grid h-8 w-8 place-items-center rounded-[10px] bg-accent text-accent-foreground">
+                    {next ? <CarFront className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}
+                  </i>
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+                      <span className="truncate">{next ? (next.vehicles ? `${next.vehicles.brand} ${next.vehicles.model}` : next.service_type) : t("staffList.onShift")}</span>
+                      {next?.vehicles?.license_plate && <Plate className="text-[10px]">{next.vehicles.license_plate}</Plate>}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {next
+                        ? `${new Date(next.start_time) <= now ? t("staffList.workingNow") : t("staffList.nextCar")} · ${new Date(next.start_time).toLocaleString(currentLocaleTag(), { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`
+                        : `${shiftToday!.start_time.slice(0, 5)}–${shiftToday!.end_time.slice(0, 5)}`}
+                    </p>
                   </div>
                 </div>
+              ) : (
+                <div className="flex items-center gap-2.5 rounded-[14px] border border-dashed px-3.5 py-3 text-xs text-muted-foreground">
+                  <Moon className="h-4 w-4" />{t("staffList.noJobs")}
+                </div>
               )}
 
-              {/* Salary Information */}
-              <div className="bg-muted/50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Compensation</span>
-                </div>
-                <div className="grid grid-cols-1 gap-1 text-sm">
-                  {member.payment_type === 'hourly' && member.hourly_rate && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Hourly Rate:</span>
-                      <span className="font-medium">{formatMoney(Number(member.hourly_rate) || 0)}/hr</span>
-                    </div>
-                  )}
-                  {member.payment_type === 'daily' && member.daily_rate && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Daily Rate:</span>
-                      <span className="font-medium">{formatMoney(Number(member.daily_rate) || 0)}/day</span>
-                    </div>
-                  )}
-                  {member.payment_type === 'monthly' && member.monthly_salary && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Monthly Salary:</span>
-                      <span className="font-medium">{formatMoney(Number(member.monthly_salary) || 0)}/mo</span>
-                    </div>
-                  )}
-                  {!member.payment_type && (
-                    <span className="text-muted-foreground italic">Not configured</span>
-                  )}
-                </div>
-              </div>
-
-              <Separator />
-              
-              <div className="flex gap-2">
-                <Button 
-                  variant="outline" 
-                  className="flex-1"
-                  onClick={() => setSelectedStaff(member)}
-                >
-                  <Eye className="h-4 w-4 mr-2" />
-                  View
+              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                {digits && (
+                  <>
+                    <Button asChild size="icon" variant="outline" className="h-9 w-9 rounded-full" title={t("bk.call", { defaultValue: "Call" })}>
+                      <a href={`tel:+${digits}`}><Phone className="h-4 w-4" /></a>
+                    </Button>
+                    <Button asChild size="icon" variant="outline" className="h-9 w-9 rounded-full" title="WhatsApp">
+                      <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a>
+                    </Button>
+                  </>
+                )}
+                <Button size="icon" variant="ghost" className="h-9 w-9 rounded-full" onClick={() => setEditingStaff(p)} title={t("common.edit")}>
+                  <Pencil className="h-4 w-4" />
                 </Button>
-                <Button 
-                  variant="default" 
-                  className="flex-1"
-                  onClick={() => setEditingStaff(member)}
-                >
-                  <Pencil className="h-4 w-4 mr-2" />
-                  Edit
-                </Button>
+                <Button size="sm" className="ml-auto rounded-full" onClick={() => setSelectedStaff(p)}>{t("staffList.open")}</Button>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       {selectedStaff && (
         <StaffProfileDialog
-          staff={selectedStaff}
+          staff={selectedStaff as never}
           open={!!selectedStaff}
           onOpenChange={() => setSelectedStaff(null)}
-          onStaffUpdated={fetchStaff}
+          onStaffUpdated={() => payroll.refetch()}
         />
       )}
 
       {editingStaff && (
         <EditStaffDialog
-          staff={editingStaff}
+          staff={editingStaff as never}
           open={!!editingStaff}
           onOpenChange={() => setEditingStaff(null)}
-          onSuccess={() => {
-            fetchStaff();
-            setEditingStaff(null);
-          }}
+          onSuccess={() => { payroll.refetch(); setEditingStaff(null); }}
         />
       )}
     </>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-[14px] border bg-muted/30 px-3 py-2.5">
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 whitespace-nowrap font-mono text-base font-semibold leading-none tabular-nums tracking-tight">{value}</p>
+    </div>
   );
 }

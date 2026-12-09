@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { currentLocaleTag } from "@/shared/lib/money";
+import { payTermsLabel, usePayTerms, type PayStaff } from "@/modules/payroll/lib/pay";
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -40,6 +43,8 @@ interface StaffTableProps {
 }
 
 export function StaffTable({ refreshTrigger }: StaffTableProps) {
+  const { t } = useTranslation();
+  const terms = usePayTerms();
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
@@ -65,13 +70,13 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
   }, [refreshTrigger]);
 
   if (loading) {
-    return <div className="text-center py-8">Loading staff...</div>;
+    return <div className="text-center py-8 text-muted-foreground">{t("common.loading")}</div>;
   }
 
   if (staff.length === 0) {
     return (
       <div className="text-center py-8">
-        <p className="text-muted-foreground">No staff members found. Add your first employee to get started.</p>
+        <p className="text-muted-foreground">{t("staffList.empty")}</p>
       </div>
     );
   }
@@ -82,27 +87,28 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead>{t("staffList.name")}</TableHead>
               <TableHead>№</TableHead>
-              <TableHead>Position</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>Employment Date</TableHead>
-              <TableHead>Skills</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>{t("staffList.position")}</TableHead>
+              <TableHead>{t("staffList.contact")}</TableHead>
+              <TableHead>{t("nav.salary")}</TableHead>
+              <TableHead>{t("staffCard.since")}</TableHead>
+              <TableHead>{t("staffCard.skills")}</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
             {staff.map((member) => (
-              <TableRow key={member.id}>
+              <TableRow key={member.id} className="cursor-pointer" onClick={() => setSelectedStaff(member)}>
                 <TableCell className="font-medium">
                   <span className="inline-flex items-center gap-1.5">
                     {member.name}
-                    {isOwnerStaff(member) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Owner" />}
+                    {isOwnerStaff(member) && <Crown className="h-3.5 w-3.5 text-accent" aria-label={t("role.owner")} />}
                   </span>
                 </TableCell>
                 <TableCell className="font-mono">{member.staff_code || '—'}</TableCell>
                 <TableCell>
-                  <Badge variant="outline">{member.job_position || 'No position'}</Badge>
+                  <Badge variant="outline">{member.job_position || '—'}</Badge>
                 </TableCell>
                 <TableCell>
                   <div className="space-y-1">
@@ -110,10 +116,11 @@ export function StaffTable({ refreshTrigger }: StaffTableProps) {
                     {member.email && <div className="text-sm text-muted-foreground">{member.email}</div>}
                   </div>
                 </TableCell>
+                <TableCell className="text-sm whitespace-nowrap">{payTermsLabel(member as PayStaff, terms, t)}</TableCell>
                 <TableCell>
-                  {member.date_of_employment 
-                    ? new Date(member.date_of_employment).toLocaleDateString()
-                    : 'N/A'
+                  {member.date_of_employment
+                    ? new Date(member.date_of_employment).toLocaleDateString(currentLocaleTag())
+                    : '—'
                   }
                 </TableCell>
                 <TableCell>

@@ -1,3 +1,7 @@
+import { usePayTerms } from "@/modules/payroll/lib/pay";
+import { useSaveOrgSection } from "@/shared/api/orgSettings";
+import { currentLocaleTag } from "@/shared/lib/money";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -117,6 +121,14 @@ const availableSkills = [
 const userRoles = ["Owner", "Manager", "Staff"];
 
 export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditStaffDialogProps) {
+  const { t } = useTranslation();
+  const payTerms = usePayTerms();
+  const saveTerms = useSaveOrgSection();
+  const [percent, setPercent] = useState("");
+  useEffect(() => {
+    if (open) { const v = payTerms[String(staff.id)]?.percent; setPercent(v ? String(v) : ""); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, staff.id]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [positiveTraits, setPositiveTraits] = useState<string[]>([]);
@@ -236,18 +248,22 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         .eq('id', staff.id);
 
       if (error) throw error;
+      const pct = Math.max(0, Math.min(100, Number(percent.replace(",", ".")) || 0));
+      if (pct !== Number(payTerms[String(staff.id)]?.percent ?? 0)) {
+        await saveTerms.mutateAsync({ key: "pay_terms", value: { [String(staff.id)]: { percent: pct } } });
+      }
 
       toast({
-        title: "Success",
-        description: "Employee updated successfully",
+        title: t("sf.saved"),
+        description: undefined,
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update employee",
+        title: t("pay.saveFailed"),
+        description: error.message || t("pay.saveFailed"),
         variant: "destructive",
       });
     } finally {
@@ -259,7 +275,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Employee</DialogTitle>
+          <DialogTitle>{t("sf.editTitle")}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -279,7 +295,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>{t("sf.fullName")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -293,7 +309,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="id_number"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ID / passport</FormLabel>
+                    <FormLabel>{t("staffCard.idDocument")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -322,17 +338,17 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="job_position"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Job Position</FormLabel>
+                    <FormLabel>{t("staffList.position")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select position" />
+                          <SelectValue placeholder={t("sf.positionPh")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {jobPositions.map((position) => (
                           <SelectItem key={position} value={position}>
-                            {position}
+                            {t(`pos.${position}`, { defaultValue: position })}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -347,17 +363,17 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>User Role</FormLabel>
+                    <FormLabel>{t("sf.role")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select role" />
+                          <SelectValue placeholder={t("sf.rolePh")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {userRoles.map((role) => (
                           <SelectItem key={role} value={role}>
-                            {role}
+                            {t(`role.${role.toLowerCase()}`, { defaultValue: role })}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -374,7 +390,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
+                    <FormLabel>{t("staffCard.phone")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -388,7 +404,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email (Optional)</FormLabel>
+                    <FormLabel>{t("sf.email")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="email" />
                     </FormControl>
@@ -403,7 +419,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
               name="date_of_employment"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Date of Employment</FormLabel>
+                  <FormLabel>{t("staffCard.since")}</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -415,9 +431,9 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                           )}
                         >
                           {field.value ? (
-                            format(field.value, "PPP")
+                            field.value.toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "long", year: "numeric" })
                           ) : (
-                            <span>Pick a date</span>
+                            <span>{t("sf.pickDate")}</span>
                           )}
                           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
@@ -443,7 +459,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
               name="address"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Address (Optional)</FormLabel>
+                  <FormLabel>{t("sf.address")}</FormLabel>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -454,24 +470,25 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
 
             {/* Compensation Section */}
             <div className="space-y-4 p-4 bg-muted/30 rounded-lg border">
-              <h3 className="text-sm font-semibold">Compensation Settings</h3>
+              <h3 className="text-sm font-semibold">{t("nav.salary")}</h3>
               
               <FormField
                 control={form.control}
                 name="payment_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payment Type</FormLabel>
+                    <FormLabel>{t("sf.payType")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select payment type" />
+                          <SelectValue placeholder={t("sf.payType")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="hourly">Hourly Rate</SelectItem>
-                        <SelectItem value="daily">Daily Rate (per shift)</SelectItem>
-                        <SelectItem value="monthly">Monthly Salary</SelectItem>
+                        
+                        <SelectItem value="hourly">{t("pay.type.hourly")}</SelectItem>
+                        <SelectItem value="daily">{t("pay.type.daily")}</SelectItem>
+                        <SelectItem value="monthly">{t("pay.type.monthly")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -485,7 +502,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                   name="hourly_rate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hourly Rate</FormLabel>
+                      <FormLabel>{t("pay.type.hourly")}</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="25.00" />
                       </FormControl>
@@ -501,7 +518,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                   name="daily_rate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Daily Rate</FormLabel>
+                      <FormLabel>{t("pay.type.daily")}</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="200.00" />
                       </FormControl>
@@ -517,7 +534,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                   name="monthly_salary"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Monthly Salary</FormLabel>
+                      <FormLabel>{t("pay.type.monthly")}</FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.01" placeholder="5000.00" />
                       </FormControl>
@@ -526,15 +543,22 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                   )}
                 />
               )}
+              <div className="space-y-2">
+                <FormLabel>{t("pay.percentTitle")}</FormLabel>
+                <div className="flex items-center gap-2">
+                  <Input value={percent} onChange={(e) => setPercent(e.target.value)} inputMode="decimal" placeholder="0" className="w-24 font-mono" />
+                  <span className="text-sm text-muted-foreground">{t("pay.percentHint")}</span>
+                </div>
+              </div>
             </div>
 
             {/* Skills Section */}
             <div className="space-y-3">
-              <FormLabel>Skills</FormLabel>
+              <FormLabel>{t("staffCard.skills")}</FormLabel>
               <div className="flex gap-2">
                 <Select value={currentSkill} onValueChange={setCurrentSkill}>
                   <SelectTrigger className="flex-1">
-                    <SelectValue placeholder="Select a skill" />
+                    <SelectValue placeholder={t("sf.skillPh")} />
                   </SelectTrigger>
                   <SelectContent>
                     {availableSkills.filter(skill => !selectedSkills.includes(skill)).map((skill) => (
@@ -560,12 +584,12 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
 
             {/* Personality Traits - Positive */}
             <div className="space-y-3">
-              <FormLabel>Positive Personality Traits</FormLabel>
+              <FormLabel>{t("staffCard.strengths")}</FormLabel>
               <div className="flex gap-2">
                 <Input
                   value={currentPositiveTrait}
                   onChange={(e) => setCurrentPositiveTrait(e.target.value)}
-                  placeholder="Enter positive trait"
+                  placeholder={t("sf.traitPh")}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addPositiveTrait())}
                 />
                 <Button type="button" onClick={addPositiveTrait} disabled={!currentPositiveTrait}>
@@ -584,12 +608,12 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
 
             {/* Personality Traits - Negative */}
             <div className="space-y-3">
-              <FormLabel>Areas for Improvement</FormLabel>
+              <FormLabel>{t("staffCard.toImprove")}</FormLabel>
               <div className="flex gap-2">
                 <Input
                   value={currentNegativeTrait}
                   onChange={(e) => setCurrentNegativeTrait(e.target.value)}
-                  placeholder="Enter area for improvement"
+                  placeholder={t("sf.improvePh")}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addNegativeTrait())}
                 />
                 <Button type="button" onClick={addNegativeTrait} disabled={!currentNegativeTrait}>
@@ -611,9 +635,9 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
               name="ambitions"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Ambitions (Optional)</FormLabel>
+                  <FormLabel>{t("sf.ambitions")}</FormLabel>
                   <FormControl>
-                    <Textarea {...field} placeholder="Employee's career goals and ambitions" />
+                    <Textarea {...field} placeholder={t("sf.ambitionsPh")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -625,9 +649,9 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
               name="admin_comments"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Admin Comments (Optional)</FormLabel>
+                  <FormLabel>{t("sf.adminComments")}</FormLabel>
                   <FormControl>
-                    <Textarea {...field} placeholder="Private notes about the employee" />
+                    <Textarea {...field} placeholder={t("sf.notesPh")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -643,7 +667,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Changes"}
+                {isSubmitting ? t("sf.saving") : t("sf.save")}
               </Button>
             </div>
           </form>

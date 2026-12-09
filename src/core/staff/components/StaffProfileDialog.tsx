@@ -18,6 +18,8 @@ import { supabase } from "@/shared/api/supabase/client";
 import { InviteAccessButton } from "@/core/staff/components/InviteAccessButton";
 import { StaffDocumentsSection } from "@/core/staff/components/StaffDocumentsSection";
 import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
+import { StaffPayTab } from "@/core/staff/components/StaffPayTab";
+import { payTermsLabel, usePayTerms, type PayStaff } from "@/modules/payroll/lib/pay";
 
 interface StaffMember {
   id: number;
@@ -98,12 +100,14 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
           status,
           estimated_cost,
           actual_cost,
+          price,
           vehicle_id,
           clients!inner(name),
           vehicles(brand, model, license_plate),
-          services!inner(name)
+          services!inner(name),
+          appointment_staff!inner(staff_id)
         `)
-        .eq('staff_id', staff.id)
+        .eq('appointment_staff.staff_id', staff.id)
         .order('start_time', { ascending: false });
 
       if (error) throw error;
@@ -114,7 +118,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
         end_time: apt.end_time,
         status: apt.status,
         estimated_cost: apt.estimated_cost,
-        actual_cost: apt.actual_cost,
+        actual_cost: apt.actual_cost ?? (apt as { price?: number | null }).price ?? apt.estimated_cost,
         vehicle_id: apt.vehicle_id,
         client: {
           name: apt.clients.name
@@ -165,7 +169,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
 
   const { t } = useTranslation();
   const isOwner = (staff.role || "").toLowerCase() === "owner";
-  const revenue = appointments.reduce((sum, a) => sum + Number(a.actual_cost || 0), 0);
+  const revenue = appointments.filter((a) => a.status === "completed").reduce((sum, a) => sum + Number(a.actual_cost || 0), 0);
   const [hoursMonth, setHoursMonth] = useState<number | null>(null);
 
   useEffect(() => {
@@ -187,10 +191,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
       });
   }, [open, staff.id]);
 
-  const pay =
-    staff.payment_type === "monthly" && staff.monthly_salary ? `${formatMoney(staff.monthly_salary, undefined, 0)} / ${t("staffCard.month")}`
-    : staff.payment_type === "daily" && staff.daily_rate ? `${formatMoney(staff.daily_rate, undefined, 0)} / ${t("staffCard.shift")}`
-    : staff.hourly_rate ? `${formatMoney(staff.hourly_rate)} / ${t("staffCard.hour")}` : "—";
+  const terms = usePayTerms();
 
   const rows: [string, React.ReactNode][] = [
     [t("staffCard.number"), <span className="font-mono">{staff.staff_code || "—"}</span>],
@@ -198,7 +199,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
     [t("staffCard.email"), staff.email || "—"],
     [t("staffCard.address"), staff.address || "—"],
     [t("staffCard.since"), staff.date_of_employment ? new Date(staff.date_of_employment).toLocaleDateString(currentLocaleTag()) : "—"],
-    [t("staffCard.pay"), pay],
+    [t("staffCard.pay"), payTermsLabel(staff as PayStaff, terms, t)],
     [t("staffCard.idDocument"), staff.id_number || "—"],
   ];
 
@@ -225,7 +226,10 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                   {staff.staff_code && <Badge variant="outline" className="font-mono">№ {staff.staff_code}</Badge>}
                   {isOwner && <Badge className="gap-1 bg-accent text-accent-foreground"><Crown className="h-3 w-3" />{t("role.owner")}</Badge>}
                 </div>
-                <p className="text-muted-foreground">{staff.job_position}{staff.role && !isOwner ? ` · ${staff.role}` : ""}</p>
+                <p className="text-muted-foreground">
+                  {[staff.job_position, staff.role && !isOwner ? t(`role.${staff.role.toLowerCase()}`, { defaultValue: staff.role }) : null]
+                    .filter((x, i, a) => x && a.findIndex((y) => (y ?? "").toLowerCase() === (x ?? "").toLowerCase()) === i).join(" · ")}
+                </p>
               </div>
               <InviteAccessButton staffId={staff.id} defaultEmail={staff.email} />
             </div>
@@ -243,8 +247,9 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
         </div>
 
         <Tabs defaultValue="profile" className="mt-2">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="profile">{t("staffCard.tabProfile")}</TabsTrigger>
+            <TabsTrigger value="pay">{t("nav.salary")}</TabsTrigger>
             <TabsTrigger value="history">{t("staffCard.tabHistory")} ({appointments.length})</TabsTrigger>
             <TabsTrigger value="documents">{t("staffCard.tabDocuments")}</TabsTrigger>
           </TabsList>
@@ -328,6 +333,10 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                 ))}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="pay">
+            <StaffPayTab staff={staff} onNavigate={() => onOpenChange(false)} />
           </TabsContent>
 
           <TabsContent value="documents">

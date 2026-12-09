@@ -26,14 +26,14 @@ export default function StaffPage() {
         </div>
         <Button onClick={() => setIsCreateFormOpen(true)} className="w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
-          Add Employee
+          {t("staffList.add")}
         </Button>
       </div>
 
       <Tabs defaultValue="cards" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="cards" className="text-sm">Employee Cards</TabsTrigger>
-          <TabsTrigger value="table" className="text-sm">Employee Table</TabsTrigger>
+          <TabsTrigger value="cards" className="text-sm">{t("staffList.cards")}</TabsTrigger>
+          <TabsTrigger value="table" className="text-sm">{t("staffList.table")}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="cards" className="space-y-4">
