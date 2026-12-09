@@ -20,7 +20,7 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
   $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 CREATE SCHEMA storage;
 CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean);
-CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
+CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text, owner uuid DEFAULT auth.uid());
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public, auth, storage, extensions TO authenticated, anon;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated, anon;
@@ -265,6 +265,18 @@ ok(maxAfter.includes("canceled") && !maxAfter.includes("tomorrow"), "cancelling 
 await as(A, () => db.exec(`INSERT INTO appointments (client_id, service_id, staff_id, start_time, scheduled_date, status)
   SELECT id, ${washId}, ${annaId}, now() + interval '5 days', now() + interval '5 days', 'scheduled' FROM clients WHERE name='Jan de Vries'`));
 ok((await db.query(`SELECT 1 FROM appointment_staff a JOIN appointments p ON p.id=a.appointment_id WHERE p.staff_id=${annaId} AND a.staff_id=${annaId} AND p.status='scheduled' AND p.start_time > now() + interval '4 days'`)).rows.length === 1, "older screens picking one person still add them to the team");
+
+// ---------- absences: sick leave and days off ----------
+await as(S, () => db.exec(`INSERT INTO staff_absences (staff_id, kind, starts_on, ends_on, reason) VALUES (${maxId}, 'sick', current_date, current_date + 1, 'fever')`));
+ok((await as(A, () => db.query(`SELECT 1 FROM staff_absences WHERE staff_id=${maxId}`))).rows.length === 1, "an employee reports being sick and the owner sees it");
+ok(await as(S, () => fails(db.exec(`INSERT INTO staff_absences (staff_id, kind, starts_on, ends_on) VALUES (${annaId}, 'day_off', current_date, current_date)`))), "an employee cannot report someone else as absent");
+ok((await as(B, () => db.query(`SELECT 1 FROM staff_absences`))).rows.length === 0, "another studio does not see the absence");
+await as(A, () => db.exec(`INSERT INTO staff_absences (staff_id, kind, starts_on, ends_on) VALUES (${annaId}, 'vacation', current_date + 7, current_date + 9)`));
+ok((await as(S, () => db.query(`SELECT 1 FROM staff_absences`))).rows.length === 2, "everyone in the studio sees who is out");
+ok(await as(S, async () => { await db.exec(`UPDATE staff_absences SET status='canceled' WHERE staff_id=${annaId}`); return (await db.query(`SELECT status FROM staff_absences WHERE staff_id=${annaId}`)).rows[0].status === "active"; }), "an employee cannot cancel someone else's absence");
+await as(S, () => db.exec(`INSERT INTO storage.objects (bucket_id, name) VALUES ('absence-documents', '${orgA}/${maxId}/note.pdf')`));
+ok((await as(A, () => db.query(`SELECT 1 FROM storage.objects WHERE bucket_id='absence-documents'`))).rows.length === 1, "the owner can open the doctor's note");
+ok((await as(B, () => db.query(`SELECT 1 FROM storage.objects WHERE bucket_id='absence-documents'`))).rows.length === 0, "another studio cannot open the doctor's note");
 
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
