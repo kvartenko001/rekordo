@@ -278,5 +278,11 @@ await as(S, () => db.exec(`INSERT INTO storage.objects (bucket_id, name) VALUES 
 ok((await as(A, () => db.query(`SELECT 1 FROM storage.objects WHERE bucket_id='absence-documents'`))).rows.length === 1, "the owner can open the doctor's note");
 ok((await as(B, () => db.query(`SELECT 1 FROM storage.objects WHERE bucket_id='absence-documents'`))).rows.length === 0, "another studio cannot open the doctor's note");
 
+const absId = (await db.query(`SELECT id FROM staff_absences WHERE staff_id=${maxId}`)).rows[0].id;
+ok(await as(S, () => fails(db.exec(`INSERT INTO staff_absence_pay (absence_id, staff_id, day, mode) VALUES (${absId}, ${maxId}, current_date, 'full')`))), "an employee cannot decide pay for their own sick day");
+await as(A, () => db.exec(`INSERT INTO staff_absence_pay (absence_id, staff_id, day, mode, percent) VALUES (${absId}, ${maxId}, current_date, 'percent', 80)`));
+ok((await as(S, () => db.query(`SELECT percent FROM staff_absence_pay`))).rows.length === 1, "the owner decides the pay and the employee can see it");
+ok((await as(B, () => db.query(`SELECT 1 FROM staff_absence_pay`))).rows.length === 0, "another studio does not see pay decisions");
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

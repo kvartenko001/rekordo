@@ -84,7 +84,15 @@ export function StaffPayTab({ staff, onNavigate }: { staff: PayStaff; onNavigate
                 <button type="button" onClick={() => go(`staff=${staff.id}&month=${m.year}-${String(m.month).padStart(2, "0")}`)}
                   className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted/50">
                   <span className="font-medium">{monthName(m.year, m.month)} {m.year}</span>
-                  <span className="text-xs text-muted-foreground">{t("pay.monthLine", { shifts: m.shifts.length, hours: Math.round(m.hours) })}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    {t("pay.monthLine", { shifts: m.shifts.length, hours: Math.round(m.hours) })}
+                    {m.absent.length > 0 && (
+                      <span className={cn("rounded-full border px-1.5 py-0.5 text-[10px]", m.undecided ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300" : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300")}
+                        title={m.undecided ? t("pay.abs.open", { count: m.undecided }) : undefined}>
+                        {t("pay.abs.chip", { count: m.absent.length })}{m.undecided ? " · ?" : ""}
+                      </span>
+                    )}
+                  </span>
                   <span className="w-24 text-right font-mono tabular-nums">{m.total ? formatMoney(m.total, undefined, 0) : "—"}</span>
                   <span className="flex items-center gap-1.5">
                     <StatusPill status={m.total ? m.status ?? "pending" : null} />

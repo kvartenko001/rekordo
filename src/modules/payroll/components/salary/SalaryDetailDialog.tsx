@@ -12,6 +12,7 @@ import { useSaveOrgSection } from "@/shared/api/orgSettings";
 import { payoutKey } from "@/modules/payroll/lib/payouts";
 import { monthName, payTermsLabel, usePayroll, type PayStaff } from "@/modules/payroll/lib/pay";
 import { Plate } from "@/modules/appointments/components/BookingCard";
+import { MonthDays } from "@/modules/payroll/components/salary/MonthDays";
 
 interface SalaryDetailDialogProps {
   staff: PayStaff | null;
@@ -83,6 +84,12 @@ export function SalaryDetailDialog({ staff, month, year, isOpen, onClose, onStat
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground">{t("pay.total")}</p>
                 <p className="font-mono text-3xl font-semibold tabular-nums">{formatMoney(p.total)}</p>
+                {p.absent.length > 0 && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t("pay.abs.line", { count: p.absent.length, sum: `${p.absencePay >= 0 ? "+" : "−"}${formatMoney(Math.abs(p.absencePay), undefined, 0)}` })}
+                    {p.undecided > 0 && <span className="ml-1 text-amber-600 dark:text-amber-300">· {t("pay.abs.open", { count: p.undecided })}</span>}
+                  </p>
+                )}
               </div>
               <div className="flex gap-1.5">
                 <Button size="sm" variant={p.status === "paid_out" ? "outline" : "default"} disabled={save.isPending}
@@ -95,6 +102,8 @@ export function SalaryDetailDialog({ staff, month, year, isOpen, onClose, onStat
                 </Button>
               </div>
             </div>
+
+            <MonthDays staff={staff} p={p} year={year} month={month} />
 
             <div className="grid gap-4 md:grid-cols-2">
               <section className="rounded-xl border">

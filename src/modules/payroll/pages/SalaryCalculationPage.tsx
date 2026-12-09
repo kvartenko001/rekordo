@@ -145,6 +145,12 @@ export default function SalaryCalculationPage() {
                           {m.total > 0 && <i className={cn("h-1.5 w-1.5 rounded-full", m.status === "paid_out" ? "bg-accent" : "bg-amber-400")} />}
                         </span>
                         <span className="mt-0.5 block font-mono text-xs font-semibold tabular-nums">{m.total ? formatMoney(m.total, undefined, 0) : "—"}</span>
+                        {m.absent.length > 0 && (
+                          <span className={cn("mt-0.5 block truncate text-[9px]", m.undecided ? "text-amber-600 dark:text-amber-300" : "text-rose-500")}
+                            title={m.undecided ? t("pay.abs.open", { count: m.undecided }) : undefined}>
+                            {t("pay.abs.chip", { count: m.absent.length })}{m.undecided ? " · ?" : ""}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
