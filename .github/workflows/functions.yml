@@ -4,13 +4,14 @@
 #   AI_API_KEY             – the model's key: an Anthropic key (sk-ant-…, console.anthropic.com → API keys) runs Claude Haiku 5.5;
 #                            a free Google AI Studio key (AIza…, aistudio.google.com → Get API key) runs Gemini 3.5 Flash on Google's free tier;
 #                            an OpenRouter key (openrouter.ai → Keys) runs Gemini 2.5 Flash. Optional AI_MODEL secret overrides the model.
+# The same token also applies the database changes listed in supabase/apply_on_deploy.txt (each file is safe to run again).
 # Without these secrets the job explains what is missing and stops; the site deploy is not affected.
 name: Deploy Supabase functions
 
 on:
   push:
     branches: [main]
-    paths: ["supabase/functions/ai-agent/**", ".github/workflows/functions.yml"]
+    paths: ["supabase/functions/ai-agent/**", "supabase/migrations/**", "supabase/apply_on_deploy.txt", ".github/workflows/functions.yml"]
   workflow_dispatch:
 
 jobs:
@@ -33,6 +34,18 @@ jobs:
         if: env.SKIP != '1'
         with:
           version: latest
+      - name: Apply database changes
+        if: env.SKIP != '1'
+        run: |
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "Applying $f"
+            jq -Rs '{query: .}' "supabase/migrations/$f" > /tmp/q.json
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data @/tmp/q.json)
+            echo "HTTP $code"; head -c 600 /tmp/r.json; echo
+            [ "$code" -lt 300 ] || exit 1
+          done < supabase/apply_on_deploy.txt
       - name: Set the AI key
         if: env.SKIP != '1' && env.AI_API_KEY != ''
         run: |

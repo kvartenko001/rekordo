@@ -22,7 +22,8 @@ const ru = {
     "settings": "Настройки",
     "home": "Главная",
     "messages": "Сообщения клиентам",
-    "requests": "Онлайн-заявки"
+    "requests": "Онлайн-заявки",
+    "absences": "Отсутствия"
   },
   "status": {
     "readiness": {
@@ -66,7 +67,8 @@ const ru = {
     "copied": "Скопировано",
     "noData": "Нет данных",
     "edit": "Изменить",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "delete": "Удалить"
   },
   "period": {
     "today": "Сегодня",
@@ -1455,6 +1457,118 @@ const ru = {
     "title": "Напомнить клиенту о записи",
     "already": "Уже напоминали {{when}}",
     "done": "Напоминание для {{name}} отправлено и сохранено в чате"
+  },
+  "abs": {
+    "kind": {
+      "sick": "Болеет",
+      "emergency": "Экстренно",
+      "day_off": "Выходной",
+      "vacation": "Отпуск",
+      "other": "Другое"
+    },
+    "title": {
+      "sick": "Я заболел",
+      "emergency": "Экстренная ситуация",
+      "day_off": "Нужен выходной",
+      "vacation": "Отпуск",
+      "other": "Не смогу выйти"
+    },
+    "dialogHint": "Владелец сразу получит уведомление, а команда увидит это в календаре.",
+    "who": "Сотрудник",
+    "pickPerson": "Выберите сотрудника",
+    "from": "С",
+    "to": "По (включительно)",
+    "noteNeedsDates": "Справка прикреплена — укажите, по какой день она действует.",
+    "reason": "Причина",
+    "reasonOptional": "Комментарий (необязательно)",
+    "reasonHint": "Причину увидят владелец и команда. Опишите коротко и по делу.",
+    "reasonPh": {
+      "sick": "Например: температура, был у врача",
+      "emergency": "Например: авария на дороге, ребёнок заболел",
+      "day_off": "Например: переезд, приём в посольстве",
+      "vacation": "Например: согласовано с владельцем",
+      "other": "Что случилось?"
+    },
+    "note": "Справка от врача (Krankmeldung)",
+    "attach": "Прикрепить фото или PDF",
+    "noteHint": "Справку видят только владелец и менеджеры.",
+    "send": "Отправить",
+    "saved": "Отправлено",
+    "savedHint": "Владелец получил уведомление, команда видит это в календаре.",
+    "savedHintSick": "Владелец получил уведомление. Выздоравливайте!",
+    "notReadyTitle": "Нужно одно обновление базы",
+    "notReadyStaff": "Отсутствия заработают, когда владелец один раз обновит базу (раздел «Отсутствия»). Пока предупредите его лично.",
+    "notReadyOwner": "Для больничных и отсутствий нужна новая таблица в базе и закрытая папка для справок. Это делается один раз, около минуты.",
+    "setup1": "Нажмите «Скопировать SQL».",
+    "setup2": "Откройте редактор SQL в Supabase (кнопка рядом), вставьте текст.",
+    "setup3": "Нажмите Run и обновите эту страницу.",
+    "copySql": "Скопировать SQL",
+    "openSql": "Открыть Supabase",
+    "sqlCopied": "SQL скопирован",
+    "setupAuto": "Или добавьте секрет SUPABASE_ACCESS_TOKEN в GitHub — тогда такие обновления (и ИИ-ассистент) будут ставиться сами при каждом выпуске.",
+    "outTitle": "Не на работе",
+    "manage": "Распределить записи",
+    "cantCome": "Не сможете выйти?",
+    "cantComeHint": "Сообщите здесь: владелец получит уведомление и перераспределит ваши машины.",
+    "btn": {
+      "sick": "Я заболел",
+      "emergency": "Экстренно",
+      "dayOff": "Выходной"
+    },
+    "imBack": "Я выйду",
+    "canceled": "Отсутствие отменено",
+    "pageSubtitle": "Кто не выйдет на работу и что делать с его записями",
+    "add": "Добавить отсутствие",
+    "noneNow": "Сейчас все на месте. Если кто-то заболеет, он отметит это в «Моей смене», а вы получите уведомление.",
+    "recent": "Недавние",
+    "cancel": "Отменить отсутствие",
+    "affected": "Записи на эти дни",
+    "nothingToDo": "Записей на эти дни нет — ничего делать не нужно.",
+    "why": {
+      "keep": "Ассистент: замена не нужна — на машине остаётся {{names}}.",
+      "free": "Ассистент: передать {{name}} — свободен в это время.",
+      "nobody": "Ассистент: свободных мастеров нет — лучше предложить клиенту другое время.",
+      "experienced_one": "Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раз.",
+      "experienced_few": "Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раза.",
+      "experienced_many": "Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раз.",
+      "experienced_other": "Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раза."
+    },
+    "apply": "Применить",
+    "offerMove": "Предложить клиенту другое время",
+    "giveTo": "Передать: {{name}}",
+    "cancelBooking": "Отменить запись",
+    "askedClient": "Клиенту предложен перенос ({{when}}). Когда ответит — перенесите запись.",
+    "findingSlots": "Ищу свободное время…",
+    "noSlots": "В ближайшие 10 дней мест нет — допишите время сами.",
+    "cancelHint": "Запись станет «Отменена», сообщение сохранится в чате клиента.",
+    "cancelAndSend": "Отменить и отправить",
+    "moveSent": "Предложение отправлено клиенту",
+    "cancelSent": "Запись отменена, клиент предупреждён",
+    "openNote": "Справка",
+    "alertTitle": "Сотрудник не выйдет",
+    "alertLine": "{{name}}: {{kind}} · {{when}}",
+    "alertAction": "Открыть и распределить записи",
+    "msg": {
+      "yourCar": "вашим автомобилем",
+      "move": "Здравствуйте, {{name}}! Мастер, который должен был работать с {{car}} ({{service}}, {{when}}), к сожалению, не сможет выйти. Можем перенести запись: {{slots}}. Какое время вам удобно? Если хотите оставить прежнее — напишите, постараемся найти замену. {{studio}}",
+      "cancel": "Здравствуйте, {{name}}! К сожалению, нам придётся отменить запись {{service}} на {{when}}: мастер не сможет выйти. Приносим извинения! Напишите, когда вам удобно, — подберём новое время. {{studio}}"
+    },
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дня",
+    "days_many": "{{count}} дней",
+    "days_other": "{{count}} дня",
+    "hasJobs_one": "На эти дни у вас {{count}} запись — владелец передаст её коллегам или перенесёт.",
+    "hasJobs_few": "На эти дни у вас {{count}} записи — владелец передаст их коллегам или перенесёт.",
+    "hasJobs_many": "На эти дни у вас {{count}} записей — владелец передаст их коллегам или перенесёт.",
+    "hasJobs_other": "На эти дни у вас {{count}} записи — владелец передаст их коллегам или перенесёт.",
+    "applyAll_one": "Применить подсказку ({{count}})",
+    "applyAll_few": "Применить подсказки ({{count}})",
+    "applyAll_many": "Применить подсказки ({{count}})",
+    "applyAll_other": "Применить подсказки ({{count}})",
+    "applied_one": "Готово: {{count}} запись перераспределена",
+    "applied_few": "Готово: {{count}} записи перераспределены",
+    "applied_many": "Готово: {{count}} записей перераспределено",
+    "applied_other": "Готово: {{count}} записи перераспределены"
   }
 };
 
@@ -1480,7 +1594,8 @@ const de = {
     "settings": "Einstellungen",
     "home": "Start",
     "messages": "Kundennachrichten",
-    "requests": "Online-Anfragen"
+    "requests": "Online-Anfragen",
+    "absences": "Abwesenheiten"
   },
   "status": {
     "readiness": {
@@ -1524,7 +1639,8 @@ const de = {
     "copied": "Kopiert",
     "noData": "Keine Daten",
     "edit": "Bearbeiten",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "delete": "Löschen"
   },
   "period": {
     "today": "Heute",
@@ -2913,6 +3029,118 @@ const de = {
     "title": "Kunden an den Termin erinnern",
     "already": "Bereits erinnert {{when}}",
     "done": "Erinnerung an {{name}} gesendet und im Chat gespeichert"
+  },
+  "abs": {
+    "kind": {
+      "sick": "Krank",
+      "emergency": "Notfall",
+      "day_off": "Freier Tag",
+      "vacation": "Urlaub",
+      "other": "Sonstiges"
+    },
+    "title": {
+      "sick": "Ich bin krank",
+      "emergency": "Notfall",
+      "day_off": "Ich brauche einen freien Tag",
+      "vacation": "Urlaub",
+      "other": "Ich kann nicht kommen"
+    },
+    "dialogHint": "Der Inhaber wird sofort benachrichtigt, das Team sieht es im Kalender.",
+    "who": "Mitarbeiter",
+    "pickPerson": "Mitarbeiter wählen",
+    "from": "Von",
+    "to": "Bis (einschließlich)",
+    "noteNeedsDates": "Krankmeldung angehängt – bitte das Enddatum angeben.",
+    "reason": "Grund",
+    "reasonOptional": "Kommentar (optional)",
+    "reasonHint": "Inhaber und Team sehen den Grund. Kurz und sachlich.",
+    "reasonPh": {
+      "sick": "Z. B.: Fieber, beim Arzt gewesen",
+      "emergency": "Z. B.: Unfall unterwegs, Kind krank",
+      "day_off": "Z. B.: Umzug, Behördentermin",
+      "vacation": "Z. B.: mit dem Inhaber abgesprochen",
+      "other": "Was ist passiert?"
+    },
+    "note": "Krankmeldung",
+    "attach": "Foto oder PDF anhängen",
+    "noteHint": "Die Krankmeldung sehen nur Inhaber und Manager.",
+    "send": "Senden",
+    "saved": "Gesendet",
+    "savedHint": "Der Inhaber ist informiert, das Team sieht es im Kalender.",
+    "savedHintSick": "Der Inhaber ist informiert. Gute Besserung!",
+    "notReadyTitle": "Ein Datenbank-Update ist nötig",
+    "notReadyStaff": "Abwesenheiten funktionieren, sobald der Inhaber die Datenbank einmal aktualisiert (Bereich „Abwesenheiten“). Bis dahin bitte persönlich Bescheid geben.",
+    "notReadyOwner": "Für Krankmeldungen und Abwesenheiten braucht die Datenbank eine neue Tabelle und einen privaten Ordner für Krankmeldungen. Einmalig, etwa eine Minute.",
+    "setup1": "Auf „SQL kopieren“ klicken.",
+    "setup2": "SQL-Editor in Supabase öffnen (Button daneben) und den Text einfügen.",
+    "setup3": "Auf Run klicken und diese Seite neu laden.",
+    "copySql": "SQL kopieren",
+    "openSql": "Supabase öffnen",
+    "sqlCopied": "SQL kopiert",
+    "setupAuto": "Oder das Secret SUPABASE_ACCESS_TOKEN in GitHub hinzufügen – dann laufen solche Updates (und der KI-Assistent) bei jedem Release automatisch.",
+    "outTitle": "Abwesend",
+    "manage": "Termine verteilen",
+    "cantCome": "Sie können nicht kommen?",
+    "cantComeHint": "Hier melden: Der Inhaber wird benachrichtigt und verteilt Ihre Autos neu.",
+    "btn": {
+      "sick": "Ich bin krank",
+      "emergency": "Notfall",
+      "dayOff": "Freier Tag"
+    },
+    "imBack": "Ich komme doch",
+    "canceled": "Abwesenheit storniert",
+    "pageSubtitle": "Wer fehlt und was mit seinen Terminen passiert",
+    "add": "Abwesenheit eintragen",
+    "noneNow": "Alle sind da. Wer krank wird, meldet es unter „Meine Schicht“, und Sie werden benachrichtigt.",
+    "recent": "Kürzlich",
+    "cancel": "Abwesenheit stornieren",
+    "affected": "Termine an diesen Tagen",
+    "nothingToDo": "An diesen Tagen gibt es keine Termine – nichts zu tun.",
+    "why": {
+      "keep": "Assistent: Kein Ersatz nötig – {{names}} bleibt am Auto.",
+      "free": "Assistent: an {{name}} übergeben – zu dieser Zeit frei.",
+      "nobody": "Assistent: Niemand ist frei – besser dem Kunden einen anderen Termin anbieten.",
+      "experienced_one": "Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht.",
+      "experienced_few": "Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht.",
+      "experienced_many": "Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht.",
+      "experienced_other": "Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht."
+    },
+    "apply": "Übernehmen",
+    "offerMove": "Kunden anderen Termin anbieten",
+    "giveTo": "An {{name}}",
+    "cancelBooking": "Termin absagen",
+    "askedClient": "Dem Kunden wurde ein neuer Termin angeboten ({{when}}). Nach der Antwort den Termin verschieben.",
+    "findingSlots": "Suche freie Zeiten…",
+    "noSlots": "In den nächsten 10 Tagen ist nichts frei – Zeit bitte selbst eintragen.",
+    "cancelHint": "Der Termin wird abgesagt, die Nachricht bleibt im Kundenchat.",
+    "cancelAndSend": "Absagen und senden",
+    "moveSent": "Vorschlag an den Kunden gesendet",
+    "cancelSent": "Termin abgesagt, Kunde informiert",
+    "openNote": "Krankmeldung",
+    "alertTitle": "Mitarbeiter fällt aus",
+    "alertLine": "{{name}}: {{kind}} · {{when}}",
+    "alertAction": "Öffnen und Termine verteilen",
+    "msg": {
+      "yourCar": "Ihrem Auto",
+      "move": "Hallo {{name}}! Der Mitarbeiter für {{car}} ({{service}}, {{when}}) fällt leider aus. Wir können den Termin verschieben: {{slots}}. Was passt Ihnen? Wenn Sie beim alten Termin bleiben möchten, schreiben Sie uns – wir suchen Ersatz. {{studio}}",
+      "cancel": "Hallo {{name}}! Leider müssen wir Ihren Termin {{service}} am {{when}} absagen: Der Mitarbeiter fällt aus. Entschuldigen Sie bitte! Schreiben Sie uns, wann es Ihnen passt – wir finden einen neuen Termin. {{studio}}"
+    },
+    "days_one": "{{count}} Tag",
+    "days_few": "{{count}} Tage",
+    "days_many": "{{count}} Tage",
+    "days_other": "{{count}} Tage",
+    "hasJobs_one": "An diesen Tagen haben Sie {{count}} Termin – der Inhaber übergibt oder verschiebt ihn.",
+    "hasJobs_few": "An diesen Tagen haben Sie {{count}} Termine – der Inhaber übergibt oder verschiebt sie.",
+    "hasJobs_many": "An diesen Tagen haben Sie {{count}} Termine – der Inhaber übergibt oder verschiebt sie.",
+    "hasJobs_other": "An diesen Tagen haben Sie {{count}} Termine – der Inhaber übergibt oder verschiebt sie.",
+    "applyAll_one": "Vorschlag übernehmen ({{count}})",
+    "applyAll_few": "Vorschläge übernehmen ({{count}})",
+    "applyAll_many": "Vorschläge übernehmen ({{count}})",
+    "applyAll_other": "Vorschläge übernehmen ({{count}})",
+    "applied_one": "Erledigt: {{count}} Termin neu verteilt",
+    "applied_few": "Erledigt: {{count}} Termine neu verteilt",
+    "applied_many": "Erledigt: {{count}} Termine neu verteilt",
+    "applied_other": "Erledigt: {{count}} Termine neu verteilt"
   }
 };
 
@@ -2938,7 +3166,8 @@ const en = {
     "settings": "Settings",
     "home": "Home",
     "messages": "Client messages",
-    "requests": "Online requests"
+    "requests": "Online requests",
+    "absences": "Absences"
   },
   "status": {
     "readiness": {
@@ -2982,7 +3211,8 @@ const en = {
     "copied": "Copied",
     "noData": "No data",
     "edit": "Edit",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "period": {
     "today": "Today",
@@ -4371,6 +4601,118 @@ const en = {
     "title": "Remind the client of the booking",
     "already": "Already reminded {{when}}",
     "done": "Reminder to {{name}} sent and kept in the chat"
+  },
+  "abs": {
+    "kind": {
+      "sick": "Sick",
+      "emergency": "Emergency",
+      "day_off": "Day off",
+      "vacation": "Vacation",
+      "other": "Other"
+    },
+    "title": {
+      "sick": "I'm sick",
+      "emergency": "Emergency",
+      "day_off": "I need a day off",
+      "vacation": "Vacation",
+      "other": "I can't come in"
+    },
+    "dialogHint": "The owner is alerted right away and the team sees it in the calendar.",
+    "who": "Person",
+    "pickPerson": "Pick a person",
+    "from": "From",
+    "to": "To (inclusive)",
+    "noteNeedsDates": "Note attached — set the last day it covers.",
+    "reason": "Reason",
+    "reasonOptional": "Comment (optional)",
+    "reasonHint": "The owner and the team will see it. Keep it short and clear.",
+    "reasonPh": {
+      "sick": "E.g. fever, saw a doctor",
+      "emergency": "E.g. car broke down, my child is ill",
+      "day_off": "E.g. moving flat, appointment at an office",
+      "vacation": "E.g. agreed with the owner",
+      "other": "What happened?"
+    },
+    "note": "Doctor's note (Krankmeldung)",
+    "attach": "Attach a photo or PDF",
+    "noteHint": "Only the owner and managers can open the note.",
+    "send": "Send",
+    "saved": "Sent",
+    "savedHint": "The owner has been alerted and the team sees it in the calendar.",
+    "savedHintSick": "The owner has been alerted. Get well soon!",
+    "notReadyTitle": "One database update is needed",
+    "notReadyStaff": "Absences start working once the owner updates the database once (Absences screen). Until then, tell them directly.",
+    "notReadyOwner": "Sick leave and absences need a new table in the database and a private folder for notes. It's a one-time step, about a minute.",
+    "setup1": "Click \"Copy SQL\".",
+    "setup2": "Open the Supabase SQL editor (button next to it) and paste the text.",
+    "setup3": "Click Run and reload this page.",
+    "copySql": "Copy SQL",
+    "openSql": "Open Supabase",
+    "sqlCopied": "SQL copied",
+    "setupAuto": "Or add the SUPABASE_ACCESS_TOKEN secret in GitHub — then updates like this (and the AI assistant) install on every release.",
+    "outTitle": "Out",
+    "manage": "Sort out bookings",
+    "cantCome": "Can't come in?",
+    "cantComeHint": "Report it here: the owner is alerted and reassigns your cars.",
+    "btn": {
+      "sick": "I'm sick",
+      "emergency": "Emergency",
+      "dayOff": "Day off"
+    },
+    "imBack": "I'll be in",
+    "canceled": "Absence canceled",
+    "pageSubtitle": "Who is out and what happens to their bookings",
+    "add": "Add absence",
+    "noneNow": "Everyone is in. If someone gets sick they report it in My shift and you get an alert.",
+    "recent": "Recent",
+    "cancel": "Cancel absence",
+    "affected": "Bookings on these days",
+    "nothingToDo": "No bookings on these days — nothing to do.",
+    "why": {
+      "keep": "Assistant: no cover needed — {{names}} stays on this car.",
+      "free": "Assistant: hand it to {{name}} — free at that time.",
+      "nobody": "Assistant: nobody is free — better offer the client another time.",
+      "experienced_one": "Assistant: hand it to {{name}} — free and has done this service {{count}} time.",
+      "experienced_few": "Assistant: hand it to {{name}} — free and has done this service {{count}} times.",
+      "experienced_many": "Assistant: hand it to {{name}} — free and has done this service {{count}} times.",
+      "experienced_other": "Assistant: hand it to {{name}} — free and has done this service {{count}} times."
+    },
+    "apply": "Apply",
+    "offerMove": "Offer the client another time",
+    "giveTo": "Give to {{name}}",
+    "cancelBooking": "Cancel booking",
+    "askedClient": "The client was offered another time ({{when}}). Move the booking when they reply.",
+    "findingSlots": "Looking for free times…",
+    "noSlots": "No free times in the next 10 days — add one yourself.",
+    "cancelHint": "The booking becomes Canceled and the message is kept in the client's chat.",
+    "cancelAndSend": "Cancel and send",
+    "moveSent": "Offer sent to the client",
+    "cancelSent": "Booking canceled, client told",
+    "openNote": "Doctor's note",
+    "alertTitle": "Someone is out",
+    "alertLine": "{{name}}: {{kind}} · {{when}}",
+    "alertAction": "Open and sort out the bookings",
+    "msg": {
+      "yourCar": "your car",
+      "move": "Hi {{name}}! The detailer booked for {{car}} ({{service}}, {{when}}) unfortunately can't come in. We can move your booking to: {{slots}}. Which suits you? If you'd rather keep the original time, let us know and we'll find cover. {{studio}}",
+      "cancel": "Hi {{name}}! Unfortunately we have to cancel your {{service}} on {{when}}: the detailer can't come in. Our apologies! Tell us when suits you and we'll find a new time. {{studio}}"
+    },
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days",
+    "hasJobs_one": "You have {{count}} booking on these days — the owner will hand it over or move it.",
+    "hasJobs_few": "You have {{count}} bookings on these days — the owner will hand them over or move them.",
+    "hasJobs_many": "You have {{count}} bookings on these days — the owner will hand them over or move them.",
+    "hasJobs_other": "You have {{count}} bookings on these days — the owner will hand them over or move them.",
+    "applyAll_one": "Apply suggestion ({{count}})",
+    "applyAll_few": "Apply suggestions ({{count}})",
+    "applyAll_many": "Apply suggestions ({{count}})",
+    "applyAll_other": "Apply suggestions ({{count}})",
+    "applied_one": "Done: {{count}} booking reassigned",
+    "applied_few": "Done: {{count}} bookings reassigned",
+    "applied_many": "Done: {{count}} bookings reassigned",
+    "applied_other": "Done: {{count}} bookings reassigned"
   }
 };
 
@@ -4396,7 +4738,8 @@ const uk = {
     "settings": "Налаштування",
     "home": "Головна",
     "messages": "Повідомлення клієнтам",
-    "requests": "Онлайн-заявки"
+    "requests": "Онлайн-заявки",
+    "absences": "Відсутності"
   },
   "status": {
     "readiness": {
@@ -4440,7 +4783,8 @@ const uk = {
     "copied": "Скопійовано",
     "noData": "Немає даних",
     "edit": "Змінити",
-    "cancel": "Скасувати"
+    "cancel": "Скасувати",
+    "delete": "Видалити"
   },
   "period": {
     "today": "Сьогодні",
@@ -5829,6 +6173,118 @@ const uk = {
     "title": "Нагадати клієнту про запис",
     "already": "Уже нагадували {{when}}",
     "done": "Нагадування для {{name}} надіслано й збережено в чаті"
+  },
+  "abs": {
+    "kind": {
+      "sick": "Хворіє",
+      "emergency": "Терміново",
+      "day_off": "Вихідний",
+      "vacation": "Відпустка",
+      "other": "Інше"
+    },
+    "title": {
+      "sick": "Я захворів",
+      "emergency": "Термінова ситуація",
+      "day_off": "Потрібен вихідний",
+      "vacation": "Відпустка",
+      "other": "Не зможу вийти"
+    },
+    "dialogHint": "Власник одразу отримає сповіщення, а команда побачить це в календарі.",
+    "who": "Співробітник",
+    "pickPerson": "Оберіть співробітника",
+    "from": "З",
+    "to": "По (включно)",
+    "noteNeedsDates": "Довідку прикріплено — вкажіть, по який день вона діє.",
+    "reason": "Причина",
+    "reasonOptional": "Коментар (необов'язково)",
+    "reasonHint": "Причину побачать власник і команда. Коротко й по суті.",
+    "reasonPh": {
+      "sick": "Наприклад: температура, був у лікаря",
+      "emergency": "Наприклад: аварія на дорозі, дитина захворіла",
+      "day_off": "Наприклад: переїзд, прийом у посольстві",
+      "vacation": "Наприклад: погоджено з власником",
+      "other": "Що сталося?"
+    },
+    "note": "Довідка від лікаря (Krankmeldung)",
+    "attach": "Прикріпити фото або PDF",
+    "noteHint": "Довідку бачать лише власник і менеджери.",
+    "send": "Надіслати",
+    "saved": "Надіслано",
+    "savedHint": "Власник отримав сповіщення, команда бачить це в календарі.",
+    "savedHintSick": "Власник отримав сповіщення. Одужуйте!",
+    "notReadyTitle": "Потрібне одне оновлення бази",
+    "notReadyStaff": "Відсутності запрацюють, коли власник один раз оновить базу (розділ «Відсутності»). Поки що попередьте його особисто.",
+    "notReadyOwner": "Для лікарняних і відсутностей потрібна нова таблиця в базі та закрита папка для довідок. Це робиться один раз, близько хвилини.",
+    "setup1": "Натисніть «Скопіювати SQL».",
+    "setup2": "Відкрийте редактор SQL у Supabase (кнопка поруч), вставте текст.",
+    "setup3": "Натисніть Run і оновіть цю сторінку.",
+    "copySql": "Скопіювати SQL",
+    "openSql": "Відкрити Supabase",
+    "sqlCopied": "SQL скопійовано",
+    "setupAuto": "Або додайте секрет SUPABASE_ACCESS_TOKEN у GitHub — тоді такі оновлення (і ШІ-асистент) ставитимуться самі при кожному випуску.",
+    "outTitle": "Не на роботі",
+    "manage": "Розподілити записи",
+    "cantCome": "Не зможете вийти?",
+    "cantComeHint": "Повідомте тут: власник отримає сповіщення і перерозподілить ваші машини.",
+    "btn": {
+      "sick": "Я захворів",
+      "emergency": "Терміново",
+      "dayOff": "Вихідний"
+    },
+    "imBack": "Я вийду",
+    "canceled": "Відсутність скасовано",
+    "pageSubtitle": "Хто не вийде на роботу і що робити з його записами",
+    "add": "Додати відсутність",
+    "noneNow": "Зараз усі на місці. Якщо хтось захворіє, він позначить це в «Моїй зміні», а ви отримаєте сповіщення.",
+    "recent": "Нещодавні",
+    "cancel": "Скасувати відсутність",
+    "affected": "Записи на ці дні",
+    "nothingToDo": "Записів на ці дні немає — нічого робити не потрібно.",
+    "why": {
+      "keep": "Асистент: заміна не потрібна — на машині залишається {{names}}.",
+      "free": "Асистент: передати {{name}} — вільний у цей час.",
+      "nobody": "Асистент: вільних майстрів немає — краще запропонувати клієнту інший час.",
+      "experienced_one": "Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} раз.",
+      "experienced_few": "Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} рази.",
+      "experienced_many": "Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} разів.",
+      "experienced_other": "Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} рази."
+    },
+    "apply": "Застосувати",
+    "offerMove": "Запропонувати клієнту інший час",
+    "giveTo": "Передати: {{name}}",
+    "cancelBooking": "Скасувати запис",
+    "askedClient": "Клієнту запропоновано перенесення ({{when}}). Коли відповість — перенесіть запис.",
+    "findingSlots": "Шукаю вільний час…",
+    "noSlots": "Найближчі 10 днів місць немає — допишіть час самі.",
+    "cancelHint": "Запис стане «Скасовано», повідомлення збережеться в чаті клієнта.",
+    "cancelAndSend": "Скасувати й надіслати",
+    "moveSent": "Пропозицію надіслано клієнту",
+    "cancelSent": "Запис скасовано, клієнта попереджено",
+    "openNote": "Довідка",
+    "alertTitle": "Співробітник не вийде",
+    "alertLine": "{{name}}: {{kind}} · {{when}}",
+    "alertAction": "Відкрити й розподілити записи",
+    "msg": {
+      "yourCar": "вашим авто",
+      "move": "Вітаємо, {{name}}! Майстер, який мав працювати з {{car}} ({{service}}, {{when}}), на жаль, не зможе вийти. Можемо перенести запис: {{slots}}. Який час вам зручний? Якщо хочете залишити попередній — напишіть, спробуємо знайти заміну. {{studio}}",
+      "cancel": "Вітаємо, {{name}}! На жаль, нам доведеться скасувати запис {{service}} на {{when}}: майстер не зможе вийти. Перепрошуємо! Напишіть, коли вам зручно, — підберемо новий час. {{studio}}"
+    },
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дні",
+    "days_many": "{{count}} днів",
+    "days_other": "{{count}} дні",
+    "hasJobs_one": "На ці дні у вас {{count}} запис — власник передасть його колегам або перенесе.",
+    "hasJobs_few": "На ці дні у вас {{count}} записи — власник передасть їх колегам або перенесе.",
+    "hasJobs_many": "На ці дні у вас {{count}} записів — власник передасть їх колегам або перенесе.",
+    "hasJobs_other": "На ці дні у вас {{count}} записи — власник передасть їх колегам або перенесе.",
+    "applyAll_one": "Застосувати підказку ({{count}})",
+    "applyAll_few": "Застосувати підказки ({{count}})",
+    "applyAll_many": "Застосувати підказки ({{count}})",
+    "applyAll_other": "Застосувати підказки ({{count}})",
+    "applied_one": "Готово: {{count}} запис перерозподілено",
+    "applied_few": "Готово: {{count}} записи перерозподілено",
+    "applied_many": "Готово: {{count}} записів перерозподілено",
+    "applied_other": "Готово: {{count}} записи перерозподілено"
   }
 };
 

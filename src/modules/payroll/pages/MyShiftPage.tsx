@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { CalendarPlus, Clock, QrCode, ScanLine, UserCheck } from "lucide-react";
+import { CalendarOff, CalendarPlus, Clock, QrCode, ScanLine, Siren, Thermometer, UserCheck } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
 import { useMembership, isManager } from "@/shared/api/organization";
 import { currentLocaleTag } from "@/shared/lib/money";
@@ -17,6 +17,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { useToast } from "@/shared/hooks/use-toast";
 import { ScanCheckinDialog } from "@/modules/payroll/components/ScanCheckinDialog";
 import { MyJobs } from "@/modules/appointments/components/MyJobs";
+import { AbsenceDialog } from "@/modules/payroll/components/AbsenceDialog";
+import { AbsenceChip } from "@/modules/payroll/components/AbsenceBadge";
+import { cancelAbsence, useAbsences, type AbsenceKind } from "@/modules/payroll/lib/absence";
 
 interface ShiftRow {
   id: number;
@@ -38,6 +41,14 @@ export default function MyShiftPage() {
   const { data: me, isLoading } = useMembership();
   const [addOpen, setAddOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [absKind, setAbsKind] = useState<AbsenceKind | null>(null);
+  const absFrom = format(new Date(Date.now() - 864e5), "yyyy-MM-dd"), absTo = format(new Date(Date.now() + 120 * 864e5), "yyyy-MM-dd");
+  const absences = useAbsences(absFrom, absTo, !!me?.staffId);
+  const myAbsences = (absences.data?.rows ?? []).filter((a) => Number(a.staff_id) === Number(me?.staffId));
+  const dropAbsence = useMutation({
+    mutationFn: cancelAbsence,
+    onSuccess: () => { toast({ title: t("abs.canceled") }); qc.invalidateQueries({ queryKey: ["absences"] }); },
+  });
   const [form, setForm] = useState({ date: format(new Date(), "yyyy-MM-dd"), start: "09:00", end: "18:00" });
 
   const shifts = useQuery({
@@ -129,6 +140,33 @@ export default function MyShiftPage() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardContent className="space-y-3 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex-1">
+              <div className="font-semibold">{t("abs.cantCome")}</div>
+              <div className="text-sm text-muted-foreground">{t("abs.cantComeHint")}</div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:flex">
+              <Button variant="outline" className="gap-1.5 border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-500/10" onClick={() => setAbsKind("sick")}><Thermometer className="h-4 w-4" />{t("abs.btn.sick")}</Button>
+              <Button variant="outline" className="gap-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10" onClick={() => setAbsKind("emergency")}><Siren className="h-4 w-4" />{t("abs.btn.emergency")}</Button>
+              <Button variant="outline" className="gap-1.5" onClick={() => setAbsKind("day_off")}><CalendarOff className="h-4 w-4" />{t("abs.btn.dayOff")}</Button>
+            </div>
+          </div>
+          {myAbsences.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+              {myAbsences.map((a) => (
+                <span key={a.id} className="inline-flex items-center gap-1">
+                  <AbsenceChip a={a} withName={false} />
+                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => dropAbsence.mutate(a.id)} disabled={dropAbsence.isPending}>{t("abs.imBack")}</Button>
+                </span>
+              ))}
+            </div>
+          )}
+          {absences.data && !absences.data.ready && <p className="text-xs text-muted-foreground">{t("abs.notReadyStaff")}</p>}
+        </CardContent>
+      </Card>
+
       {me.staffId && <MyJobs staffId={me.staffId} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -136,6 +174,7 @@ export default function MyShiftPage() {
         <ShiftList title={t("myShift.recent")} rows={past} empty={t("myShift.noRecent")} day={day} time={time} t={t} />
       </div>
 
+      <AbsenceDialog open={!!absKind} onOpenChange={(o) => !o && setAbsKind(null)} kind={absKind ?? "sick"} staffId={me.staffId} />
       <ScanCheckinDialog open={scanOpen} onOpenChange={setScanOpen} mode={open ? "out" : "in"} />
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>

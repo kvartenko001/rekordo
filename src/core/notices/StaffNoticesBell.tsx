@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { db } from "@/shared/api/db";
-import { useMembership } from "@/shared/api/organization";
+import { useMembership, isManager } from "@/shared/api/organization";
+import { useAbsences, ymd } from "@/modules/payroll/lib/absence";
+import { KIND_TONE, KindIcon, spanText } from "@/modules/payroll/components/AbsenceBadge";
 import { currentLocaleTag } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -78,8 +80,27 @@ export function StaffNoticesBell({ className }: { className?: string }) {
   const { data: me } = useMembership();
   const notices = useStaffNotices();
   const text = useNoticeText();
+  const mgr = isManager(me?.role);
+  // owners and managers: who reported sick / out and hasn't been looked at yet
+  const absQ = useAbsences(ymd(new Date(Date.now() - 864e5)), ymd(new Date(Date.now() + 90 * 864e5)), mgr);
+  const outNew = mgr ? (absQ.data?.rows ?? []).filter((a) => !a.seen_at) : [];
   const unread = (notices.data ?? []).filter((n) => !n.read_at);
   const { toast } = useToast();
+  const seenOut = useRef<Set<number> | null>(null);
+  useEffect(() => {
+    if (!absQ.data) return;
+    const ids = new Set(outNew.map((a) => a.id));
+    if (seenOut.current) {
+      const fresh = outNew.filter((a) => !seenOut.current!.has(a.id));
+      if (fresh.length) {
+        const p = getNoticePrefs();
+        if (p.sound) playNoticeSound();
+        toast({ title: t("abs.alertTitle"), description: fresh.map((a) => `${a.staff?.name}: ${t(`abs.kind.${a.kind}`)} · ${spanText(a)}`).join("\n") });
+      }
+    }
+    seenOut.current = ids;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [absQ.data]);
   const seen = useRef<Set<number> | null>(null);
   // Announce notices that arrived since the last check, the way the person chose.
   useEffect(() => {
@@ -106,15 +127,16 @@ export function StaffNoticesBell({ className }: { className?: string }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["staff-notices"] }),
   });
 
-  if (!me?.staffId) return null;
+  if (!me?.staffId && !mgr) return null;
+  const count = unread.length + outNew.length;
   return (
     <Popover onOpenChange={(open) => { if (!open) markRead.mutate(); }}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className={cn("relative h-8 w-8", className)} aria-label={t("notices.title")}>
           <Bell className="h-5 w-5" />
-          {unread.length > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-accent text-accent-foreground text-[10px] font-bold grid place-items-center">
-              {unread.length > 9 ? "9+" : unread.length}
+          {count > 0 && (
+            <span className={cn("absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center", outNew.length ? "bg-rose-500 text-white" : "bg-accent text-accent-foreground")}>
+              {count > 9 ? "9+" : count}
             </span>
           )}
         </Button>
@@ -122,7 +144,17 @@ export function StaffNoticesBell({ className }: { className?: string }) {
       <PopoverContent align="end" className="w-[330px] p-0">
         <div className="px-4 py-3 border-b font-semibold">{t("notices.title")}</div>
         <div className="max-h-[60vh] overflow-y-auto">
-          {(notices.data ?? []).length === 0 ? (
+          {outNew.map((a) => (
+            <button key={`a${a.id}`} type="button" onClick={() => navigate("/absences")}
+              className="w-full text-left px-4 py-3 border-b hover:bg-muted/50 flex gap-3 bg-rose-500/5">
+              <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border", KIND_TONE[a.kind])}><KindIcon kind={a.kind} className="h-3.5 w-3.5" /></span>
+              <span className="text-sm">
+                {t("abs.alertLine", { name: a.staff?.name ?? "", kind: t(`abs.kind.${a.kind}`), when: spanText(a) })}
+                <span className="block text-xs text-muted-foreground mt-0.5">{t("abs.alertAction")}</span>
+              </span>
+            </button>
+          ))}
+          {(notices.data ?? []).length === 0 && !outNew.length ? (
             <p className="p-6 text-sm text-muted-foreground text-center">{t("notices.empty")}</p>
           ) : (notices.data ?? []).map((n) => (
             <button key={n.id} type="button" onClick={() => navigate(n.kind === "new_request" ? "/calendar" : "/my-shift")}

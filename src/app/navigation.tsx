@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import {
   BarChart3, Bot, Calculator, Calendar, Car, Clock, CreditCard, Crown,
-  DollarSign, Gift, Home, MessageSquare, Globe, Package, Users, UserCog, Wrench, QrCode, type LucideIcon,
+  DollarSign, Gift, Home, MessageSquare, Globe, Package, Users, UserCog, Wrench, QrCode, UserX, type LucideIcon,
 } from "lucide-react";
 import type { ModuleId, NicheConfig } from "@/niches";
 import type { OrgRole } from "@/shared/api/organization";
@@ -53,6 +53,9 @@ export const SCREENS: ScreenDef[] = [
   { path: "/work-shifts", labelKey: "nav.shifts", icon: Clock, module: "payroll",
     roles: MANAGERS,
     page: lazy(() => import("@/modules/payroll/pages/WorkShiftsPage")) },
+  { path: "/absences", labelKey: "nav.absences", icon: UserX, module: "payroll",
+    roles: MANAGERS,
+    page: lazy(() => import("@/modules/payroll/pages/AbsencesPage")) },
   { path: "/salary-calculation", labelKey: "nav.salary", icon: Calculator, module: "payroll",
     roles: MANAGERS,
     page: lazy(() => import("@/modules/payroll/pages/SalaryCalculationPage")) },

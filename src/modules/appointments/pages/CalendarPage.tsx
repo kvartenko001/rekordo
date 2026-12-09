@@ -20,6 +20,8 @@ import { RequestReplyDialog } from "../components/RequestReplyDialog";
 import type { RequestRow } from "../lib/requests";
 import { BookingSheet, type BookingDefaults } from "@/modules/appointments/components/BookingSheet";
 import { toast } from "sonner";
+import { absentOn, useAbsences, ymd, type Absence } from "@/modules/payroll/lib/absence";
+import { AbsenceStrip, KIND_TONE, KindIcon } from "@/modules/payroll/components/AbsenceBadge";
 
 type View = "day" | "workweek" | "week" | "month";
 interface Booking extends CardBooking {
@@ -95,6 +97,8 @@ export default function CalendarPage() {
     return { from: ws, to: addDays(ws, view === "workweek" ? 5 : 7) };
   }, [view, cursor]);
 
+  const absQ = useAbsences(ymd(range.from), ymd(addDays(range.to, -1)));
+  const outOn = (d: Date) => [...absentOn(absQ.data?.rows, ymd(d)).values()];
   const q = useQuery({
     queryKey: ["calendar", range.from.toISOString(), range.to.toISOString()],
     queryFn: async () => {
@@ -191,6 +195,8 @@ export default function CalendarPage() {
         </Card>
       )}
 
+      <AbsenceStrip from={range.from} to={addDays(range.to, -1)} />
+
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
@@ -219,11 +225,11 @@ export default function CalendarPage() {
           open={open} create={create} teamNames={(a) => teamOf(a).map(staffName)} loading={q.isLoading} />
       ) : view === "day" ? (
         <DayView day={cursor} items={onDay(cursor)} hours={hours} now={now} open={open} create={create}
-          lanes={staffList.data ?? []} teamOf={teamOf} staffName={staffName} />
+          lanes={staffList.data ?? []} teamOf={teamOf} staffName={staffName} out={outOn(cursor)} />
       ) : (
         <WeekView days={Array.from({ length: view === "workweek" ? 5 : 7 }, (_, i) => addDays(range.from, i))}
           onDay={onDay} active={active} hours={hours} now={now} open={open} create={create}
-          selected={selected} setSelected={setSelected} teamNames={(a) => teamOf(a).map(staffName)} />
+          selected={selected} setSelected={setSelected} teamNames={(a) => teamOf(a).map(staffName)} outOn={outOn} />
       )}
 
       <RequestReplyDialog request={reply?.r ?? null} mode={reply?.mode ?? "accept"} onOpenChange={(o) => !o && setReply(null)} onDone={refresh} />
@@ -296,9 +302,10 @@ function slotTime(e: React.MouseEvent<HTMLDivElement>, lo: number) {
 }
 
 /* ---------- week / work week ---------- */
-function WeekView({ days, onDay, active, hours, now, open, create, selected, setSelected, teamNames }: {
+function WeekView({ days, onDay, active, hours, now, open, create, selected, setSelected, teamNames, outOn }: {
   days: Date[]; onDay: (d: Date) => Booking[]; active: (l: Booking[]) => Booking[]; hours: { lo: number; hi: number }; now: number;
   open: (id: number) => void; create: (d?: BookingDefaults) => void; selected: Date; setSelected: (d: Date) => void; teamNames: (a: Booking) => string[];
+  outOn: (d: Date) => Absence[];
 }) {
   const { t } = useTranslation();
   const capacityHrs = (hours.hi - hours.lo) * 2; // two bays as a rough day's capacity for the load bar
@@ -316,12 +323,13 @@ function WeekView({ days, onDay, active, hours, now, open, create, selected, set
                 className={cn("shrink-0 w-14 rounded-xl border py-2 flex flex-col items-center", on ? "bg-accent text-accent-foreground border-accent" : isToday ? "border-accent/60" : "")}>
                 <span className="text-[11px] uppercase opacity-70">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</span>
                 <span className="text-lg font-bold leading-tight">{d.getDate()}</span>
+                {outOn(d).length > 0 && <i className="h-1 w-6 rounded-full bg-rose-500/70 mt-0.5" />}
                 <span className="flex gap-0.5 h-1.5 mt-0.5">{Array.from({ length: Math.min(n, 4) }, (_, i) => <i key={i} className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-accent-foreground" : "bg-accent")} />)}</span>
               </button>
             );
           })}
         </div>
-        <DayList day={sel} items={onDay(sel)} open={open} create={create} teamNames={teamNames} />
+        <DayList day={sel} items={onDay(sel)} open={open} create={create} teamNames={teamNames} out={outOn(sel)} />
       </div>
 
       {/* desktop: columns on a time grid */}
@@ -340,6 +348,7 @@ function WeekView({ days, onDay, active, hours, now, open, create, selected, set
                 <div className="mt-1.5 h-1 rounded-full bg-muted overflow-hidden" title={t("cal.loadHint", { hours: Math.round(h * 10) / 10 })}>
                   <div className="h-full bg-accent rounded-full" style={{ width: `${Math.min(100, (h / capacityHrs) * 100)}%` }} />
                 </div>
+                <OutLine list={outOn(d)} />
               </div>
             );
           })}
@@ -368,10 +377,11 @@ function WeekView({ days, onDay, active, hours, now, open, create, selected, set
 }
 
 /* ---------- day: one lane per person ---------- */
-function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffName }: {
+function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffName, out }: {
   day: Date; items: Booking[]; hours: { lo: number; hi: number }; now: number; open: (id: number) => void; create: (d?: BookingDefaults) => void;
-  lanes: { id: number; name: string }[]; teamOf: (a: Booking) => number[]; staffName: (id: number) => string;
+  lanes: { id: number; name: string }[]; teamOf: (a: Booking) => number[]; staffName: (id: number) => string; out: Absence[];
 }) {
+  const outOf = (id: number | null) => out.find((a) => Number(a.staff_id) === id);
   const { t } = useTranslation();
   const busy = new Set(items.flatMap(teamOf));
   // People who share a car sit next to each other, so the job can be drawn once across their columns.
@@ -389,14 +399,15 @@ function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffNam
   ];
   return (
     <>
-      <div className="md:hidden"><DayList day={day} items={items} open={open} create={create} teamNames={(a) => teamOf(a).map(staffName)} /></div>
+      <div className="md:hidden"><DayList day={day} items={items} open={open} create={create} teamNames={(a) => teamOf(a).map(staffName)} out={out} /></div>
       <Card className="hidden md:block overflow-hidden">
         <div className="flex border-b">
           <div className="w-12 shrink-0" />
           {cols.map((c) => (
             <div key={c.id ?? "none"} className="flex-1 min-w-[150px] px-3 py-2 border-l flex items-center gap-2">
               <span className="h-7 w-7 rounded-full bg-muted text-[11px] font-semibold grid place-items-center">{c.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</span>
-              <span className="text-sm font-medium truncate">{c.name}</span>
+              <span className={cn("text-sm font-medium truncate", outOf(c.id) && "line-through text-rose-500")}>{c.name}</span>
+              {outOf(c.id) && <span className={cn("inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px]", KIND_TONE[outOf(c.id)!.kind])} title={outOf(c.id)!.reason ?? undefined}><KindIcon kind={outOf(c.id)!.kind} className="h-3 w-3" />{t(`abs.kind.${outOf(c.id)!.kind}`)}</span>}
               <span className="ml-auto text-[11px] text-muted-foreground">{t("cal.cars", { count: c.list.length })}</span>
             </div>
           ))}
@@ -416,7 +427,7 @@ function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffNam
             const geo = geos[ci];
             return (
               <div key={c.id ?? "none"} className="relative flex-1 min-w-[150px] border-l cursor-copy"
-                style={{ height: (hours.hi - hours.lo) * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px ${HOUR}px)` }}
+                style={{ height: (hours.hi - hours.lo) * HOUR, backgroundImage: `${outOf(c.id) ? "repeating-linear-gradient(135deg, rgb(244 63 94 / .07) 0 8px, transparent 8px 16px), " : ""}repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px ${HOUR}px)` }}
                 onClick={(e) => create({ date: day, time: slotTime(e, hours.lo), staffId: c.id })}>
                 {c.list.map((b) => {
                   const m = merged.get(b.id);
@@ -441,7 +452,7 @@ function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffNam
 }
 
 /* ---------- a day's bookings as cards ---------- */
-function DayList({ day, items, open, create, teamNames }: { day: Date; items: Booking[]; open: (id: number) => void; create: (d?: BookingDefaults) => void; teamNames: (a: Booking) => string[] }) {
+function DayList({ day, items, open, create, teamNames, out = [] }: { day: Date; items: Booking[]; open: (id: number) => void; create: (d?: BookingDefaults) => void; teamNames: (a: Booking) => string[]; out?: Absence[] }) {
   const { t } = useTranslation();
   return (
     <div className="space-y-2">
@@ -449,6 +460,7 @@ function DayList({ day, items, open, create, teamNames }: { day: Date; items: Bo
         <h3 className="text-sm font-semibold first-letter:uppercase">{day.toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</h3>
         <Button size="sm" variant="ghost" className="gap-1" onClick={() => create({ date: day })}><Plus className="h-4 w-4" />{t("cal.add")}</Button>
       </div>
+      <OutLine list={out} />
       {items.length === 0
         ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("cal.empty")}</p>
         : items.map((b) => <BookingCard key={b.id} b={b} team={teamNames(b)} onClick={() => open(b.id)} />)}
@@ -500,6 +512,22 @@ function MonthView({ cursor, selected, setSelected, onDay, active, open, create,
       <div className="lg:sticky lg:top-4 self-start">
         {loading ? <p className="text-sm text-muted-foreground">…</p> : <DayList day={selected} items={onDay(selected)} open={open} create={create} teamNames={teamNames} />}
       </div>
+    </div>
+  );
+}
+
+/* ---------- who is out that day ---------- */
+function OutLine({ list }: { list: Absence[] }) {
+  const { t } = useTranslation();
+  if (!list.length) return null;
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {list.map((a) => (
+        <span key={a.id} className={cn("inline-flex max-w-full items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px]", KIND_TONE[a.kind])}
+          title={`${a.staff?.name ?? ""} · ${t(`abs.kind.${a.kind}`)}${a.reason ? ` · ${a.reason}` : ""}`}>
+          <KindIcon kind={a.kind} className="h-3 w-3 shrink-0" /><span className="truncate">{a.staff?.name}</span>
+        </span>
+      ))}
     </div>
   );
 }
