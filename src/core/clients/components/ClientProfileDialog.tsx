@@ -14,6 +14,7 @@ import { CountUp, useAppeared } from "@/shared/ui/count-up";
 import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 import { VehicleCard, type CarRow } from "@/modules/vehicles/components/VehicleCard";
 import { VehicleDetailDialog, VisitStrip, type Visit } from "@/modules/vehicles/components/VehicleDetailDialog";
+import { RemindButton } from "@/modules/chats/components/RemindButton";
 import { VehicleFormDialog } from "@/modules/vehicles/components/VehicleFormDialog";
 import { GiftCert, LoyaltyPass, TIERS, tierName, useCertExtras, useCertificates } from "@/modules/loyalty/lib/loyalty";
 import { IssueCertificateDialog } from "@/modules/loyalty/pages/CertificatesPage";
@@ -169,13 +170,14 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
 
             {/* next booking */}
             {upcoming.slice(0, 1).map((v) => (
-              <button key={v.id} type="button" onClick={() => setOpenVisit(v.id)}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3 text-left hover:border-accent">
+              <div key={v.id} role="button" tabIndex={0} onClick={() => setOpenVisit(v.id)}
+                className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3 text-left hover:border-accent">
                 <i className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-accent-foreground"><CalendarPlus className="h-4 w-4" /></i>
                 <span className="min-w-0"><b className="block truncate text-[13.5px]">{v.services?.name ?? v.service_type}{v.vehicles ? ` · ${v.vehicles.brand} ${v.vehicles.model}` : ""}</b>
                   <small className="block text-xs text-muted-foreground">{t("cl.nextVisit")} · {fmt(v.start_time!, { weekday: "short", day: "numeric", month: "short" })}, {new Date(v.start_time!).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small></span>
+                {v.status !== "requested" ? <RemindButton apptId={v.id} /> : <span />}
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </button>
+              </div>
             ))}
 
             <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">

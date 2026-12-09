@@ -9,6 +9,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import { orgFilePath } from "@/shared/api/org";
 import { useMembership, isManager } from "@/shared/api/organization";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
+import { RemindButton } from "@/modules/chats/components/RemindButton";
 import { cn } from "@/shared/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/shared/ui/sheet";
 import { Button } from "@/shared/ui/button";
@@ -387,6 +388,9 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
               </Popover>
               </div>
               {client && <QuickLinks phone={client.phone} openLabel={t("bk.openClient")} onOpen={() => go(`/clients?open=${client.id}`)} />}
+              {client && editing && appointmentId && new Date(`${date}T${time}`).getTime() > Date.now() && !["canceled", "cancelled", "no_show", "completed", "requested"].includes(status) && (
+                <div className="flex justify-end pt-1"><RemindButton apptId={appointmentId} /></div>
+              )}
               </div>
             )}
 

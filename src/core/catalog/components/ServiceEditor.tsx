@@ -14,8 +14,9 @@ import { supabase } from "@/shared/api/supabase/client";
 import { formatMoney } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
 import { canDictate, useDictation } from "@/shared/hooks/useDictation";
+import { localized } from "../lib/i18nService";
 import {
-  CATEGORIES, TEMPLATES, fromTemplate, isVideo, newId, stepsOf, stepsToText, structureLocally, structureWithAI, templateName, uploadMedia,
+  CATEGORIES, TEMPLATES, fromTemplate, isVideo, newId, stepsToText, structureLocally, structureWithAI, templateName, uploadMedia,
   type Material, type Media, type Service, type Step,
 } from "../lib/service";
 
@@ -71,10 +72,11 @@ export function ServiceEditor({ open, onOpenChange, service, onSaved }: Props) {
     setTried(false); setSpeech(""); setPending(null); setSaving(false);
     if (service) {
       const cb = service.cost_breakdown ?? {};
-      setName(service.name); setCategory(service.category ?? ""); setPrice(service.price != null ? String(service.price) : "");
+      const lo = localized(service, i18n.language);
+      setName(lo.name); setCategory(service.category ?? ""); setPrice(service.price != null ? String(service.price) : "");
       setMinutes(service.duration_minutes != null ? String(service.duration_minutes) : ""); setActive(service.is_active !== false);
-      setDescription(service.description ?? "");
-      const st = stepsOf(service); setSteps(st.length ? st : [emptyStep()]);
+      setDescription(lo.description ?? "");
+      setSteps(lo.steps.length ? lo.steps : [emptyStep()]);
       setMaterials((service.materials ?? []).map((m) => ({ name: m.name, quantity: m.quantity ?? "", cost: String(m.total_cost ?? m.unit_cost ?? "") })));
       setLabor(cb.labor_cost ? String(cb.labor_cost) : ""); setOverhead(cb.overhead ? String(cb.overhead) : "");
       setCover(cb.media ?? []);
@@ -143,7 +145,8 @@ export function ServiceEditor({ open, onOpenChange, service, onSaved }: Props) {
     const row = {
       name: name.trim(), category: category || null, price: price ? num(price) : null, duration_minutes: minutes ? Math.round(num(minutes)) : null,
       description: description.trim() || null, is_active: active, materials: mats, step_instructions: stepsToText(clean) || null,
-      cost_breakdown: { ...(service?.cost_breakdown ?? {}), material_cost: matTotal, labor_cost: num(labor), overhead: num(overhead), total_cost: cost, profit_margin: profit, media: cover, steps: clean },
+      // what is saved becomes the original in the current language; other translations are made again from it
+      cost_breakdown: { ...(service?.cost_breakdown ?? {}), lang: i18n.language, i18n: {}, material_cost: matTotal, labor_cost: num(labor), overhead: num(overhead), total_cost: cost, profit_margin: profit, media: cover, steps: clean },
     };
     const res = editing
       ? await supabase.from("services").update(row as never).eq("id", service!.id).select("id").single()

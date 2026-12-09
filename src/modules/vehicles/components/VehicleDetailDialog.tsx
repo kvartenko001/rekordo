@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/
 import { Button } from "@/shared/ui/button";
 import { supabase } from "@/shared/api/supabase/client";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
+import { RemindButton } from "@/modules/chats/components/RemindButton";
 import { cn } from "@/shared/lib/utils";
 import { Plate } from "@/modules/appointments/components/BookingCard";
 import { CountUp, useAppeared } from "@/shared/ui/count-up";
@@ -193,13 +194,14 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
 
               {/* coming up: bookings and reminders, each its own strip */}
               {upcoming.slice(0, 2).map((v) => (
-                <button key={v.id} type="button" onClick={() => setOpenVisit(v.id)}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3 text-left hover:border-accent">
+                <div key={v.id} role="button" tabIndex={0} onClick={() => setOpenVisit(v.id)}
+                  className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3 text-left hover:border-accent">
                   <i className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-accent-foreground"><CalendarPlus className="h-4 w-4" /></i>
                   <span className="min-w-0"><b className="block truncate text-[13.5px]">{v.services?.name ?? v.service_type}</b>
                     <small className="block text-xs text-muted-foreground">{t("cars.booked")} · {fmt(v.start_time!, { weekday: "short", day: "numeric", month: "short" })}, {new Date(v.start_time!).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small></span>
+                  {v.status !== "requested" ? <RemindButton apptId={v.id} /> : <span />}
                   <Go className="h-4 w-4 text-muted-foreground" />
-                </button>
+                </div>
               ))}
               {reminders.slice(0, 3).map((r) => {
                 const due = r.when.getTime() < now;
@@ -352,8 +354,8 @@ export function VisitStrip({ v, onOpen, car }: { v: Visit; onOpen: () => void; c
   const future = d ? d.getTime() > Date.now() : false;
   const payState = closed ? null : paid > 0 ? "paid" : v.status === "completed" ? "unpaid" : null;
   return (
-    <button type="button" onClick={onOpen}
-      className={cn("grid w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border bg-card px-3.5 py-3 text-left transition-colors hover:border-foreground/35",
+    <div role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter") onOpen(); }}
+      className={cn("grid w-full cursor-pointer grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border bg-card px-3.5 py-3 text-left transition-colors hover:border-foreground/35",
         future && !closed && "border-accent/35", closed && "opacity-60")}>
       <span className="rounded-[10px] bg-muted/60 py-1.5 text-center leading-none">
         <b className="block font-mono text-lg">{d ? d.getDate() : "—"}</b>
@@ -374,7 +376,8 @@ export function VisitStrip({ v, onOpen, car }: { v: Visit; onOpen: () => void; c
             {payState === "paid" ? `${t("cars.paid")}${method ? ` · ${t(`payments.method.${method}`, { defaultValue: method })}` : ""}` : t("cars.unpaid")}
           </span>
         )}
+        {future && !closed && v.status !== "requested" && <RemindButton apptId={v.id} size="xs" />}
       </span>
-    </button>
+    </div>
   );
 }

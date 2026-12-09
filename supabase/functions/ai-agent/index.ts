@@ -363,6 +363,31 @@ Deno.serve(async (req) => {
       : "https://openrouter.ai/api/v1/chat/completions");
     const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : GOOGLE ? "gemini-3.5-flash" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
+    // Translate a service (name, description, steps) into the interface language
+    if (body.task === "translate_service") {
+      const a = req.headers.get("Authorization");
+      if (!a || !(await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: a } } }).auth.getUser()).data.user) return json({ error: "Not authenticated" }, 401);
+      const src = JSON.stringify(body.text ?? {}).slice(0, 15000);
+      const sys = `Translate this car detailing service (JSON with name, description, steps[].title, steps[].text) into the language with code "${lang}". Keep product and brand names, numbers and units. Use the natural trade terms detailers use in that language. Keep the same number and order of steps. Return ONE JSON object only with the same shape.`;
+      let out = "";
+      if (CLAUDE) {
+        const r = await fetch(API_URL, { method: "POST", headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 4000, system: sys, messages: [{ role: "user", content: src }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = ((await r.json()).content ?? []).filter((b: Rec) => b.type === "text").map((b: Rec) => String(b.text ?? "")).join("");
+      } else {
+        const r = await fetch(API_URL, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: sys }, { role: "user", content: src }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = String(rec(rec((await r.json()).choices?.[0]).message).content ?? "");
+      }
+      try {
+        const m = out.match(/\{[\s\S]*\}/);
+        const p = rec(JSON.parse(m ? m[0] : out));
+        const steps = (Array.isArray(p.steps) ? p.steps : []).map((x: unknown) => rec(x)).map((x: Rec) => ({ title: String(x.title ?? ""), text: String(x.text ?? "") }));
+        return json({ name: String(p.name ?? ""), description: String(p.description ?? ""), steps });
+      } catch { return json({ error: "Could not read the translation" }, 502); }
+    }
     // Draft replies for a chat with a client, from the conversation, their visits and free times
     if (body.task === "chat_reply") {
       const a = req.headers.get("Authorization");

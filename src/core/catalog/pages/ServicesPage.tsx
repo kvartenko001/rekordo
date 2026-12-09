@@ -9,6 +9,10 @@ import { supabase } from "@/shared/api/supabase/client";
 import { formatMoney } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
 import { CATEGORIES, costOf, coverOf, isVideo, stepsOf, type Service } from "../lib/service";
+import { applyLibrary, localized } from "../lib/i18nService";
+import { libraryFor } from "../lib/library";
+import { toast } from "sonner";
+import { BookOpen, Loader2 } from "lucide-react";
 import { ServiceEditor } from "../components/ServiceEditor";
 import { ServiceView } from "../components/ServiceView";
 
@@ -16,7 +20,7 @@ export type { Service } from "../lib/service";
 
 /** Services as cards: photo, time, price, margin, steps and how often it was done; open one for its steps, PDF and video. */
 export default function ServicesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
@@ -60,10 +64,20 @@ export default function ServicesPage() {
   }, [services]);
 
   const shown = services.filter((s) => {
-    const text = `${s.name} ${s.description ?? ""} ${s.category ?? ""} ${s.step_instructions ?? ""}`.toLowerCase();
+    const lo = localized(s, i18n.language);
+    const text = `${s.name} ${lo.name} ${lo.description ?? ""} ${s.description ?? ""} ${s.category ?? ""} ${lo.steps.map((x) => `${x.title} ${x.text}`).join(" ")}`.toLowerCase();
     return (cat === "all" || s.category === cat) && (!q.trim() || text.includes(q.trim().toLowerCase()));
   });
   const opened = services.find((s) => s.id === openId) ?? null;
+  // services that have a ready step-by-step procedure in the Rekordo library and don't use it yet
+  const libraryTodo = services.map((s) => ({ s, e: libraryFor(s.name) })).filter((x) => x.e && (x.s.cost_breakdown as { library?: string } | null)?.library !== x.e.key) as { s: Service; e: NonNullable<ReturnType<typeof libraryFor>> }[];
+  const [libBusy, setLibBusy] = useState(false);
+  const applyAll = async () => {
+    setLibBusy(true);
+    try { for (const x of libraryTodo) await applyLibrary(x.s, x.e); toast.success(t("svc.lib.done", { count: libraryTodo.length })); refresh(); }
+    catch (e) { toast.error((e as Error).message); }
+    finally { setLibBusy(false); }
+  };
   const withSteps = services.filter((s) => stepsOf(s).length > 0).length;
   const avgMargin = (() => { const xs = services.filter((s) => s.price && costOf(s).total > 0).map((s) => costOf(s).margin); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; })();
 
@@ -76,6 +90,17 @@ export default function ServicesPage() {
         </div>
         <Button className="gap-2" onClick={() => setEditor({ service: null })}><Plus className="h-4 w-4" />{t("svc.add")}</Button>
       </div>
+
+      {libraryTodo.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-accent/45 bg-accent/[.07] p-4">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><BookOpen className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">{t("svc.lib.title", { count: libraryTodo.length })}</p>
+            <p className="text-sm text-muted-foreground">{libraryTodo.map((x) => localized(x.s, i18n.language).name).join(" · ")} — {t("svc.lib.text")}</p>
+          </div>
+          <Button className="gap-1.5" disabled={libBusy} onClick={applyAll}>{libBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}{t("svc.lib.apply")}</Button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative sm:w-72">
@@ -115,8 +140,9 @@ export default function ServicesPage() {
 }
 
 function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => void }) {
-  const { t } = useTranslation();
-  const steps = stepsOf(s);
+  const { t, i18n } = useTranslation();
+  const lo = localized(s, i18n.language);
+  const steps = lo.steps;
   const cover = coverOf(s);
   const videos = steps.reduce((a, x) => a + x.media.filter(isVideo).length, 0);
   const c = costOf(s);
@@ -127,7 +153,7 @@ function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => v
       <div className="relative aspect-[16/9] overflow-hidden bg-muted">
         {cover
           ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-          : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-muted to-muted/40"><span className="font-mono text-5xl font-bold text-foreground/10">{s.name.slice(0, 2).toUpperCase()}</span></div>}
+          : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-muted to-muted/40"><span className="font-mono text-5xl font-bold text-foreground/10">{lo.name.slice(0, 2).toUpperCase()}</span></div>}
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           {s.category && <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">{t(`svc.cat.${s.category}`, { defaultValue: s.category })}</span>}
@@ -137,8 +163,8 @@ function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => v
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <p className="line-clamp-2 font-semibold leading-snug">{s.name}</p>
-          {s.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{s.description}</p>}
+          <p className="line-clamp-2 font-semibold leading-snug">{lo.name}</p>
+          {lo.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{lo.description}</p>}
         </div>
         <div className="mt-auto flex flex-wrap gap-1.5 text-xs">
           <Chip><Clock className="h-3 w-3" />{s.duration_minutes ?? 0} {t("svc.min")}</Chip>

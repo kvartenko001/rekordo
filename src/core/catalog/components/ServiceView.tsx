@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
-  CalendarPlus, Clock, Copy, Download, Eye, EyeOff, FileDown, Film, ListOrdered, Loader2, MoreHorizontal, Package, Pencil, Play, Trash2, X,
+  BookOpen, CalendarPlus, Clock, Copy, Languages, Download, Eye, EyeOff, FileDown, Film, ListOrdered, Loader2, MoreHorizontal, Package, Pencil, Play, Trash2, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
@@ -18,7 +18,9 @@ import { cn } from "@/shared/lib/utils";
 import { CountUp } from "@/shared/ui/count-up";
 import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 import { Plate } from "@/modules/appointments/components/BookingCard";
-import { costOf, coverOf, isVideo, stepsOf, type Media, type Service } from "../lib/service";
+import { costOf, coverOf, isVideo, type Media, type Service } from "../lib/service";
+import { applyLibrary, localized, translateService } from "../lib/i18nService";
+import { libraryFor } from "../lib/library";
 import { servicePdf, serviceVideo, videoSupported, type ExportLabels } from "../lib/serviceExport";
 
 interface UseRow { id: number; start_time: string; status: string; price: number | null; clients: { name: string } | null; vehicles: { brand: string; model: string; license_plate: string | null } | null }
@@ -26,8 +28,10 @@ interface Props { service: Service | null; open: boolean; onOpenChange: (o: bool
 
 /** One service as a card: price, time, cost and margin, every step with its photos and videos, materials, upcoming bookings; PDF and video for the team. */
 export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, onDuplicated }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: me } = useMembership();
+  const [translating, setTranslating] = useState<"idle" | "busy" | "failed">("idle");
+  const [libBusy, setLibBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -53,8 +57,21 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
     },
   });
 
+  // shown in another language than it was written in and not translated yet: ask the assistant once
+  useEffect(() => {
+    if (!open || !service || translating !== "idle") return;
+    if (!localized(service, i18n.language).missing) return;
+    setTranslating("busy");
+    translateService(service, i18n.language).then((ok) => { setTranslating(ok ? "idle" : "failed"); if (ok) onChanged(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, service?.id, i18n.language]);
+  useEffect(() => { setTranslating("idle"); }, [service?.id, i18n.language]);
+
   if (!service) return null;
-  const steps = stepsOf(service);
+  const lo = localized(service, i18n.language);
+  const steps = lo.steps;
+  const lib = libraryFor(service.name);
+  const libTodo = lib && (service.cost_breakdown as { library?: string } | null)?.library !== lib.key;
   const c = costOf(service);
   const cover = coverOf(service);
   const active = service.is_active !== false;
@@ -65,7 +82,7 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
     video: t("svc.x.video"), scan: t("svc.x.scan"), doneBy: t("svc.x.doneBy"), date: t("svc.x.date"), checkedBy: t("svc.x.checkedBy"),
     page: t("svc.x.page"), stepOf: t("svc.x.stepOf"), noSteps: t("svc.noSteps"),
   });
-  const input = () => ({ name: service.name, category: service.category ? t(`svc.cat.${service.category}`, { defaultValue: service.category }) : null, minutes: service.duration_minutes, description: service.description, steps, materials: service.materials ?? [], studio: me?.org.name ?? "" });
+  const input = () => ({ name: lo.name, category: service.category ? t(`svc.cat.${service.category}`, { defaultValue: service.category }) : null, minutes: service.duration_minutes, description: lo.description, steps, materials: service.materials ?? [], studio: me?.org.name ?? "" });
 
   const pdf = async () => {
     setPdfBusy(true);
@@ -100,7 +117,7 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
                   {service.category && <span className={cn("rounded-full px-2.5 py-1 font-medium", cover ? "bg-white/15 backdrop-blur" : "bg-background border")}>{t(`svc.cat.${service.category}`, { defaultValue: service.category })}</span>}
                   {!active && <span className="rounded-full bg-amber-500/90 px-2.5 py-1 font-medium text-black">{t("svc.hiddenBadge")}</span>}
                 </div>
-                <DialogTitle className="text-2xl font-bold leading-tight sm:text-3xl">{service.name}</DialogTitle>
+                <DialogTitle className="text-2xl font-bold leading-tight sm:text-3xl">{lo.name}</DialogTitle>
                 <DialogDescription className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-sm", cover && "text-white/80")}>
                   <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" />{service.duration_minutes ?? 0} {t("svc.min")}</span>
                   <span className="inline-flex items-center gap-1.5"><ListOrdered className="h-4 w-4" />{t("svc.stepsCount", { count: steps.length })}</span>
@@ -136,7 +153,22 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
                 <Kpi label={t("svc.done90")} value={<CountUp value={use?.done90 ?? 0} />} sub={use ? t("svc.totalDone", { count: use.total, money: formatMoney(use.revenue, undefined, 0) }) : undefined} />
               </div>
 
-              {service.description && <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/90">{service.description}</p>}
+              {libTodo && (
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/45 bg-accent/[.07] p-3.5">
+                  <BookOpen className="h-5 w-5 text-accent" />
+                  <p className="min-w-0 flex-1 text-sm">{t("svc.lib.one", { count: lib!.steps.length })}</p>
+                  <Button size="sm" className="gap-1.5" disabled={libBusy} onClick={async () => { setLibBusy(true); try { await applyLibrary(service, lib!); toast.success(t("svc.lib.done", { count: 1 })); onChanged(); } catch (e) { toast.error((e as Error).message); } finally { setLibBusy(false); } }}>
+                    {libBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}{t("svc.lib.applyOne")}
+                  </Button>
+                </div>
+              )}
+              {lo.missing && (
+                <p className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+                  {translating === "busy" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
+                  {translating === "busy" ? t("svc.tr.busy") : t("svc.tr.off")}
+                </p>
+              )}
+              {lo.description && <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/90">{lo.description}</p>}
 
               {/* steps */}
               <section className="space-y-3">
@@ -157,6 +189,7 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
                             <button key={m.url} type="button" onClick={() => setViewer(m)} className="group relative aspect-video overflow-hidden rounded-xl border bg-muted">
                               {isVideo(m) ? <video src={m.url} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]" />}
                               {isVideo(m) && <span className="absolute inset-0 grid place-items-center"><span className="grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white"><Play className="h-4 w-4 fill-current" /></span></span>}
+                              {m.name.startsWith("Photo:") && <span className="absolute bottom-1 right-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[9px] text-white/80">{m.name.replace(/^Photo:\s*/, "")}</span>}
                             </button>
                           ))}
                         </div>
@@ -209,14 +242,14 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
       {/* photo / video viewer */}
       <Dialog open={!!viewer} onOpenChange={(o) => !o && setViewer(null)}>
         <DialogContent className="max-w-4xl border-0 bg-black p-0">
-          <DialogTitle className="sr-only">{service.name}</DialogTitle>
+          <DialogTitle className="sr-only">{lo.name}</DialogTitle>
           {viewer && (isVideo(viewer)
             ? <video src={viewer.url} controls autoPlay playsInline className="max-h-[85vh] w-full" />
             : <img src={viewer.url} alt="" className="max-h-[85vh] w-full object-contain" />)}
         </DialogContent>
       </Dialog>
 
-      <VideoExport open={videoOpen} onOpenChange={setVideoOpen} input={input} labels={labels} name={service.name} />
+      <VideoExport open={videoOpen} onOpenChange={setVideoOpen} input={input} labels={labels} name={lo.name} />
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>

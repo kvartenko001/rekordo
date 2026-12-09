@@ -1193,7 +1193,28 @@ const ru = {
     "done90Short_one": "{{count}} раз за 90 дн.",
     "done90Short_few": "{{count}} раза за 90 дн.",
     "done90Short_many": "{{count}} раз за 90 дн.",
-    "done90Short_other": "{{count}} раза за 90 дн."
+    "done90Short_other": "{{count}} раза за 90 дн.",
+    "lib": {
+      "text": "подробные шаги с фото на 4 языках из библиотеки Rekordo. Цены, время и себестоимость не меняются.",
+      "apply": "Добавить инструкции",
+      "applyOne": "Добавить инструкцию",
+      "title_one": "Для {{count}} услуги есть готовая подробная инструкция",
+      "title_few": "Для {{count}} услуг есть готовые подробные инструкции",
+      "title_many": "Для {{count}} услуг есть готовые подробные инструкции",
+      "title_other": "Для {{count}} услуг есть готовые подробные инструкции",
+      "done_one": "Инструкция добавлена в {{count}} услугу",
+      "done_few": "Инструкции добавлены в {{count}} услуги",
+      "done_many": "Инструкции добавлены в {{count}} услуг",
+      "done_other": "Инструкции добавлены в {{count}} услуги",
+      "one_one": "В библиотеке Rekordo есть подробная инструкция для этой услуги: {{count}} шаг с фото на 4 языках. Цена и себестоимость не изменятся.",
+      "one_few": "В библиотеке Rekordo есть подробная инструкция для этой услуги: {{count}} шага с фото на 4 языках. Цена и себестоимость не изменятся.",
+      "one_many": "В библиотеке Rekordo есть подробная инструкция для этой услуги: {{count}} шагов с фото на 4 языках. Цена и себестоимость не изменятся.",
+      "one_other": "В библиотеке Rekordo есть подробная инструкция для этой услуги: {{count}} шага с фото на 4 языках. Цена и себестоимость не изменятся."
+    },
+    "tr": {
+      "busy": "Переводим шаги на язык интерфейса…",
+      "off": "Эта услуга написана на другом языке. Перевод появится автоматически, когда подключите ИИ."
+    }
   },
   "req": {
     "subtitle": "Заявки с сайта и Rekordo Map: примите, перенесите или откажите с причиной — клиент сразу получит ответ",
@@ -1356,7 +1377,8 @@ const ru = {
       "ready": "{{name}}, {{car}} готова! Можно забирать сегодня до 19:00. {{studio}}",
       "remind": "{{name}}, напоминаем о записи: {{service}}, {{when}}. Если планы изменились — напишите. {{studio}}",
       "photo": "{{name}}, пришлите, пожалуйста, пару фото машины — так назовём точную цену и время.",
-      "thanks": "{{name}}, спасибо, что были у нас! Если что-то понадобится по уходу за машиной — пишите сюда. {{studio}}"
+      "thanks": "{{name}}, спасибо, что были у нас! Если что-то понадобится по уходу за машиной — пишите сюда. {{studio}}",
+      "remindCar": "{{name}}, напоминаем о записи: {{service}}, {{when}}. Ждём вас и {{car}}! Если планы изменились — просто ответьте на это сообщение. {{studio}}"
     },
     "ev": {
       "request": "Онлайн-заявка",
@@ -1427,6 +1449,12 @@ const ru = {
       "ready": "{{name}}, {{car}} готова — можно забирать до 19:00.",
       "planned": "{{name}}, ждём вас {{when}} — {{service}}."
     }
+  },
+  "remind": {
+    "btn": "Напомнить",
+    "title": "Напомнить клиенту о записи",
+    "already": "Уже напоминали {{when}}",
+    "done": "Напоминание для {{name}} отправлено и сохранено в чате"
   }
 };
 
@@ -2623,7 +2651,28 @@ const de = {
     "done90Short_one": "{{count}}× in 90 T.",
     "done90Short_few": "{{count}}× in 90 T.",
     "done90Short_many": "{{count}}× in 90 T.",
-    "done90Short_other": "{{count}}× in 90 T."
+    "done90Short_other": "{{count}}× in 90 T.",
+    "lib": {
+      "text": "ausführliche Schritte mit Fotos in 4 Sprachen aus der Rekordo-Bibliothek. Preise, Dauer und Kosten bleiben.",
+      "apply": "Anleitungen übernehmen",
+      "applyOne": "Anleitung übernehmen",
+      "title_one": "Für {{count}} Leistung gibt es eine fertige Anleitung",
+      "title_few": "Für {{count}} Leistungen gibt es fertige Anleitungen",
+      "title_many": "Für {{count}} Leistungen gibt es fertige Anleitungen",
+      "title_other": "Für {{count}} Leistungen gibt es fertige Anleitungen",
+      "done_one": "Anleitung in {{count}} Leistung übernommen",
+      "done_few": "Anleitungen in {{count}} Leistungen übernommen",
+      "done_many": "Anleitungen in {{count}} Leistungen übernommen",
+      "done_other": "Anleitungen in {{count}} Leistungen übernommen",
+      "one_one": "Die Rekordo-Bibliothek hat eine ausführliche Anleitung für diese Leistung: {{count}} Schritt mit Fotos in 4 Sprachen. Preis und Kosten bleiben.",
+      "one_few": "Die Rekordo-Bibliothek hat eine ausführliche Anleitung für diese Leistung: {{count}} Schritte mit Fotos in 4 Sprachen. Preis und Kosten bleiben.",
+      "one_many": "Die Rekordo-Bibliothek hat eine ausführliche Anleitung für diese Leistung: {{count}} Schritte mit Fotos in 4 Sprachen. Preis und Kosten bleiben.",
+      "one_other": "Die Rekordo-Bibliothek hat eine ausführliche Anleitung für diese Leistung: {{count}} Schritte mit Fotos in 4 Sprachen. Preis und Kosten bleiben."
+    },
+    "tr": {
+      "busy": "Schritte werden übersetzt…",
+      "off": "Diese Leistung ist in einer anderen Sprache geschrieben. Die Übersetzung erscheint automatisch, sobald die KI verbunden ist."
+    }
   },
   "req": {
     "subtitle": "Anfragen von Website und Rekordo Map: annehmen, verschieben oder mit Grund ablehnen – der Kunde bekommt sofort Antwort",
@@ -2786,7 +2835,8 @@ const de = {
       "ready": "{{name}}, Ihr {{car}} ist fertig! Abholung heute bis 19 Uhr möglich. {{studio}}",
       "remind": "{{name}}, wir erinnern an Ihren Termin: {{service}}, {{when}}. Bei Änderungen bitte kurz melden. {{studio}}",
       "photo": "{{name}}, schicken Sie uns bitte ein paar Fotos vom Auto – dann nennen wir Preis und Dauer genau.",
-      "thanks": "{{name}}, danke für Ihren Besuch! Bei Fragen zur Pflege einfach hier schreiben. {{studio}}"
+      "thanks": "{{name}}, danke für Ihren Besuch! Bei Fragen zur Pflege einfach hier schreiben. {{studio}}",
+      "remindCar": "{{name}}, wir erinnern an Ihren Termin: {{service}}, {{when}}. Wir freuen uns auf Sie und Ihren {{car}}! Bei Änderungen einfach antworten. {{studio}}"
     },
     "ev": {
       "request": "Online-Anfrage",
@@ -2857,6 +2907,12 @@ const de = {
       "ready": "{{name}}, Ihr {{car}} ist fertig – Abholung bis 19 Uhr.",
       "planned": "{{name}}, wir erwarten Sie {{when}} – {{service}}."
     }
+  },
+  "remind": {
+    "btn": "Erinnern",
+    "title": "Kunden an den Termin erinnern",
+    "already": "Bereits erinnert {{when}}",
+    "done": "Erinnerung an {{name}} gesendet und im Chat gespeichert"
   }
 };
 
@@ -4053,7 +4109,28 @@ const en = {
     "done90Short_one": "{{count}}× in 90 days",
     "done90Short_few": "{{count}}× in 90 days",
     "done90Short_many": "{{count}}× in 90 days",
-    "done90Short_other": "{{count}}× in 90 days"
+    "done90Short_other": "{{count}}× in 90 days",
+    "lib": {
+      "text": "detailed steps with photos in 4 languages from the Rekordo library. Prices, time and costs stay as they are.",
+      "apply": "Add the instructions",
+      "applyOne": "Add the instruction",
+      "title_one": "A detailed procedure is ready for {{count}} service",
+      "title_few": "Detailed procedures are ready for {{count}} services",
+      "title_many": "Detailed procedures are ready for {{count}} services",
+      "title_other": "Detailed procedures are ready for {{count}} services",
+      "done_one": "Instruction added to {{count}} service",
+      "done_few": "Instructions added to {{count}} services",
+      "done_many": "Instructions added to {{count}} services",
+      "done_other": "Instructions added to {{count}} services",
+      "one_one": "The Rekordo library has a detailed procedure for this service: {{count}} step with photos in 4 languages. Price and cost stay.",
+      "one_few": "The Rekordo library has a detailed procedure for this service: {{count}} steps with photos in 4 languages. Price and cost stay.",
+      "one_many": "The Rekordo library has a detailed procedure for this service: {{count}} steps with photos in 4 languages. Price and cost stay.",
+      "one_other": "The Rekordo library has a detailed procedure for this service: {{count}} steps with photos in 4 languages. Price and cost stay."
+    },
+    "tr": {
+      "busy": "Translating the steps into the interface language…",
+      "off": "This service is written in another language. It will be translated automatically once the AI is connected."
+    }
   },
   "req": {
     "subtitle": "Requests from your site and Rekordo Map: accept, move or decline with a reason — the client gets the answer right away",
@@ -4216,7 +4293,8 @@ const en = {
       "ready": "{{name}}, your {{car}} is ready! Pick it up today before 7 pm. {{studio}}",
       "remind": "{{name}}, a reminder of your booking: {{service}}, {{when}}. Let us know if plans change. {{studio}}",
       "photo": "{{name}}, could you send a few photos of the car? Then we can give an exact price and time.",
-      "thanks": "{{name}}, thank you for visiting! Any questions about aftercare — just write here. {{studio}}"
+      "thanks": "{{name}}, thank you for visiting! Any questions about aftercare — just write here. {{studio}}",
+      "remindCar": "{{name}}, a reminder of your booking: {{service}}, {{when}}. See you and your {{car}}! If plans change, just reply. {{studio}}"
     },
     "ev": {
       "request": "Online request",
@@ -4287,6 +4365,12 @@ const en = {
       "ready": "{{name}}, your {{car}} is ready — pick it up before 7 pm.",
       "planned": "{{name}}, see you {{when}} — {{service}}."
     }
+  },
+  "remind": {
+    "btn": "Remind",
+    "title": "Remind the client of the booking",
+    "already": "Already reminded {{when}}",
+    "done": "Reminder to {{name}} sent and kept in the chat"
   }
 };
 
@@ -5483,7 +5567,28 @@ const uk = {
     "done90Short_one": "{{count}} раз за 90 дн.",
     "done90Short_few": "{{count}} рази за 90 дн.",
     "done90Short_many": "{{count}} разів за 90 дн.",
-    "done90Short_other": "{{count}} рази за 90 дн."
+    "done90Short_other": "{{count}} рази за 90 дн.",
+    "lib": {
+      "text": "докладні кроки з фото 4 мовами з бібліотеки Rekordo. Ціни, час і собівартість не змінюються.",
+      "apply": "Додати інструкції",
+      "applyOne": "Додати інструкцію",
+      "title_one": "Для {{count}} послуги є готова докладна інструкція",
+      "title_few": "Для {{count}} послуг є готові докладні інструкції",
+      "title_many": "Для {{count}} послуг є готові докладні інструкції",
+      "title_other": "Для {{count}} послуг є готові докладні інструкції",
+      "done_one": "Інструкцію додано в {{count}} послугу",
+      "done_few": "Інструкції додано в {{count}} послуги",
+      "done_many": "Інструкції додано в {{count}} послуг",
+      "done_other": "Інструкції додано в {{count}} послуги",
+      "one_one": "У бібліотеці Rekordo є докладна інструкція для цієї послуги: {{count}} крок з фото 4 мовами. Ціна й собівартість не зміняться.",
+      "one_few": "У бібліотеці Rekordo є докладна інструкція для цієї послуги: {{count}} кроки з фото 4 мовами. Ціна й собівартість не зміняться.",
+      "one_many": "У бібліотеці Rekordo є докладна інструкція для цієї послуги: {{count}} кроків з фото 4 мовами. Ціна й собівартість не зміняться.",
+      "one_other": "У бібліотеці Rekordo є докладна інструкція для цієї послуги: {{count}} кроки з фото 4 мовами. Ціна й собівартість не зміняться."
+    },
+    "tr": {
+      "busy": "Перекладаємо кроки мовою інтерфейсу…",
+      "off": "Ця послуга написана іншою мовою. Переклад з'явиться автоматично, коли підключите ШІ."
+    }
   },
   "req": {
     "subtitle": "Заявки з сайту й Rekordo Map: прийміть, перенесіть або відмовте з причиною — клієнт одразу отримає відповідь",
@@ -5646,7 +5751,8 @@ const uk = {
       "ready": "{{name}}, {{car}} готове! Можна забирати сьогодні до 19:00. {{studio}}",
       "remind": "{{name}}, нагадуємо про запис: {{service}}, {{when}}. Якщо плани змінилися — напишіть. {{studio}}",
       "photo": "{{name}}, надішліть, будь ласка, кілька фото авто — так назвемо точну ціну й час.",
-      "thanks": "{{name}}, дякуємо, що були в нас! Якщо будуть питання щодо догляду — пишіть сюди. {{studio}}"
+      "thanks": "{{name}}, дякуємо, що були в нас! Якщо будуть питання щодо догляду — пишіть сюди. {{studio}}",
+      "remindCar": "{{name}}, нагадуємо про запис: {{service}}, {{when}}. Чекаємо на вас і {{car}}! Якщо плани змінилися — просто відповідайте на це повідомлення. {{studio}}"
     },
     "ev": {
       "request": "Онлайн-заявка",
@@ -5717,6 +5823,12 @@ const uk = {
       "ready": "{{name}}, {{car}} готове — можна забирати до 19:00.",
       "planned": "{{name}}, чекаємо на вас {{when}} — {{service}}."
     }
+  },
+  "remind": {
+    "btn": "Нагадати",
+    "title": "Нагадати клієнту про запис",
+    "already": "Уже нагадували {{when}}",
+    "done": "Нагадування для {{name}} надіслано й збережено в чаті"
   }
 };
 

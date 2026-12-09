@@ -65,7 +65,7 @@ export const channelTakesText = (ch: Channel) => ch === "whatsapp" || ch === "sm
 export async function appendMessages(clientId: number, msgs: ChatMsg[], markRead = false) {
   const { data, error } = await supabase.from("clients").select("custom_fields").eq("id", clientId).single();
   if (error) throw error;
-  const cf = ((data as { custom_fields: Record<string, unknown> | null }).custom_fields ?? {}) as ChatClient["custom_fields"] & Record<string, unknown>;
+  const cf = ((data as { custom_fields: Record<string, unknown> | null } | null)?.custom_fields ?? {}) as ChatClient["custom_fields"] & Record<string, unknown>;
   const chat = [...(cf?.chat ?? []), ...msgs].sort((a, b) => a.at.localeCompare(b.at)).slice(-500);
   const next = { ...cf, chat, ...(markRead ? { chat_read: new Date().toISOString() } : {}) };
   const up = await supabase.from("clients").update({ custom_fields: next } as never).eq("id", clientId);
