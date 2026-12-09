@@ -363,6 +363,31 @@ Deno.serve(async (req) => {
       : "https://openrouter.ai/api/v1/chat/completions");
     const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : GOOGLE ? "gemini-3.5-flash" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
+    // Warehouse helper: products a detailing studio stocks for a brand and category
+    if (body.task === "warehouse_suggest") {
+      const a = req.headers.get("Authorization");
+      if (!a || !(await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: a } } }).auth.getUser()).data.user) return json({ error: "Not authenticated" }, 401);
+      const sys = `You help a car detailing studio fill its stock list. List real, currently sold products of the brand "${String(body.brand ?? "").slice(0, 60)}" in the category "${String(body.category ?? "")}" (wash = shampoos, foams, prewash, wheel and iron cleaners; coating = ceramic coatings, sealants, waxes, toppers; compound = cutting and finishing polishes; pads = polishing pads; film = PPF, wrap and window film; interior = leather, textile, plastic care; towels = microfibre and consumables; tools = machines and equipment). Only products you are confident exist; no invented names. Return ONE JSON object: {"products":[{"name":"...","unit":"bottle|canister|pcs|roll|l|ml|kg|m|pack","volume":"500 ml"}]} with up to 20 items.`;
+      let out = "";
+      if (CLAUDE) {
+        const r = await fetch(API_URL, { method: "POST", headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: sys, messages: [{ role: "user", content: "List them." }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = ((await r.json()).content ?? []).filter((b: Rec) => b.type === "text").map((b: Rec) => String(b.text ?? "")).join("");
+      } else {
+        const r = await fetch(API_URL, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: sys }, { role: "user", content: "List them." }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = String(rec(rec((await r.json()).choices?.[0]).message).content ?? "");
+      }
+      try {
+        const m = out.match(/\{[\s\S]*\}/);
+        const p = rec(JSON.parse(m ? m[0] : out));
+        const products = (Array.isArray(p.products) ? p.products : []).map((x: unknown) => rec(x))
+          .map((x: Rec) => ({ name: String(x.name ?? "").slice(0, 80), unit: String(x.unit ?? "bottle"), volume: String(x.volume ?? "") })).filter((x: Rec) => x.name);
+        return json({ products });
+      } catch { return json({ error: "Could not read the list" }, 502); }
+    }
     // Translate a service (name, description, steps) into the interface language
     if (body.task === "translate_service") {
       const a = req.headers.get("Authorization");
