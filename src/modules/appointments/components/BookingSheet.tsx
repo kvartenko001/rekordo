@@ -40,7 +40,7 @@ const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ""}` : `${m} min`);
 
 /** Opened from a car or a client card, the booking already knows whose car it is. */
-export interface BookingDefaults { date?: Date; time?: string; staffId?: number | null; clientId?: number | null; vehicleId?: number | null }
+export interface BookingDefaults { date?: Date; time?: string; staffId?: number | null; clientId?: number | null; vehicleId?: number | null; serviceId?: number | null }
 
 interface Props {
   open: boolean;
@@ -189,6 +189,14 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
     if (s.duration_minutes) setDuration(s.duration_minutes);
     if (s.price != null) setPrice(String(Math.round(s.price * (1 - discount.pct / 100) * 100) / 100));
   };
+
+  // opened from a service card: that service is already chosen, with its time and price
+  useEffect(() => {
+    if (!open || editing || !defaults?.serviceId || serviceId) return;
+    const s = services.find((x) => x.id === defaults.serviceId);
+    if (s) pickService(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editing, defaults?.serviceId, services.length]);
 
   // quick add client / car
   const [newClient, setNewClient] = useState<{ name: string; phone: string } | null>(null);

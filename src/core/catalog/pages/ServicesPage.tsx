@@ -1,198 +1,156 @@
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import React, { useState, useEffect } from 'react';
-import { Plus, Grid, List, Search, Filter } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
-import { supabase } from '@/shared/api/supabase/client';
-import { ServicesTable } from '@/core/catalog/components/ServicesTable';
-import { ServicesCards } from '@/core/catalog/components/ServicesCards';
-import { CreateServiceDialog } from '@/core/catalog/components/CreateServiceDialog';
-import { ServiceDetailDialog } from '@/core/catalog/components/ServiceDetailDialog';
-import { toast } from 'sonner';
+import { useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Clock, EyeOff, ListOrdered, Plus, Search, Sparkles, Video, Wrench } from "lucide-react";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { supabase } from "@/shared/api/supabase/client";
+import { formatMoney } from "@/shared/lib/money";
+import { cn } from "@/shared/lib/utils";
+import { CATEGORIES, costOf, coverOf, isVideo, stepsOf, type Service } from "../lib/service";
+import { ServiceEditor } from "../components/ServiceEditor";
+import { ServiceView } from "../components/ServiceView";
 
-export interface Service {
-  id: number;
-  name: string;
-  category: string | null;
-  price: number | null;
-  duration_minutes: number | null;
-  description: string | null;
-  created_at: string;
-  is_active?: boolean | null;
-  step_instructions?: string | null;
-  cost_breakdown?: { total_cost?: number; profit_margin?: number; media?: { url: string; type: string; name: string }[] } | null;
-}
+export type { Service } from "../lib/service";
 
+/** Services as cards: photo, time, price, margin, steps and how often it was done; open one for its steps, PDF and video. */
 export default function ServicesPage() {
   const { t } = useTranslation();
-  const [services, setServices] = useState<Service[]>([]);
-  const [filteredServices, setFilteredServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
+  const qc = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("all");
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [editor, setEditor] = useState<{ service: Service | null } | null>(null);
 
-  const categories = ['all', 'Exterior', 'Interior', 'Engine', 'Protection', 'Upgrade', 'Maintenance'];
-
-  useEffect(() => {
-    fetchServices();
-  }, []);
-
-  useEffect(() => {
-    filterServices();
-  }, [services, searchQuery, categoryFilter]);
-
-  const fetchServices = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('services')
-        .select('*')
-        .order('name');
-
+  const list = useQuery({
+    queryKey: ["services-catalog"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("services").select("*").order("name");
       if (error) throw error;
-      
-      setServices((data || []) as unknown as Service[]);
-    } catch (error) {
-      console.error('Error fetching services:', error);
-      toast.error('Failed to fetch services');
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (data ?? []) as unknown as Service[];
+    },
+  });
+  const usage = useQuery({
+    queryKey: ["services-usage"],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 90 * 864e5).toISOString();
+      const { data } = await supabase.from("appointments").select("service_id, status, start_time").gte("start_time", since);
+      const m = new Map<number, number>();
+      for (const a of (data ?? []) as { service_id: number | null; status: string | null }[]) if (a.service_id && a.status === "completed") m.set(a.service_id, (m.get(a.service_id) ?? 0) + 1);
+      return m;
+    },
+  });
 
-  const filterServices = () => {
-    let filtered = services;
+  const services = useMemo(() => list.data ?? [], [list.data]);
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["services-catalog"] }); qc.invalidateQueries({ queryKey: ["service-use"] }); };
 
-    if (searchQuery) {
-      filtered = filtered.filter(service =>
-        service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        service.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        service.category?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
+  // other screens and the assistant open a service with ?open=<id>
+  useEffect(() => {
+    const id = Number(params.get("open"));
+    if (!id || !services.length) return;
+    if (services.some((s) => s.id === id)) setOpenId(id);
+    setParams({}, { replace: true });
+  }, [params, services, setParams]);
 
-    if (categoryFilter !== 'all') {
-      filtered = filtered.filter(service => service.category === categoryFilter);
-    }
+  const cats = useMemo(() => {
+    const used = new Set(services.map((s) => s.category).filter(Boolean) as string[]);
+    return ["all", ...CATEGORIES.filter((c) => used.has(c)), ...Array.from(used).filter((c) => !CATEGORIES.includes(c as never))];
+  }, [services]);
 
-    setFilteredServices(filtered);
-  };
-
-  const handleServiceClick = (service: Service) => {
-    setSelectedService(service);
-    setIsDetailDialogOpen(true);
-  };
-
-  const handleServiceCreated = () => {
-    fetchServices();
-    setIsCreateDialogOpen(false);
-  };
-
-  if (loading) {
-    return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/4"></div>
-          <div className="h-4 bg-muted rounded w-1/2"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-48 bg-muted rounded-lg"></div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const shown = services.filter((s) => {
+    const text = `${s.name} ${s.description ?? ""} ${s.category ?? ""} ${s.step_instructions ?? ""}`.toLowerCase();
+    return (cat === "all" || s.category === cat) && (!q.trim() || text.includes(q.trim().toLowerCase()));
+  });
+  const opened = services.find((s) => s.id === openId) ?? null;
+  const withSteps = services.filter((s) => stepsOf(s).length > 0).length;
+  const avgMargin = (() => { const xs = services.filter((s) => s.price && costOf(s).total > 0).map((s) => costOf(s).margin); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; })();
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="container mx-auto space-y-5 px-4 py-6 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t("pages.services.title")}</h1>
-          <p className="text-muted-foreground">
-            {t("pages.services.subtitle")}
-          </p>
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("pages.services.title")}</h1>
+          <p className="text-muted-foreground">{t("svc.pageSub", { count: services.length, steps: withSteps, margin: Math.round(avgMargin) })}</p>
         </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)} className="gap-2">
-          <Plus className="h-4 w-4" />
-          Add Service
-        </Button>
+        <Button className="gap-2" onClick={() => setEditor({ service: null })}><Plus className="h-4 w-4" />{t("svc.add")}</Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-          <Input
-            placeholder="Search services..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
-          />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative sm:w-72">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("svc.search")} className="pl-9" />
         </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-full sm:w-48">
-            <Filter className="h-4 w-4 mr-2" />
-            <SelectValue placeholder="All Categories" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map(category => (
-              <SelectItem key={category} value={category}>
-                {category === 'all' ? 'All Categories' : category}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap gap-1.5">
+          {cats.map((c) => (
+            <button key={c} type="button" onClick={() => setCat(c)}
+              className={cn("rounded-full border px-3 py-1.5 text-xs transition-colors", cat === c ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>
+              {c === "all" ? t("svc.allCats") : t(`svc.cat.${c}`, { defaultValue: c })}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Services Display */}
-      <Tabs defaultValue="cards" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="cards" className="gap-2">
-            <Grid className="h-4 w-4" />
-            Cards
-          </TabsTrigger>
-          <TabsTrigger value="table" className="gap-2">
-            <List className="h-4 w-4" />
-            Table
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="cards" className="mt-6">
-          <ServicesCards 
-            services={filteredServices} 
-            onServiceClick={handleServiceClick}
-          />
-        </TabsContent>
-
-        <TabsContent value="table" className="mt-6">
-          <ServicesTable 
-            services={filteredServices} 
-            onServiceClick={handleServiceClick}
-          />
-        </TabsContent>
-      </Tabs>
-
-      {/* Dialogs */}
-      <CreateServiceDialog 
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
-        onServiceCreated={handleServiceCreated}
-      />
-
-      {selectedService && (
-        <ServiceDetailDialog
-          service={selectedService}
-          open={isDetailDialogOpen}
-          onOpenChange={setIsDetailDialogOpen}
-          onServiceUpdated={fetchServices}
-        />
+      {list.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-[22px] bg-muted" />)}</div>
+      ) : shown.length === 0 ? (
+        <div className="grid place-items-center gap-3 rounded-[22px] border border-dashed p-12 text-center">
+          <Wrench className="h-8 w-8 text-muted-foreground" />
+          <p className="font-medium">{services.length ? t("svc.nothingFound") : t("svc.empty")}</p>
+          {!services.length && <Button className="gap-2" onClick={() => setEditor({ service: null })}><Sparkles className="h-4 w-4" />{t("svc.emptyCta")}</Button>}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((s) => <Tile key={s.id} s={s} done={usage.data?.get(s.id) ?? 0} onClick={() => setOpenId(s.id)} />)}
+        </div>
       )}
+
+      <ServiceView service={opened} open={!!opened} onOpenChange={(o) => !o && setOpenId(null)} onChanged={refresh}
+        onEdit={() => setEditor({ service: opened })} onDuplicated={(id) => setOpenId(id)} />
+      <ServiceEditor open={!!editor} onOpenChange={(o) => !o && setEditor(null)} service={editor?.service ?? null}
+        onSaved={(id) => { refresh(); setOpenId(id); }} />
     </div>
   );
 }
+
+function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => void }) {
+  const { t } = useTranslation();
+  const steps = stepsOf(s);
+  const cover = coverOf(s);
+  const videos = steps.reduce((a, x) => a + x.media.filter(isVideo).length, 0);
+  const c = costOf(s);
+  const hidden = s.is_active === false;
+  return (
+    <button type="button" onClick={onClick}
+      className={cn("group flex flex-col overflow-hidden rounded-[22px] border bg-card text-left transition-all hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-xl", hidden && "opacity-70")}>
+      <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+        {cover
+          ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+          : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-muted to-muted/40"><span className="font-mono text-5xl font-bold text-foreground/10">{s.name.slice(0, 2).toUpperCase()}</span></div>}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="absolute left-3 top-3 flex gap-1.5">
+          {s.category && <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">{t(`svc.cat.${s.category}`, { defaultValue: s.category })}</span>}
+          {hidden && <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 px-2 py-1 text-[11px] font-medium text-black"><EyeOff className="h-3 w-3" />{t("svc.hiddenBadge")}</span>}
+        </div>
+        <span className="absolute bottom-3 right-3 rounded-full bg-background/95 px-3 py-1 font-mono text-sm font-bold">{s.price != null ? formatMoney(Number(s.price), undefined, 0) : "—"}</span>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <p className="line-clamp-2 font-semibold leading-snug">{s.name}</p>
+          {s.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{s.description}</p>}
+        </div>
+        <div className="mt-auto flex flex-wrap gap-1.5 text-xs">
+          <Chip><Clock className="h-3 w-3" />{s.duration_minutes ?? 0} {t("svc.min")}</Chip>
+          <Chip className={steps.length ? "" : "text-amber-600 dark:text-amber-400"}><ListOrdered className="h-3 w-3" />{steps.length ? t("svc.stepsCount", { count: steps.length }) : t("svc.noStepsShort")}</Chip>
+          {videos > 0 && <Chip><Video className="h-3 w-3" />{videos}</Chip>}
+          {s.price && c.total > 0 ? <Chip className={c.margin >= 50 ? "text-emerald-600 dark:text-emerald-400" : c.margin < 0 ? "text-destructive" : ""}>{t("svc.marginShort", { p: Math.round(c.margin) })}</Chip> : null}
+          <Chip>{t("svc.done90Short", { count: done })}</Chip>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+const Chip = ({ children, className }: { children: React.ReactNode; className?: string }) =>
+  <span className={cn("inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1", className)}>{children}</span>;

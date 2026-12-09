@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Bar, BarChart, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import {
   ArrowUp, Bot, CalendarDays, Car, ExternalLink, FileDown, Gift, ImagePlus, Loader2, Mic, Square, Trash2, User, UserCog, X, CalendarPlus, LayoutGrid,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
@@ -114,6 +115,7 @@ export default function AIAgentPage() {
       case "vehicle": return navigate(`/vehicles?open=${id}`);
       case "staff": return navigate(`/staff?open=${id}`);
       case "certificate": return navigate(`/certificates?open=${id}`);
+      case "service": return navigate(`/services?open=${id}`);
       case "calendar_day": return navigate(`/calendar?date=${a.date ?? ""}`);
       case "appointment": return setSheet({ id: Number(id) });
       case "new_booking": return setSheet({ defaults: { clientId: a.client_id ?? null, vehicleId: a.vehicle_id ?? null, date: a.date ? new Date(`${a.date}T09:00:00`) : undefined } });
@@ -216,7 +218,7 @@ export default function AIAgentPage() {
   );
 }
 
-const ICONS: Record<string, React.ElementType> = { client: User, vehicle: Car, appointment: CalendarDays, staff: UserCog, certificate: Gift, calendar_day: CalendarDays, new_booking: CalendarPlus, page: LayoutGrid };
+const ICONS: Record<string, React.ElementType> = { client: User, vehicle: Car, appointment: CalendarDays, staff: UserCog, certificate: Gift, service: Wrench, calendar_day: CalendarDays, new_booking: CalendarPlus, page: LayoutGrid };
 
 function ActionCard({ a, onClick }: { a: Action; onClick: () => void }) {
   const { t } = useTranslation();

@@ -261,7 +261,7 @@ async function runTool(db: DB, name: string, a: Rec): Promise<unknown> {
 /* Answer shape                                                        */
 /* ------------------------------------------------------------------ */
 
-const ACTION_TYPES = ["client", "vehicle", "appointment", "staff", "certificate", "calendar_day", "new_booking", "page"];
+const ACTION_TYPES = ["client", "vehicle", "appointment", "staff", "certificate", "service", "calendar_day", "new_booking", "page"];
 function normalize(raw: string) {
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
   let o: Rec = {};
@@ -363,6 +363,37 @@ Deno.serve(async (req) => {
       : "https://openrouter.ai/api/v1/chat/completions");
     const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : GOOGLE ? "gemini-3.5-flash" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
+    // Dictated service → description and steps (used by the service form)
+    if (body.task === "service_steps") {
+      const text = String(body.text ?? "").slice(0, 12000).trim();
+      if (!text) return json({ error: "No text" }, 400);
+      const a = req.headers.get("Authorization");
+      if (!a) return json({ error: "Not authenticated" }, 401);
+      const who = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: a } } }).auth.getUser();
+      if (!who.data.user) return json({ error: "Not authenticated" }, 401);
+      const sys = `You turn a dictated description of a car detailing service into a clear work instruction for the studio's team.
+Keep the language of the dictation (${lang || "same as the text"}). Fix speech-recognition mistakes, drop filler words, keep every real detail (products, times, temperatures, amounts, warnings).
+Return ONE JSON object only: {"name":"short service name if it is said, else empty","description":"1-2 sentences for the client about what the service is","steps":[{"title":"3-7 words, starts with a verb","text":"how exactly to do it, 1-3 short sentences"}]}
+Order the steps as they are done. Merge tiny fragments, split long ones; usually 3-12 steps.`;
+      let out = "";
+      if (CLAUDE) {
+        const r = await fetch(API_URL, { method: "POST", headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: sys, messages: [{ role: "user", content: text }] }) });
+        if (!r.ok) { console.error("AI provider", r.status, await r.text()); return json({ error: `AI provider error ${r.status}` }, 502); }
+        out = ((await r.json()).content ?? []).filter((b: Rec) => b.type === "text").map((b: Rec) => String(b.text ?? "")).join("");
+      } else {
+        const r = await fetch(API_URL, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: sys }, { role: "user", content: text }] }) });
+        if (!r.ok) { console.error("AI provider", r.status, await r.text()); return json({ error: `AI provider error ${r.status}` }, 502); }
+        out = String(rec(rec((await r.json()).choices?.[0]).message).content ?? "");
+      }
+      const m = out.match(/\{[\s\S]*\}/);
+      try {
+        const p = rec(JSON.parse(m ? m[0] : out));
+        const steps = (Array.isArray(p.steps) ? p.steps : []).map((x: unknown) => rec(x)).map((x: Rec) => ({ title: String(x.title ?? "").trim(), text: String(x.text ?? "").trim() })).filter((x: { title: string; text: string }) => x.title || x.text);
+        return json({ name: String(p.name ?? "").trim(), description: String(p.description ?? "").trim(), steps });
+      } catch { return json({ error: "Could not read the steps" }, 502); }
+    }
     if (!messages.length) return json({ error: "No messages" }, 400);
 
     const auth = req.headers.get("Authorization");
@@ -386,10 +417,10 @@ How to work:
 
 Answer as ONE JSON object, nothing else:
 {"content":"answer text",
- "actions":[{"type":"client|vehicle|appointment|staff|certificate|calendar_day|new_booking|page","id":123,"label":"what the button says","sub":"short detail","client_id":1,"vehicle_id":2,"date":"YYYY-MM-DD","path":"/payments"}],
+ "actions":[{"type":"client|vehicle|appointment|staff|certificate|service|calendar_day|new_booking|page","id":123,"label":"what the button says","sub":"short detail","client_id":1,"vehicle_id":2,"date":"YYYY-MM-DD","path":"/payments"}],
  "charts":[{"title":"…","type":"bar|line|pie","data":[{"name":"…","value":1}]}],
  "pdfReport":{"title":"…","subtitle":"…","metrics":[{"label":"…","value":"…"}],"additionalData":[{"headers":["…"],"rows":[["…"]]}],"filename":"…"}}
-- ALWAYS add actions for every client, car, booking, staff member or certificate you talk about, so the user can open the card in one tap (label = name / car + plate / booking time + car). For "make a booking" add new_booking with client_id and vehicle_id. calendar_day opens a day in the calendar (date). page opens a screen (path: /dashboard /calendar /clients /vehicles /staff /salary-calculation /payments /finance /reports /certificates /membership-cards /warehouse /services /settings).
+- ALWAYS add actions for every client, car, booking, staff member, certificate or service (type service, id = services.id: opens its steps, PDF and video) you talk about, so the user can open the card in one tap (label = name / car + plate / booking time + car). For "make a booking" add new_booking with client_id and vehicle_id. calendar_day opens a day in the calendar (date). page opens a screen (path: /dashboard /calendar /clients /vehicles /staff /salary-calculation /payments /finance /reports /certificates /membership-cards /warehouse /services /settings).
 - Add charts only when numbers over time or shares help. Add pdfReport only when the user asks for a report, PDF or export (PDF text in English).`;
 
     const convo: Rec[] = [{ role: "system", content: system }, ...messages.slice(-20).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "") }))];
