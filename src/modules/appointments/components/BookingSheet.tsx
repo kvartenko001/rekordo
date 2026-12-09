@@ -293,19 +293,6 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
               {service.name} · {start.toLocaleDateString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short" })} · {hm(start)}–{hm(end)}
             </p>
           )}
-          {editing && (client || car || team.length > 0) && (
-            <div className="flex flex-wrap gap-1.5 pt-2">
-              {client && (
-                <LinkChip icon={User} label={client.name} onOpen={() => go(`/clients?open=${client.id}`)}
-                  phone={client.phone} openLabel={t("bk.openClient")} />
-              )}
-              {car && <LinkChip icon={CarIcon} label={`${car.brand} ${car.model}`} onOpen={() => go(`/vehicles?open=${car.id}`)} openLabel={t("bk.openCar")} />}
-              {team.map((id) => {
-                const p = people.data?.find((x) => x.id === id);
-                return p ? <LinkChip key={id} initials={p.name} label={p.name} sub={p.position} phone={p.phone} onOpen={() => go(`/staff?open=${id}`)} openLabel={t("bk.openStaff")} /> : null;
-              })}
-            </div>
-          )}
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
@@ -321,6 +308,8 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
                 </div>
               </div>
             ) : (
+              <div className="flex gap-1.5">
+              <div className="min-w-0 flex-1">
               <Popover open={clientOpen} onOpenChange={setClientOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" role="combobox" className={cn("w-full justify-between h-11", !client && "text-muted-foreground")}>
@@ -349,6 +338,9 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
                   </Command>
                 </PopoverContent>
               </Popover>
+              </div>
+              {client && <QuickLinks phone={client.phone} openLabel={t("bk.openClient")} onOpen={() => go(`/clients?open=${client.id}`)} />}
+              </div>
             )}
 
             {clientId && (
@@ -359,6 +351,11 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
                   </Chip>
                 ))}
                 {!newCar && <Chip onClick={() => setNewCar({ brand: "", model: "", plate: "" })}><Plus className="h-3.5 w-3.5" />{t("bk.addCar")}</Chip>}
+                {car && (
+                  <button type="button" onClick={() => go(`/vehicles?open=${car.id}`)} className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                    <ExternalLink className="h-3.5 w-3.5" />{t("bk.openCar")}
+                  </button>
+                )}
               </div>
             )}
             {newCar && clientId && (
@@ -424,6 +421,15 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
               {isManager(me?.role) || !editing
                 ? <TeamPicker value={team} onChange={setTeam} />
                 : <p className="text-sm text-muted-foreground">{t("team.managersOnly")}</p>}
+              {editing && team.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-xs text-muted-foreground">{t("bk.contactTeam")}</span>
+                  {team.map((id) => {
+                    const p = people.data?.find((x) => x.id === id);
+                    return p ? <LinkChip key={id} initials={p.name} label={p.name.split(" ")[0]} sub={p.position} phone={p.phone} onOpen={() => go(`/staff?open=${id}`)} openLabel={t("bk.openStaff")} /> : null;
+                  })}
+                </div>
+              )}
             </div>
           </Block>
 
@@ -534,6 +540,19 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         </AlertDialogContent>
       </AlertDialog>
     </Sheet>
+  );
+}
+
+/** Call, WhatsApp and "open card" next to the picked client. */
+function QuickLinks({ phone, onOpen, openLabel }: { phone?: string | null; onOpen: () => void; openLabel: string }) {
+  const digits = (phone ?? "").replace(/[^\d]/g, "");
+  const cls = "h-11 w-11 shrink-0";
+  return (
+    <>
+      {digits && <Button asChild size="icon" variant="outline" className={cls} title="Call"><a href={`tel:+${digits}`}><Phone className="h-4 w-4" /></a></Button>}
+      {digits && <Button asChild size="icon" variant="outline" className={cls} title="WhatsApp"><a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a></Button>}
+      <Button size="icon" variant="outline" className={cls} title={openLabel} aria-label={openLabel} onClick={onOpen}><ExternalLink className="h-4 w-4" /></Button>
+    </>
   );
 }
 

@@ -533,7 +533,8 @@ const ru = {
     "openClient": "Открыть карточку клиента",
     "openCar": "Открыть карточку машины",
     "openStaff": "Открыть карточку сотрудника",
-    "odometer": "Пробег при приёмке"
+    "odometer": "Пробег при приёмке",
+    "contactTeam": "Связаться:"
   },
   "dash": {
     "morning": "Доброе утро",
@@ -681,7 +682,12 @@ const ru = {
       "manual": "Механика"
     },
     "paid": "Оплачено",
-    "unpaid": "Не оплачено"
+    "unpaid": "Не оплачено",
+    "takenAt": "Взяли в студию на {{km}} км · {{date}}",
+    "kmSinceShort": "+{{km}} км с тех пор",
+    "remindVia": "Как напомнить {{name}}",
+    "viaApp": "В приложение Rekordo",
+    "viaAppSoon": "когда у клиента будет аккаунт Rekordo"
   },
   "pay": {
     "type": {
@@ -1384,7 +1390,8 @@ const de = {
     "openClient": "Kundenkarte öffnen",
     "openCar": "Fahrzeugkarte öffnen",
     "openStaff": "Mitarbeiterkarte öffnen",
-    "odometer": "Kilometerstand bei Annahme"
+    "odometer": "Kilometerstand bei Annahme",
+    "contactTeam": "Kontakt:"
   },
   "dash": {
     "morning": "Guten Morgen",
@@ -1532,7 +1539,12 @@ const de = {
       "manual": "Schaltgetriebe"
     },
     "paid": "Bezahlt",
-    "unpaid": "Offen"
+    "unpaid": "Offen",
+    "takenAt": "Erstannahme bei {{km}} km · {{date}}",
+    "kmSinceShort": "+{{km}} km seitdem",
+    "remindVia": "Wie {{name}} erinnern",
+    "viaApp": "In der Rekordo-App",
+    "viaAppSoon": "sobald der Kunde ein Rekordo-Konto hat"
   },
   "pay": {
     "type": {
@@ -2235,7 +2247,8 @@ const en = {
     "openClient": "Open client card",
     "openCar": "Open car card",
     "openStaff": "Open staff card",
-    "odometer": "Odometer at check-in"
+    "odometer": "Odometer at check-in",
+    "contactTeam": "Contact:"
   },
   "dash": {
     "morning": "Good morning",
@@ -2383,7 +2396,12 @@ const en = {
       "manual": "Manual"
     },
     "paid": "Paid",
-    "unpaid": "Unpaid"
+    "unpaid": "Unpaid",
+    "takenAt": "First in at {{km}} km · {{date}}",
+    "kmSinceShort": "+{{km}} km since",
+    "remindVia": "How to remind {{name}}",
+    "viaApp": "In the Rekordo app",
+    "viaAppSoon": "once the client has a Rekordo account"
   },
   "pay": {
     "type": {
@@ -3086,7 +3104,8 @@ const uk = {
     "openClient": "Відкрити картку клієнта",
     "openCar": "Відкрити картку авто",
     "openStaff": "Відкрити картку співробітника",
-    "odometer": "Пробіг при прийманні"
+    "odometer": "Пробіг при прийманні",
+    "contactTeam": "Зв'язатися:"
   },
   "dash": {
     "morning": "Доброго ранку",
@@ -3234,7 +3253,12 @@ const uk = {
       "manual": "Механіка"
     },
     "paid": "Оплачено",
-    "unpaid": "Не оплачено"
+    "unpaid": "Не оплачено",
+    "takenAt": "Взяли в студію на {{km}} км · {{date}}",
+    "kmSinceShort": "+{{km}} км відтоді",
+    "remindVia": "Як нагадати {{name}}",
+    "viaApp": "У застосунок Rekordo",
+    "viaAppSoon": "коли в клієнта буде акаунт Rekordo"
   },
   "pay": {
     "type": {

@@ -388,3 +388,13 @@ EXTRA.update({
 "dash.carsShort": ("машин","Autos","cars","авто"),
 "dash.leftOf": ("осталось {{n}} {{unit}} · мин. {{min}}","noch {{n}} {{unit}} · min. {{min}}","{{n}} {{unit}} left · min {{min}}","лишилось {{n}} {{unit}} · мін. {{min}}"),
 })
+EXTRA.update({
+"cars.takenAt": ("Взяли в студию на {{km}} км · {{date}}","Erstannahme bei {{km}} km · {{date}}","First in at {{km}} km · {{date}}","Взяли в студію на {{km}} км · {{date}}"),
+"cars.kmSinceShort": ("+{{km}} км с тех пор","+{{km}} km seitdem","+{{km}} km since","+{{km}} км відтоді"),
+"cars.remindVia": ("Как напомнить {{name}}","Wie {{name}} erinnern","How to remind {{name}}","Як нагадати {{name}}"),
+"cars.viaApp": ("В приложение Rekordo","In der Rekordo-App","In the Rekordo app","У застосунок Rekordo"),
+"cars.viaAppSoon": ("когда у клиента будет аккаунт Rekordo","sobald der Kunde ein Rekordo-Konto hat","once the client has a Rekordo account","коли в клієнта буде акаунт Rekordo"),
+})
+EXTRA.update({
+"bk.contactTeam": ("Связаться:","Kontakt:","Contact:","Зв'язатися:"),
+})

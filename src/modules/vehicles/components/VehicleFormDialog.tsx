@@ -37,6 +37,8 @@ export function VehicleFormDialog({ vehicleId, open, onOpenChange, onSaved, defa
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [tried, setTried] = useState(false);
+  const [custom, setCustom] = useState<Record<string, any>>({});
+  const [kmBefore, setKmBefore] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
 
@@ -44,10 +46,11 @@ export function VehicleFormDialog({ vehicleId, open, onOpenChange, onSaved, defa
     if (!open) return;
     setTried(false);
     supabase.from("clients").select("id, name, phone").order("name").then(({ data }) => setClients((data ?? []) as Client[]));
-    if (!editing) { setF({ ...EMPTY, owner_id: defaultOwnerId ?? null }); return; }
+    if (!editing) { setF({ ...EMPTY, owner_id: defaultOwnerId ?? null }); setCustom({}); setKmBefore(null); return; }
     setLoading(true);
     supabase.from("vehicles").select("*").eq("id", vehicleId!).maybeSingle().then(({ data }) => {
       const v = (data ?? {}) as Record<string, any>;
+      setCustom(v.custom_fields ?? {}); setKmBefore(v.mileage ?? null);
       setF({
         owner_id: v.owner_id ?? null, brand: v.brand ?? "", model: v.model ?? "", year: v.year ? String(v.year) : "", color: v.color ?? "",
         license_plate: v.license_plate ?? "", vin: v.vin ?? "", fuel_type: v.fuel_type ?? "", transmission: v.transmission ?? "",
@@ -90,6 +93,12 @@ export function VehicleFormDialog({ vehicleId, open, onOpenChange, onSaved, defa
       mileage: f.mileage ? Number(f.mileage.replace(/[^\d]/g, "")) || null : null,
       body_protection: f.body_protection.trim() || null, notes: f.notes.trim() || null, photos: f.photos,
     };
+    // Every mileage change is logged on the car, so its card can draw how the mileage grows.
+    const km = row.mileage;
+    const custom_fields = km && km !== kmBefore
+      ? { ...custom, mileage_log: [...(custom.mileage_log ?? []), { at: new Date().toISOString(), km }] }
+      : custom;
+    Object.assign(row, { custom_fields });
     const res = editing
       ? await supabase.from("vehicles").update(row as never).eq("id", vehicleId!).select("id").single()
       : await supabase.from("vehicles").insert(row as never).select("id").single();

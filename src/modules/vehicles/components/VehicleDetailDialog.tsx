@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Car, ChevronLeft, ChevronRight, Edit, Shield, Droplets, Bell, Phone, MessageCircle, CalendarPlus, ExternalLink, ChevronRight as Go, Gauge } from "lucide-react";
+import { Car, ChevronLeft, ChevronRight, Edit, Shield, Droplets, Bell, Phone, MessageCircle, CalendarPlus, ExternalLink, ChevronRight as Go, Gauge, Mail, MessageSquare, Smartphone } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { supabase } from "@/shared/api/supabase/client";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
 import { Plate } from "@/modules/appointments/components/BookingCard";
+import { CountUp, useAppeared } from "@/shared/ui/count-up";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 import { protectionOf, type CarRow } from "@/modules/vehicles/components/VehicleCard";
 
-interface Vehicle extends CarRow { vin: string | null; fuel_type: string | null; transmission: string | null; notes: string | null; created_at: string }
+interface Vehicle extends CarRow { vin: string | null; fuel_type: string | null; transmission: string | null; notes: string | null; created_at: string; custom_fields: { mileage_log?: { at: string; km: number }[] } | null }
 interface Owner { id: number; name: string; phone: string | null; email: string | null }
 interface Visit {
   id: number; start_time: string | null; service_type: string | null; actual_cost: number | null; price: number | null; estimated_cost: number | null;
@@ -63,6 +65,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
   }, [vehicleId, isOpen, reload]);
 
   const now = Date.now();
+  const shown = useAppeared(`${car?.id}-${visits.length}`);
   const photos = car?.photos ?? [];
   const done = visits.filter((v) => v.status === "completed");
   const spent = done.reduce((a, v) => a + cost(v), 0);
@@ -71,9 +74,11 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
 
   // Mileage: odometer readings from check-ins, oldest first, plus the car's current figure.
   const odo = useMemo(() => {
-    const pts = visits.filter((v) => v.start_time && v.custom_fields?.odometer)
-      .map((v) => ({ at: new Date(v.start_time!), km: Number(v.custom_fields!.odometer) }))
-      .sort((a, b) => a.at.getTime() - b.at.getTime());
+    const pts = [
+      ...visits.filter((v) => v.start_time && v.custom_fields?.odometer).map((v) => ({ at: new Date(v.start_time!), km: Number(v.custom_fields!.odometer) })),
+      ...(car?.custom_fields?.mileage_log ?? []).filter((x) => x.km).map((x) => ({ at: new Date(x.at), km: Number(x.km) })),
+    ].sort((a, b) => a.at.getTime() - b.at.getTime() || a.km - b.km)
+      .filter((p, i, a) => i === 0 || p.km >= a[i - 1].km);
     if (car?.mileage && (!pts.length || car.mileage > pts[pts.length - 1].km)) pts.push({ at: new Date(), km: car.mileage });
     return pts;
   }, [visits, car]);
@@ -84,7 +89,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
     .sort((a, b) => b[1] - a[1]).slice(0, 5);
   const total = Math.max(1, by.reduce((a, x) => a + x[1], 0));
   let acc = 0;
-  const conic = by.map(([, v], i) => { const s = acc; acc += v / total; return `hsl(var(--accent) / ${SHADES[i]}) ${s * 360}deg ${acc * 360}deg`; }).join(", ");
+  const segs = by.map(([k, v], i) => { const pct = (v / total) * 100; const sg = { k, pct, start: acc, i }; acc += pct; return sg; });
 
   // Reminders that follow from the protection and the last wash.
   const reminders: { label: string; when: Date }[] = [];
@@ -127,34 +132,35 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                 <div>
                   <p className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground"><Gauge className="h-3.5 w-3.5" />{t("cars.mileage")}</p>
                   <p className="mt-1.5 whitespace-nowrap font-mono text-4xl font-semibold leading-none tracking-tight">
-                    {kmNow ? kmNow.toLocaleString(currentLocaleTag()) : "—"}<span className="ml-1.5 text-base text-muted-foreground">km</span>
+                    {kmNow ? <CountUp value={kmNow} format={(n) => Math.round(n).toLocaleString(currentLocaleTag())} ms={1400} /> : "—"}<span className="ml-1.5 text-base text-muted-foreground">km</span>
                   </p>
+                  {odo.length > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground">{t("cars.takenAt", { km: odo[0].km.toLocaleString(currentLocaleTag()), date: fmt(odo[0].at, { day: "numeric", month: "short", year: "numeric" }) })}</p>
+                  )}
                   {odo.length > 1 && (
-                    <p className="mt-2 text-xs text-accent">{t("cars.kmSince", { km: (odo[odo.length - 1].km - odo[0].km).toLocaleString(currentLocaleTag()), since: fmt(odo[0].at, { month: "long", year: "numeric" }) })}</p>
+                    <p className="mt-1 text-xs text-accent">{t("cars.kmSinceShort", { km: (odo[odo.length - 1].km - odo[0].km).toLocaleString(currentLocaleTag()) })}</p>
                   )}
                 </div>
-                {odo.length > 1 ? <OdoLine points={odo} /> : (
-                  <p className="text-xs text-muted-foreground sm:text-right">{t("cars.odoHint")}</p>
-                )}
+                {odo.length > 1 && <OdoLine points={odo} shown={shown} />}
               </section>
 
               {/* numbers */}
               <div className="grid grid-cols-3 gap-2.5">
-                <Kpi label={t("cars.visits")} value={String(done.length)} />
-                <Kpi label={t("cars.spent")} value={formatMoney(spent, undefined, 0)} />
-                <Kpi label={t("cars.avg")} value={done.length ? formatMoney(spent / done.length, undefined, 0) : "—"} />
+                <Kpi label={t("cars.visits")} value={<CountUp value={done.length} />} />
+                <Kpi label={t("cars.spent")} value={<CountUp value={spent} format={(n) => formatMoney(n, undefined, 0)} />} />
+                <Kpi label={t("cars.avg")} value={done.length ? <CountUp value={spent / done.length} format={(n) => formatMoney(n, undefined, 0)} /> : "—"} />
               </div>
 
               <div className="grid gap-3.5 md:grid-cols-2">
                 {/* protection */}
                 <section className="space-y-3 rounded-2xl border bg-card p-4">
                   <h4 className="text-sm font-semibold">{t("cars.protection")}</h4>
-                  <ProtRow icon={Shield} on={!!prot?.ppf} title={prot?.ppf ? (car.body_protection && /ppf|film|xpel|folie/i.test(car.body_protection) ? car.body_protection : "PPF") : "PPF"}
+                  <ProtRow icon={Shield} on={!!prot?.ppf} title={prot?.ppf && car.body_protection && /ppf|film|xpel|folie/i.test(car.body_protection) ? niceProtection(car.body_protection) : "PPF"}
                     sub={prot?.ppf ? (prot.lastPpf ? t("cars.applied", { date: fmt(prot.lastPpf) }) : t("cars.onCar")) : t("cars.notYet")}
-                    life={prot?.lastPpf ? lifeLeft(prot.lastPpf, 10 * 365) : null} />
+                    life={prot?.lastPpf ? (shown ? lifeLeft(prot.lastPpf, 10 * 365) : 0) : null} />
                   <ProtRow icon={Droplets} on={!!prot?.ceramic} title={t("cars.ceramic")}
                     sub={prot?.ceramic ? (prot.lastCeramic ? t("cars.applied", { date: fmt(prot.lastCeramic) }) : t("cars.onCar")) : t("cars.notYet")}
-                    life={prot?.lastCeramic ? lifeLeft(prot.lastCeramic, 365) : null} />
+                    life={prot?.lastCeramic ? (shown ? lifeLeft(prot.lastCeramic, 365) : 0) : null} />
                 </section>
 
                 {/* what was done */}
@@ -162,14 +168,22 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                   <h4 className="text-sm font-semibold">{t("cars.whatDone")}</h4>
                   {by.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">{t("cars.neverVisited")}</p> : (
                     <div className="mt-3 flex items-center gap-4">
-                      <div className="relative h-24 w-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${conic})` }}>
-                        <div className="absolute inset-[14px] grid place-items-center rounded-full bg-card text-center">
-                          <div><div className="font-mono text-sm font-semibold leading-none">{formatMoney(spent, undefined, 0)}</div><div className="mt-0.5 text-[10px] text-muted-foreground">{t("cars.jobs", { count: done.length })}</div></div>
+                      <div className="relative h-28 w-28 shrink-0">
+                        <svg viewBox="0 0 42 42" className="h-full w-full -rotate-90">
+                          <circle cx="21" cy="21" r="15.915" fill="none" stroke="hsl(var(--muted))" strokeWidth="6" />
+                          {segs.map((sg) => (
+                            <circle key={sg.k} cx="21" cy="21" r="15.915" fill="none" pathLength={100} stroke={`hsl(var(--accent) / ${SHADES[sg.i]})`} strokeWidth="6"
+                              strokeDasharray={`${shown ? Math.max(0, sg.pct - (segs.length > 1 ? 1 : 0)) : 0} 100`} strokeDashoffset={-sg.start}
+                              style={{ transition: `stroke-dasharray .9s cubic-bezier(.2,.8,.2,1) ${0.2 + sg.i * 0.15}s` }} />
+                          ))}
+                        </svg>
+                        <div className="absolute inset-0 grid place-items-center text-center">
+                          <div><div className="font-mono text-xs font-semibold leading-none"><CountUp value={spent} format={(n) => formatMoney(n, undefined, 0)} /></div><div className="mt-0.5 text-[10px] text-muted-foreground">{t("cars.jobs", { count: done.length })}</div></div>
                         </div>
                       </div>
                       <ul className="min-w-0 flex-1 space-y-1.5 text-xs">
                         {by.map(([k, v], i) => (
-                          <li key={k} className="flex items-center gap-2"><i className="h-2 w-2 shrink-0 rounded-sm" style={{ background: `hsl(var(--accent) / ${SHADES[i]})` }} /><span className="truncate">{k}</span><span className="ml-auto font-mono tabular-nums text-muted-foreground">{formatMoney(v, undefined, 0)}</span></li>
+                          <li key={k} className={cn("flex items-center gap-2 transition-all duration-500", shown ? "translate-x-0 opacity-100" : "translate-x-2 opacity-0")} style={{ transitionDelay: `${0.3 + i * 0.1}s` }}><i className="h-2 w-2 shrink-0 rounded-sm" style={{ background: `hsl(var(--accent) / ${SHADES[i]})` }} /><span className="truncate">{k}</span><span className="ml-auto font-mono tabular-nums text-muted-foreground">{formatMoney(v, undefined, 0)}</span></li>
                         ))}
                       </ul>
                     </div>
@@ -194,10 +208,23 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                     <i className={cn("grid h-9 w-9 place-items-center rounded-[10px]", due ? "bg-amber-400/15 text-amber-300" : "bg-muted text-muted-foreground")}><Bell className="h-4 w-4" /></i>
                     <span className="min-w-0"><b className="block truncate text-[13.5px]">{r.label}</b>
                       <small className={cn("block text-xs", due ? "text-amber-300" : "text-muted-foreground")}>{due ? t("cars.dueNow") : t("cars.dueOn", { date: fmt(r.when, { month: "long", year: "numeric" }) })}</small></span>
-                    {digits ? (
-                      <Button asChild size="sm" variant={due ? "default" : "outline"} className="h-8 rounded-full">
-                        <a href={`https://wa.me/${digits}?text=${remindText(r.label)}`} target="_blank" rel="noopener noreferrer">{t("cars.remind")}</a>
-                      </Button>
+                    {owner && (digits || owner.email) ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="sm" variant={due ? "default" : "outline"} className="h-8 rounded-full">{t("cars.remind")}</Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-60">
+                          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("cars.remindVia", { name: owner.name.split(" ")[0] })}</DropdownMenuLabel>
+                          {digits && <DropdownMenuItem asChild><a href={`https://wa.me/${digits}?text=${remindText(r.label)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-2 h-4 w-4" />WhatsApp</a></DropdownMenuItem>}
+                          {digits && <DropdownMenuItem asChild><a href={`sms:+${digits}?&body=${remindText(r.label)}`}><MessageSquare className="mr-2 h-4 w-4" />SMS</a></DropdownMenuItem>}
+                          {owner.email && <DropdownMenuItem asChild><a href={`mailto:${owner.email}?subject=${encodeURIComponent(`${car.brand} ${car.model}`)}&body=${remindText(r.label)}`}><Mail className="mr-2 h-4 w-4" />Email</a></DropdownMenuItem>}
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem disabled className="flex-col items-start gap-0.5">
+                            <span className="flex items-center"><Smartphone className="mr-2 h-4 w-4" />{t("cars.viaApp")}</span>
+                            <span className="pl-6 text-[11px] text-muted-foreground">{t("cars.viaAppSoon")}</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     ) : <span />}
                   </div>
                 );
@@ -259,9 +286,13 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
   );
 }
 
+/** "ppf_film" and other stored codes read as words: PPF film, Ceramic coating… */
+const niceProtection = (v: string) => /^[a-z0-9_]+$/.test(v)
+  ? v.split("_").map((w) => (["ppf", "pdr"].includes(w) ? w.toUpperCase() : w)).join(" ").replace(/^./, (c) => c.toUpperCase())
+  : v;
 const lifeLeft = (iso: string, days: number) => Math.max(0, Math.min(100, 100 - ((Date.now() - new Date(iso).getTime()) / 864e5 / days) * 100));
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-[14px] border bg-card px-3.5 py-3">
       <p className="truncate text-[11.5px] text-muted-foreground">{label}</p>
@@ -277,14 +308,14 @@ function ProtRow({ icon: Icon, on, title, sub, life }: { icon: React.ElementType
       <span className="min-w-0">
         <b className="block truncate text-[13px]">{title}</b>
         <small className="block text-xs text-muted-foreground">{sub}</small>
-        {life != null && <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full bg-accent" style={{ width: `${life}%` }} /></span>}
+        {life != null && <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full bg-accent transition-[width] duration-1000 ease-out" style={{ width: `${life}%` }} /></span>}
       </span>
     </div>
   );
 }
 
 /** Odometer readings as a line, like the mileage chart on the website. */
-function OdoLine({ points }: { points: { at: Date; km: number }[] }) {
+function OdoLine({ points, shown }: { points: { at: Date; km: number }[]; shown: boolean }) {
   const W = 300, H = 100, P = 10;
   const min = points[0].km, max = points[points.length - 1].km, span = Math.max(1, max - min);
   const t0 = points[0].at.getTime(), tSpan = Math.max(1, points[points.length - 1].at.getTime() - t0);
@@ -294,9 +325,14 @@ function OdoLine({ points }: { points: { at: Date; km: number }[] }) {
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible">
         <defs><linearGradient id="odoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="hsl(var(--accent))" stopOpacity=".35" /><stop offset="1" stopColor="hsl(var(--accent))" stopOpacity="0" /></linearGradient></defs>
-        <path d={`M${xy[0][0]},${H - P} L${line.replace(/ /g, " L")} L${xy[xy.length - 1][0]},${H - P} Z`} fill="url(#odoG)" />
-        <polyline points={line} fill="none" stroke="hsl(var(--accent))" strokeWidth="2.4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="hsl(var(--card))" stroke="hsl(var(--accent))" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+        <path d={`M${xy[0][0]},${H - P} L${line.replace(/ /g, " L")} L${xy[xy.length - 1][0]},${H - P} Z`} fill="url(#odoG)"
+          style={{ opacity: shown ? 1 : 0, transition: "opacity 1s ease .8s" }} />
+        <polyline points={line} fill="none" stroke="hsl(var(--accent))" strokeWidth="2.4" strokeLinejoin="round" pathLength={1}
+          strokeDasharray="1" strokeDashoffset={shown ? 0 : 1} style={{ transition: "stroke-dashoffset 1.6s linear", filter: "drop-shadow(0 0 5px hsl(var(--accent) / .6))" }} />
+        {xy.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="3" fill="hsl(var(--card))" stroke="hsl(var(--accent))" strokeWidth="2" vectorEffect="non-scaling-stroke"
+            style={{ opacity: shown ? 1 : 0, transition: `opacity .3s ease ${(1.6 * i) / Math.max(1, xy.length - 1)}s` }}><title>{`${fmt(points[i].at)} · ${points[i].km.toLocaleString(currentLocaleTag())} km`}</title></circle>
+        ))}
       </svg>
       <div className="mt-1 flex justify-between font-mono text-[9.5px] uppercase text-muted-foreground">
         <span>{fmt(points[0].at, { month: "short", year: "2-digit" })}</span><span>{fmt(points[points.length - 1].at, { month: "short", year: "2-digit" })}</span>
