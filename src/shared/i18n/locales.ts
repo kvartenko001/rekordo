@@ -1013,6 +1013,41 @@ const ru = {
     "certSoon": "Скоро истекают",
     "certSoonNone": "В ближайшие 2 месяца ничего не истекает",
     "allCerts": "Все сертификаты"
+  },
+  "ai": {
+    "subtitle": "Спросите что угодно о студии — текстом, голосом или фото",
+    "clear": "Очистить",
+    "hello": "Чем помочь?",
+    "helloText": "Я знаю клиентов, машины, записи, команду, деньги и склад. Найду, посчитаю и открою нужную карточку.",
+    "s1": "Кто сегодня работает и над какими машинами?",
+    "s2": "Выручка за этот месяц по способам оплаты",
+    "s3": "Какие выполненные работы ещё не оплачены?",
+    "s4": "Найди клиента с Lamborghini",
+    "s5": "Кому пора обновить керамику?",
+    "s6": "Сколько заработала Сара в ноябре?",
+    "placeholder": "Спросите или надиктуйте…",
+    "listening": "Слушаю…",
+    "thinking": "Смотрю в базе…",
+    "photo": "Фото или скриншот",
+    "photoQuestion": "Что на этом фото?",
+    "voice": "Голосом",
+    "voiceLang": "Язык голоса",
+    "noVoice": "Этот браузер не умеет распознавать голос — откройте в Chrome или Safari",
+    "voiceError": "Не получилось распознать голос — проверьте доступ к микрофону",
+    "send": "Отправить",
+    "pdf": "Скачать PDF",
+    "notConnected": "Ассистент ещё не подключён к модели. Нужно один раз добавить два ключа в GitHub (SUPABASE_ACCESS_TOKEN и AI_API_KEY) — после этого он заработает сам.",
+    "failed": "Не получилось ответить: {{msg}}",
+    "act": {
+      "client": "Карточка клиента",
+      "vehicle": "Карточка машины",
+      "appointment": "Открыть запись",
+      "staff": "Карточка сотрудника",
+      "certificate": "Сертификат",
+      "calendar_day": "Открыть день",
+      "new_booking": "Новая запись",
+      "page": "Открыть"
+    }
   }
 };
 
@@ -2029,6 +2064,41 @@ const de = {
     "certSoon": "Laufen bald ab",
     "certSoonNone": "Nichts läuft in 2 Monaten ab",
     "allCerts": "Alle Gutscheine"
+  },
+  "ai": {
+    "subtitle": "Fragen Sie alles zum Studio – per Text, Stimme oder Foto",
+    "clear": "Leeren",
+    "hello": "Womit kann ich helfen?",
+    "helloText": "Ich kenne Kunden, Autos, Termine, Team, Umsatz und Lager – und öffne die passende Karte.",
+    "s1": "Wer arbeitet heute an welchen Autos?",
+    "s2": "Umsatz diesen Monat nach Zahlungsart",
+    "s3": "Welche erledigten Aufträge sind noch offen?",
+    "s4": "Finde den Kunden mit dem Lamborghini",
+    "s5": "Wer braucht eine Keramik-Auffrischung?",
+    "s6": "Wie viel hat Sara im November verdient?",
+    "placeholder": "Fragen oder diktieren…",
+    "listening": "Ich höre zu…",
+    "thinking": "Ich sehe nach…",
+    "photo": "Foto oder Screenshot",
+    "photoQuestion": "Was ist auf dem Foto?",
+    "voice": "Diktieren",
+    "voiceLang": "Sprache der Stimme",
+    "noVoice": "Dieser Browser kann keine Sprache erkennen – bitte Chrome oder Safari",
+    "voiceError": "Spracherkennung fehlgeschlagen – Mikrofonzugriff prüfen",
+    "send": "Senden",
+    "pdf": "PDF herunterladen",
+    "notConnected": "Der Assistent ist noch nicht mit dem KI-Modell verbunden: einmalig zwei Schlüssel in GitHub hinterlegen.",
+    "failed": "Antwort fehlgeschlagen: {{msg}}",
+    "act": {
+      "client": "Kundenkarte",
+      "vehicle": "Fahrzeugkarte",
+      "appointment": "Termin öffnen",
+      "staff": "Mitarbeiterkarte",
+      "certificate": "Gutschein",
+      "calendar_day": "Tag öffnen",
+      "new_booking": "Neuer Termin",
+      "page": "Öffnen"
+    }
   }
 };
 
@@ -3045,6 +3115,41 @@ const en = {
     "certSoon": "Expiring soon",
     "certSoonNone": "Nothing expires in the next 2 months",
     "allCerts": "All certificates"
+  },
+  "ai": {
+    "subtitle": "Ask anything about the studio — by text, voice or photo",
+    "clear": "Clear",
+    "hello": "How can I help?",
+    "helloText": "I know your clients, cars, bookings, team, money and stock — and open the right card for you.",
+    "s1": "Who is working today and on which cars?",
+    "s2": "Revenue this month by payment method",
+    "s3": "Which finished jobs are still unpaid?",
+    "s4": "Find the client with the Lamborghini",
+    "s5": "Whose ceramic coating is due?",
+    "s6": "How much did Sara earn in November?",
+    "placeholder": "Ask or dictate…",
+    "listening": "Listening…",
+    "thinking": "Looking it up…",
+    "photo": "Photo or screenshot",
+    "photoQuestion": "What is in this photo?",
+    "voice": "Dictate",
+    "voiceLang": "Voice language",
+    "noVoice": "This browser can't do voice input — use Chrome or Safari",
+    "voiceError": "Voice input failed — check microphone access",
+    "send": "Send",
+    "pdf": "Download PDF",
+    "notConnected": "The assistant isn't connected to the AI model yet: add two keys in GitHub once (SUPABASE_ACCESS_TOKEN and AI_API_KEY).",
+    "failed": "Couldn't answer: {{msg}}",
+    "act": {
+      "client": "Client card",
+      "vehicle": "Car card",
+      "appointment": "Open booking",
+      "staff": "Staff card",
+      "certificate": "Certificate",
+      "calendar_day": "Open the day",
+      "new_booking": "New booking",
+      "page": "Open"
+    }
   }
 };
 
@@ -4061,6 +4166,41 @@ const uk = {
     "certSoon": "Скоро закінчуються",
     "certSoonNone": "Найближчі 2 місяці нічого не закінчується",
     "allCerts": "Усі сертифікати"
+  },
+  "ai": {
+    "subtitle": "Запитайте будь-що про студію — текстом, голосом або фото",
+    "clear": "Очистити",
+    "hello": "Чим допомогти?",
+    "helloText": "Я знаю клієнтів, авто, записи, команду, гроші й склад.",
+    "s1": "Хто сьогодні працює і над якими авто?",
+    "s2": "Виручка за цей місяць за способами оплати",
+    "s3": "Які виконані роботи ще не оплачені?",
+    "s4": "Знайди клієнта з Lamborghini",
+    "s5": "Кому час оновити кераміку?",
+    "s6": "Скільки заробила Сара в листопаді?",
+    "placeholder": "Запитайте або надиктуйте…",
+    "listening": "Слухаю…",
+    "thinking": "Дивлюся в базі…",
+    "photo": "Фото або скріншот",
+    "photoQuestion": "Що на цьому фото?",
+    "voice": "Голосом",
+    "voiceLang": "Мова голосу",
+    "noVoice": "Цей браузер не розпізнає голос",
+    "voiceError": "Не вдалося розпізнати голос",
+    "send": "Надіслати",
+    "pdf": "Завантажити PDF",
+    "notConnected": "Асистент ще не підключений до моделі.",
+    "failed": "Не вдалося відповісти: {{msg}}",
+    "act": {
+      "client": "Картка клієнта",
+      "vehicle": "Картка авто",
+      "appointment": "Відкрити запис",
+      "staff": "Картка співробітника",
+      "certificate": "Сертифікат",
+      "calendar_day": "Відкрити день",
+      "new_booking": "Новий запис",
+      "page": "Відкрити"
+    }
   }
 };
 
