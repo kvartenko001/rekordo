@@ -130,6 +130,7 @@ const App = () => {
                 <Route path="/kiosk" element={<Suspense fallback={null}><KioskPage /></Suspense>} />
                 <Route path="/checkin" element={<Layout><Suspense fallback={null}><CheckinPage /></Suspense></Layout>} />
                 <Route path="/" element={<Index />} />
+                <Route path="/messages" element={<Navigate to="/requests?tab=auto" replace />} />
                 {screens.map(({ path, page: Page }) => (
                   <Route key={path} path={path} element={<Layout><Suspense fallback={null}><Page /></Suspense></Layout>} />
                 ))}

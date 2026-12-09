@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +16,8 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { Switch } from "@/shared/ui/switch";
 import { useStaffList } from "@/modules/appointments/components/TeamPicker";
 import { BookingCard, Plate, bookingState, type CardBooking } from "@/modules/appointments/components/BookingCard";
+import { RequestReplyDialog } from "../components/RequestReplyDialog";
+import type { RequestRow } from "../lib/requests";
 import { BookingSheet, type BookingDefaults } from "@/modules/appointments/components/BookingSheet";
 import { toast } from "sonner";
 
@@ -110,7 +112,7 @@ export default function CalendarPage() {
     queryKey: ["calendar-requests"],
     queryFn: async () => {
       const { data } = await supabase.from("appointments")
-        .select("id, start_time, end_time, status, service_type, price, special_instructions, clients(name, phone), vehicles(brand, model, license_plate), services(name, duration_minutes)")
+        .select("id, start_time, end_time, status, source, booking_ref, service_type, service_id, price, special_instructions, created_at, custom_fields, client_id, vehicle_id, clients(id, name, phone, email, messenger_app, messenger_username, communication_language), vehicles(brand, model, license_plate), services(name, duration_minutes)")
         .eq("status", "requested").order("start_time");
       return (data ?? []) as unknown as Booking[];
     },
@@ -125,12 +127,8 @@ export default function CalendarPage() {
   const onDay = (d: Date) => all.filter((a) => a.start_time && isSameDay(new Date(a.start_time), d));
   const active = (list: Booking[]) => list.filter((a) => !CLOSED.includes(a.status ?? ""));
 
-  const decide = async (a: Booking, accept: boolean) => {
-    const { error } = await supabase.from("appointments").update({ status: accept ? "scheduled" : "canceled" } as never).eq("id", a.id);
-    if (error) { toast.error(t("requests.error")); return; }
-    toast.success(accept ? t("requests.accepted", { name: a.clients?.name ?? "" }) : t("requests.declined"));
-    refresh();
-  };
+  const [reply, setReply] = useState<{ r: RequestRow; mode: "accept" | "decline" } | null>(null);
+  const decide = (a: Booking, accept: boolean) => setReply({ r: a as unknown as RequestRow, mode: accept ? "accept" : "decline" });
 
   // working hours shown in the grids: 07–20, stretched to fit early or late jobs
   const hours = useMemo(() => {
@@ -174,7 +172,8 @@ export default function CalendarPage() {
       {requests.length > 0 && (
         <Card className="border-violet-400/60">
           <CardContent className="p-3 md:p-4 space-y-3">
-            <div className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-violet-500" />{t("requests.title", { count: requests.length })}</div>
+            <div className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-violet-500" />{t("requests.title", { count: requests.length })}
+              <Button size="sm" variant="ghost" className="ml-auto h-7 text-xs" asChild><Link to="/requests">{t("req.all")}</Link></Button></div>
             <div className="grid gap-2 lg:grid-cols-2">
               {requests.map((r) => (
                 <div key={r.id} className="rounded-xl border p-3 space-y-2">
@@ -227,6 +226,7 @@ export default function CalendarPage() {
           selected={selected} setSelected={setSelected} teamNames={(a) => teamOf(a).map(staffName)} />
       )}
 
+      <RequestReplyDialog request={reply?.r ?? null} mode={reply?.mode ?? "accept"} onOpenChange={(o) => !o && setReply(null)} onDone={refresh} />
       <BookingSheet open={!!sheet} onOpenChange={(o) => !o && setSheet(null)} appointmentId={sheet?.id} defaults={sheet?.defaults} onSaved={refresh} />
     </div>
   );

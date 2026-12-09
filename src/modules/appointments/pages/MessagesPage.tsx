@@ -25,7 +25,7 @@ const when = (iso: string | null) => iso
   : "—";
 
 /** Messages to clients: send the due ones in one tap, see what is planned and what went out. */
-export default function MessagesPage() {
+export default function MessagesPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -68,11 +68,11 @@ export default function MessagesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+      <div className={embedded ? "flex justify-end" : "flex flex-col sm:flex-row sm:items-center justify-between gap-3"}>
+        {!embedded && <div>
           <h1 className="text-xl md:text-3xl font-bold">{t("messages.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("messages.subtitle")}</p>
-        </div>
+        </div>}
         <Button variant="outline" size="sm" className="gap-2" asChild>
           <Link to="/settings?section=reminders"><Settings2 className="h-4 w-4" />{t("messages.settings")}</Link>
         </Button>

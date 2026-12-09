@@ -1,178 +1,347 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { MessageCircle, Send, Phone, Mail, MessageSquare, Search, Car, CalendarClock, Inbox } from "lucide-react";
-import { supabase } from "@/shared/api/supabase/client";
-import { useMembership } from "@/shared/api/organization";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowLeft, Bell, CalendarPlus, Check, CheckCheck, Globe, Inbox, Loader2, Mic, MicOff, Search, Send, Sparkles, Trash2, User, Wrench, X,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
-import { Badge } from "@/shared/ui/badge";
+import { supabase } from "@/shared/api/supabase/client";
+import { useMembership } from "@/shared/api/organization";
+import { currentLocaleTag } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
+import { canDictate, useDictation } from "@/shared/hooks/useDictation";
+import { Plate } from "@/modules/appointments/components/BookingCard";
+import { BookingSheet, type BookingDefaults } from "@/modules/appointments/components/BookingSheet";
+import { ChannelIcon, ChannelPicker } from "../components/ChannelIcon";
+import {
+  CH_META, appendMessages, channelLink, channelTakesText, channelsOf, markRead, newMsgId, unreadOf,
+  type Channel, type ChatClient, type ChatMsg,
+} from "../lib/chat";
+import { clearDemo, seedDemo } from "../lib/demo";
 
-interface Client {
-  id: number; name: string; phone: string | null; email: string | null;
-  messenger_app: string | null; messenger_username: string | null;
-  vehicles: { brand: string; model: string; license_plate: string | null }[];
-  appointments: { start_time: string | null; service_type: string | null; status: string | null }[];
-}
+type Filter = "all" | "unread" | Channel;
+const FILTERS: Filter[] = ["all", "unread", "whatsapp", "instagram", "telegram", "app", "sms", "email"];
+const initials = (n: string) => n.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+const sameDay = (a: string, b: string) => a.slice(0, 10) === b.slice(0, 10);
 
-const digits = (p: string | null) => (p ?? "").replace(/[^\d]/g, "");
-const fmtWhen = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-
-/**
- * Write to a client in one tap on the channel they use: WhatsApp, Telegram, SMS, email or a call.
- * Ready-made texts fill in the client's name, car and booking; the message opens in that app, ready to send.
- */
+/** One inbox for every client conversation: WhatsApp, Instagram, Telegram, the Rekordo app, SMS and email, next to their cars and bookings. */
 export default function ChatsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const qc = useQueryClient();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const { data: me } = useMembership();
-  const studio = me?.org.name ?? "our studio";
   const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
   const [selId, setSelId] = useState<number | null>(null);
-  const [text, setText] = useState("");
+  const [sheet, setSheet] = useState<{ id?: number | null; defaults?: BookingDefaults } | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
   const list = useQuery({
-    queryKey: ["contact-clients"],
+    queryKey: ["chat-clients"], refetchInterval: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clients")
-        .select("id, name, phone, email, messenger_app, messenger_username, vehicles(brand, model, license_plate), appointments(start_time, service_type, status)")
+      const { data, error } = await supabase.from("clients")
+        .select("id, name, phone, email, messenger_app, messenger_username, communication_language, custom_fields, vehicles(id, brand, model, license_plate), appointments(id, start_time, status, service_type)")
         .order("name");
       if (error) throw error;
-      return (data ?? []) as unknown as Client[];
+      return (data ?? []) as unknown as ChatClient[];
     },
   });
+  const all = useMemo(() => list.data ?? [], [list.data]);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["chat-clients"] });
 
-  const clients = useMemo(() => {
+  // other screens open a conversation with ?client=<id>
+  useEffect(() => {
+    const id = Number(params.get("client"));
+    if (!id || !all.length) return;
+    if (all.some((c) => c.id === id)) setSelId(id);
+    setParams({}, { replace: true });
+  }, [params, all, setParams]);
+
+  const last = (c: ChatClient) => { const ch = c.custom_fields?.chat ?? []; return ch[ch.length - 1]; };
+  const threads = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (list.data ?? []).filter((c) => !s || [c.name, c.phone, c.email, ...c.vehicles.map((v) => `${v.brand} ${v.model} ${v.license_plate}`)].join(" ").toLowerCase().includes(s));
-  }, [list.data, q]);
-  const sel = clients.find((c) => c.id === selId) ?? (list.data ?? []).find((c) => c.id === selId) ?? null;
+    return all
+      .filter((c) => (s ? `${c.name} ${c.phone ?? ""} ${c.vehicles.map((v) => `${v.brand} ${v.model} ${v.license_plate}`).join(" ")}`.toLowerCase().includes(s) : (c.custom_fields?.chat?.length ?? 0) > 0))
+      .filter((c) => filter === "all" || (filter === "unread" ? unreadOf(c) > 0 : (c.custom_fields?.chat ?? []).some((m) => m.ch === filter)))
+      .sort((a, b) => (last(b)?.at ?? "").localeCompare(last(a)?.at ?? ""));
+  }, [all, q, filter]);
+  const sel = all.find((c) => c.id === selId) ?? null;
+  const totalUnread = all.reduce((a, c) => a + unreadOf(c), 0);
+  const hasDemo = all.some((c) => (c.custom_fields?.chat ?? []).some((m) => m.demo));
+  const anyChat = all.some((c) => (c.custom_fields?.chat?.length ?? 0) > 0);
 
-  const now = Date.now();
-  const next = sel?.appointments.filter((a) => a.start_time && new Date(a.start_time).getTime() > now && a.status !== "canceled")
-    .sort((a, b) => a.start_time!.localeCompare(b.start_time!))[0];
-  const car = sel?.vehicles[0] ? `${sel.vehicles[0].brand} ${sel.vehicles[0].model}` : "your car";
-  const first = sel?.name.split(" ")[0] ?? "";
+  useEffect(() => {
+    if (sel && unreadOf(sel) > 0) markRead(sel.id, sel.custom_fields).then(refresh);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel?.id]);
 
-  const templates = sel ? [
-    { label: "Car is ready", text: `Hi ${first}, your ${car} is ready for pick-up at ${studio}. See you soon!` },
-    next?.start_time
-      ? { label: "Booking reminder", text: `Hi ${first}, a reminder of your ${next.service_type ?? "booking"} at ${studio} on ${fmtWhen(next.start_time)}. Reply here if you need to move it.` }
-      : { label: "Time for a visit", text: `Hi ${first}, it's been a while since we saw your ${car}. Shall we book a wash or a check-up at ${studio}?` },
-    { label: "Thank you", text: `Thank you for visiting ${studio}, ${first}! If you liked the result, a short review would mean a lot to us.` },
-  ] : [];
-
-  const pick = (c: Client) => { setSelId(c.id); setText(""); };
-  const enc = encodeURIComponent(text);
-  const tgUser = sel?.messenger_app?.toLowerCase() === "telegram" ? (sel.messenger_username ?? "").replace(/^@/, "") : "";
-  const channels = sel ? [
-    { id: "wa", label: "WhatsApp", icon: MessageCircle, href: digits(sel.phone) ? `https://wa.me/${digits(sel.phone)}${text ? `?text=${enc}` : ""}` : null, main: sel.messenger_app?.toLowerCase() === "whatsapp" },
-    { id: "tg", label: "Telegram", icon: Send, href: tgUser ? `https://t.me/${tgUser}` : digits(sel.phone) ? `https://t.me/+${digits(sel.phone)}` : null, main: !!tgUser },
-    { id: "sms", label: "SMS", icon: MessageSquare, href: digits(sel.phone) ? `sms:+${digits(sel.phone)}${text ? `?&body=${enc}` : ""}` : null },
-    { id: "mail", label: "Email", icon: Mail, href: sel.email ? `mailto:${sel.email}?subject=${encodeURIComponent(studio)}&body=${enc}` : null },
-    { id: "call", label: "Call", icon: Phone, href: digits(sel.phone) ? `tel:+${digits(sel.phone)}` : null },
-  ] : [];
+  const seed = async () => {
+    setSeeding(true);
+    try { await seedDemo(all, ["ru", "uk"].includes(i18n.language)); toast.success(t("chat.demoDone")); refresh(); qc.invalidateQueries({ queryKey: ["requests"] }); qc.invalidateQueries({ queryKey: ["calendar-requests"] }); }
+    catch (e) { toast.error((e as Error).message); }
+    finally { setSeeding(false); }
+  };
+  const unseed = async () => {
+    setSeeding(true);
+    try { await clearDemo(all); toast.success(t("chat.demoCleared")); setSelId(null); refresh(); qc.invalidateQueries({ queryKey: ["requests"] }); qc.invalidateQueries({ queryKey: ["calendar-requests"] }); }
+    finally { setSeeding(false); }
+  };
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("nav.chats")}</h1>
-        <p className="text-muted-foreground">Write to any client on the app they use. Pick a ready text or type your own.</p>
+    <div className="container mx-auto flex h-[calc(100dvh-9rem)] flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6 md:h-[calc(100dvh-1rem)]">
+      <div className={cn("flex flex-wrap items-end justify-between gap-3", sel && "hidden lg:flex")}>
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.chats")}</h1>
+          <p className="text-muted-foreground">{totalUnread ? t("chat.subUnread", { count: totalUnread }) : t("chat.sub")}</p>
+        </div>
+        {me?.role === "owner" && hasDemo && <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" disabled={seeding} onClick={unseed}><Trash2 className="h-4 w-4" />{t("chat.demoClear")}</Button>}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
-        <Card className={cn("overflow-hidden", sel && "hidden lg:block")}>
-          <div className="p-3 border-b">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-[22px] border bg-card lg:grid-cols-[360px_minmax(0,1fr)]">
+        {/* conversations */}
+        <aside className={cn("flex min-h-0 min-w-0 flex-col lg:border-r", sel && "hidden lg:flex")}>
+          <div className="space-y-2.5 border-b p-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone or car" className="pl-9" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chat.search")} className="pl-9" />
+            </div>
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+              {FILTERS.map((f) => (
+                <button key={f} type="button" onClick={() => setFilter(f)}
+                  className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors", filter === f ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>
+                  {f !== "all" && f !== "unread" && <ChannelIcon ch={f} size={14} />}
+                  {f === "all" ? t("chat.all") : f === "unread" ? t("chat.unread") : CH_META[f].label}
+                </button>
+              ))}
             </div>
           </div>
-          <div className="max-h-[65vh] overflow-y-auto divide-y">
-            {list.isLoading && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
-            {!list.isLoading && clients.length === 0 && <p className="p-4 text-sm text-muted-foreground">No clients found.</p>}
-            {clients.map((c) => (
-              <button key={c.id} type="button" onClick={() => pick(c)}
-                className={cn("w-full text-left px-4 py-3 hover:bg-muted/50 flex items-center gap-3", c.id === selId && "bg-accent/10")}>
-                <span className="h-9 w-9 shrink-0 rounded-full bg-accent/15 text-accent-foreground grid place-items-center text-sm font-semibold">
-                  {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium truncate">{c.name}</span>
-                  <span className="block text-xs text-muted-foreground truncate">
-                    {c.vehicles[0] ? `${c.vehicles[0].brand} ${c.vehicles[0].model}` : c.phone ?? c.email ?? "No contact yet"}
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {list.isLoading && <p className="p-4 text-sm text-muted-foreground">{t("common.loading")}</p>}
+            {!list.isLoading && threads.length === 0 && (
+              <div className="grid place-items-center gap-3 p-8 text-center text-sm text-muted-foreground">
+                <Inbox className="h-8 w-8 opacity-60" />
+                <p>{q ? t("chat.noMatch") : t("chat.empty")}</p>
+                {!anyChat && me?.role === "owner" && (
+                  <Button size="sm" variant="outline" className="gap-1.5" onClick={seed} disabled={seeding}>
+                    {seeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}{t("chat.demoFill")}
+                  </Button>
+                )}
+              </div>
+            )}
+            {threads.map((c) => {
+              const m = last(c); const u = unreadOf(c);
+              return (
+                <button key={c.id} type="button" onClick={() => setSelId(c.id)}
+                  className={cn("flex w-full items-center gap-3 border-b px-3.5 py-3 text-left transition-colors hover:bg-muted/50", c.id === selId && "bg-accent/10")}>
+                  <span className="relative shrink-0">
+                    <span className="grid h-11 w-11 place-items-center rounded-full bg-muted text-sm font-semibold">{initials(c.name)}</span>
+                    {m && <ChannelIcon ch={m.ch} size={18} className="absolute -bottom-0.5 -right-0.5 ring-2 ring-card" />}
                   </span>
-                </span>
-                {c.messenger_app && <Badge variant="outline" className="text-[10px]">{c.messenger_app}</Badge>}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className={cn("truncate", u ? "font-semibold" : "font-medium")}>{c.name}</span>
+                      {m && <span className={cn("ml-auto shrink-0 text-[11px]", u ? "font-semibold text-accent" : "text-muted-foreground")}>{shortWhen(m.at)}</span>}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className={cn("min-w-0 flex-1 truncate text-sm", u ? "text-foreground" : "text-muted-foreground")}>
+                        {m ? (m.dir === "out" ? `${t("chat.you")}: ` : "") + preview(m, t) : c.vehicles[0] ? `${c.vehicles[0].brand} ${c.vehicles[0].model}` : t("chat.start")}
+                      </span>
+                      {u > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-foreground">{u}</span>}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* thread */}
+        {sel ? (
+          <Thread key={sel.id} c={sel} onBack={() => setSelId(null)} onChanged={refresh}
+            onOpenBooking={(id) => setSheet({ id })} onNewBooking={() => setSheet({ defaults: { clientId: sel.id, vehicleId: sel.vehicles.length === 1 ? sel.vehicles[0].id : null } })}
+            onOpenClient={() => navigate(`/clients?open=${sel.id}`)} onOpenCar={(id) => navigate(`/vehicles?open=${id}`)} />
+        ) : (
+          <div className="hidden place-items-center p-8 text-center lg:grid">
+            <div className="max-w-sm space-y-3 text-muted-foreground">
+              <div className="flex justify-center gap-1.5">{(["whatsapp", "instagram", "telegram", "app", "sms", "email"] as Channel[]).map((c) => <ChannelIcon key={c} ch={c} size={30} />)}</div>
+              <p className="font-medium text-foreground">{t("chat.pick")}</p>
+              <p className="text-sm">{t("chat.pickText")}</p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {sheet && <BookingSheet open onOpenChange={(o) => !o && setSheet(null)} appointmentId={sheet.id ?? null} defaults={sheet.defaults} onSaved={() => { setSheet(null); refresh(); }} />}
+    </div>
+  );
+}
+
+function shortWhen(iso: string) {
+  const d = new Date(iso), now = new Date();
+  if (sameDay(iso, now.toISOString())) return d.toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit" });
+  if (now.getTime() - d.getTime() < 6 * 864e5) return d.toLocaleDateString(currentLocaleTag(), { weekday: "short" });
+  return d.toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" });
+}
+function preview(m: ChatMsg, t: (k: string) => string) {
+  if (m.dir !== "event") return m.text;
+  return `${t(`chat.ev.${m.kind ?? "reminder"}`)}`;
+}
+
+function Thread({ c, onBack, onChanged, onOpenBooking, onNewBooking, onOpenClient, onOpenCar }: {
+  c: ChatClient; onBack: () => void; onChanged: () => void; onOpenBooking: (id: number) => void; onNewBooking: () => void; onOpenClient: () => void; onOpenCar: (id: number) => void;
+}) {
+  const { t } = useTranslation();
+  const { data: me } = useMembership();
+  const msgs = c.custom_fields?.chat ?? [];
+  const chans = channelsOf(c);
+  const lastIn = [...msgs].reverse().find((m) => m.dir === "in");
+  const [ch, setCh] = useState<Channel>(lastIn?.ch && chans.includes(lastIn.ch) ? lastIn.ch : chans[0]);
+  const [text, setText] = useState("");
+  const [incoming, setIncoming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const dict = useDictation(setText, (code) => toast.error(code === "unsupported" ? t("ai.noVoice") : t("ai.voiceError")));
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+
+  const now = Date.now();
+  const next = c.appointments.filter((a) => a.start_time && new Date(a.start_time).getTime() > now && !["canceled", "cancelled", "no_show", "requested"].includes(a.status ?? "")).sort((a, b) => a.start_time!.localeCompare(b.start_time!))[0];
+  const first = c.name.split(" ")[0];
+  const car = c.vehicles[0] ? `${c.vehicles[0].brand} ${c.vehicles[0].model}` : "";
+  const studio = me?.org.name ?? "";
+  const tpl = [
+    { k: "ready", v: t("chat.tpl.ready", { name: first, car: car || t("req.tpl.yourCar"), studio }) },
+    next?.start_time ? { k: "remind", v: t("chat.tpl.remind", { name: first, service: next.service_type ?? "", when: new Date(next.start_time).toLocaleString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), studio }) } : null,
+    { k: "photo", v: t("chat.tpl.photo", { name: first }) },
+    { k: "thanks", v: t("chat.tpl.thanks", { name: first, studio }) },
+  ].filter(Boolean) as { k: string; v: string }[];
+
+  const send = async () => {
+    const body = text.trim(); if (!body) return;
+    dict.stop(); setBusy(true);
+    const msg: ChatMsg = { id: newMsgId(), at: new Date().toISOString(), dir: incoming ? "in" : "out", ch, text: body, by: incoming ? undefined : undefined };
+    if (!incoming && ch !== "app") {
+      const link = channelLink(ch, c, body, studio);
+      if (!channelTakesText(ch)) navigator.clipboard?.writeText(body).catch(() => undefined);
+      if (link) { if (link.startsWith("http")) window.open(link, "_blank", "noopener"); else window.location.href = link; }
+    }
+    try {
+      await appendMessages(c.id, [msg], true);
+      setText(""); setIncoming(false); onChanged();
+      if (!incoming) toast.success(ch === "app" ? t("chat.sentApp") : channelTakesText(ch) ? t("chat.sentOpen", { ch: CH_META[ch].label }) : t("chat.sentCopy", { ch: CH_META[ch].label }));
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section className="flex min-h-0 min-w-0 flex-col">
+      {/* header */}
+      <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+        <Button variant="ghost" size="icon" className="h-9 w-9 lg:hidden" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
+        <button type="button" onClick={onOpenClient} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold">{initials(c.name)}</button>
+        <div className="min-w-0 flex-1">
+          <button type="button" onClick={onOpenClient} className="block truncate text-left font-semibold hover:underline">{c.name}</button>
+          <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs text-muted-foreground">
+            {c.phone && <span className="hidden sm:inline">{c.phone}</span>}
+            {c.vehicles.map((v, i) => (
+              <button key={v.id} type="button" onClick={() => onOpenCar(v.id)} className={cn("inline-flex shrink-0 items-center gap-1 hover:text-foreground", i > 0 && "hidden sm:inline-flex")}>
+                <span className={cn(i === 0 && "sm:before:content-['·_']")}>{v.brand} {v.model}</span>{v.license_plate && <Plate className="text-[10px]">{v.license_plate}</Plate>}
               </button>
             ))}
           </div>
-        </Card>
-
-        {sel ? (
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <Button variant="ghost" size="sm" className="lg:hidden -ml-3 mb-1" onClick={() => setSelId(null)}>← All clients</Button>
-                  <CardTitle>{sel.name}</CardTitle>
-                  <CardDescription>{[sel.phone, sel.email].filter(Boolean).join(" · ") || "No phone or email saved"}</CardDescription>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => navigate(`/clients?open=${sel.id}`)}>Open client card</Button>
-              </div>
-              <div className="flex flex-wrap gap-2 pt-2 text-xs">
-                {sel.vehicles.map((v, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Car className="h-3 w-3" />{v.brand} {v.model}{v.license_plate ? ` · ${v.license_plate}` : ""}</span>
-                ))}
-                {next?.start_time && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1"><CalendarClock className="h-3 w-3" />Next: {next.service_type ?? "booking"}, {fmtWhen(next.start_time)}</span>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Ready texts</p>
-                <div className="flex flex-wrap gap-2">
-                  {templates.map((tp) => (
-                    <Button key={tp.label} variant={text === tp.text ? "default" : "outline"} size="sm" onClick={() => setText(tp.text)}>{tp.label}</Button>
-                  ))}
-                </div>
-                <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message to ${first}…`} />
-              </div>
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Send with</p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {channels.map((ch) => {
-                    const Icon = ch.icon;
-                    return ch.href ? (
-                      <Button key={ch.id} variant={ch.main ? "default" : "outline"} className="gap-2" asChild>
-                        <a href={ch.href} target={ch.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"><Icon className="h-4 w-4" />{ch.label}</a>
-                      </Button>
-                    ) : (
-                      <Button key={ch.id} variant="outline" className="gap-2" disabled title="No contact saved for this"><Icon className="h-4 w-4" />{ch.label}</Button>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-muted-foreground">The message opens in that app with the text filled in. Telegram and calls don't carry the text: copy it first if you need it.</p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="hidden lg:flex items-center justify-center min-h-[300px]">
-            <div className="text-center text-muted-foreground p-8">
-              <Inbox className="h-10 w-10 mx-auto mb-3 opacity-50" />
-              <p className="font-medium text-foreground">Pick a client</p>
-              <p className="text-sm">Their phone, messenger and next booking show here.</p>
-              <Button variant="link" className="mt-2" onClick={() => navigate("/settings?section=integrations")}>Want a shared WhatsApp inbox? Ask for it in Integrations</Button>
-            </div>
-          </Card>
+        </div>
+        <div className="flex gap-1.5">
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={onOpenClient}><User className="h-4 w-4" /><span className="hidden sm:inline">{t("chat.card")}</span></Button>
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={onNewBooking}><CalendarPlus className="h-4 w-4" /><span className="hidden sm:inline">{t("chat.book")}</span></Button>
+        </div>
+        {next?.start_time && (
+          <button type="button" onClick={() => onOpenBooking(next.id)} className="flex w-full items-center gap-2 rounded-xl bg-accent/10 px-3 py-2 text-left text-xs hover:bg-accent/15">
+            <CalendarPlus className="h-4 w-4 text-accent" />
+            <span className="truncate"><b>{t("chat.next")}:</b> {next.service_type} · {new Date(next.start_time).toLocaleString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+          </button>
         )}
+      </header>
+
+      {/* messages */}
+      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-muted/20 px-4 py-4">
+        {msgs.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t("chat.noMessages")}</p>}
+        {msgs.map((m, i) => {
+          const day = i === 0 || !sameDay(msgs[i - 1].at, m.at);
+          return (
+            <div key={m.id}>
+              {day && <div className="my-3 flex justify-center"><span className="rounded-full bg-background px-3 py-1 text-[11px] text-muted-foreground shadow-sm">{new Date(m.at).toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</span></div>}
+              {m.dir === "event" ? <Event m={m} onOpen={onOpenBooking} /> : <Bubble m={m} prevSameSide={i > 0 && msgs[i - 1].dir === m.dir && !day} />}
+            </div>
+          );
+        })}
+        <div ref={endRef} />
       </div>
+
+      {/* composer */}
+      <footer className="space-y-2 border-t p-2.5 sm:space-y-2.5 sm:p-3">
+        {!incoming && (
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1">
+            {tpl.map((x) => <button key={x.k} type="button" onClick={() => setText(x.v)} className="shrink-0 rounded-full border px-2.5 py-1 text-xs hover:border-foreground/40">{t(`chat.tplName.${x.k}`)}</button>)}
+          </div>
+        )}
+        <div className="flex items-end gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={incoming ? t("chat.incomingPh") : t("chat.ph", { name: first })}
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }}
+              className={cn("min-h-[64px] resize-none pr-11", incoming && "border-dashed")} />
+            {canDictate() && (
+              <button type="button" onClick={() => dict.toggle(text)} className={cn("absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full", dict.listening ? "animate-pulse bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground hover:text-foreground")}>
+                {dict.listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+              </button>
+            )}
+          </div>
+          <Button size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={send} disabled={busy || !text.trim()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : incoming ? <Check className="h-4 w-4" /> : <Send className="h-4 w-4" />}</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ChannelPicker options={chans} value={ch} onChange={setCh} />
+          <button type="button" onClick={() => setIncoming((v) => !v)} className={cn("ml-auto rounded-full px-2.5 py-1 text-xs", incoming ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+            {incoming ? <span className="inline-flex items-center gap-1"><X className="h-3 w-3" />{t("chat.incomingOff")}</span> : t("chat.incomingOn")}
+          </button>
+        </div>
+        <p className="hidden text-[11px] text-muted-foreground sm:block">{incoming ? t("chat.incomingHint") : ch === "app" ? t("chat.hintApp") : channelTakesText(ch) ? t("chat.hintOpen", { ch: CH_META[ch].label }) : t("chat.hintCopy", { ch: CH_META[ch].label })}</p>
+      </footer>
+    </section>
+  );
+}
+
+function Bubble({ m, prevSameSide }: { m: ChatMsg; prevSameSide: boolean }) {
+  const out = m.dir === "out";
+  return (
+    <div className={cn("flex", out ? "justify-end" : "justify-start", !prevSameSide && "pt-1.5")}>
+      <div className={cn("max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug shadow-sm", out ? "rounded-br-md bg-accent text-accent-foreground" : "rounded-bl-md bg-background")}>
+        <p className="whitespace-pre-line">{m.text}</p>
+        <p className={cn("mt-1 flex items-center justify-end gap-1 text-[10px]", out ? "text-accent-foreground/60" : "text-muted-foreground")}>
+          <ChannelIcon ch={m.ch} size={12} />
+          {new Date(m.at).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit" })}
+          {out && <CheckCheck className="h-3 w-3" />}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Event({ m, onOpen }: { m: ChatMsg; onOpen: (id: number) => void }) {
+  const { t } = useTranslation();
+  const Icon = m.kind === "request" ? Globe : m.kind === "accepted" ? Check : m.kind === "declined" ? X : m.kind === "ready" ? Wrench : Bell;
+  const tone = m.kind === "accepted" || m.kind === "ready" ? "text-emerald-600 dark:text-emerald-400" : m.kind === "declined" ? "text-destructive" : m.kind === "request" ? "text-violet-600 dark:text-violet-300" : "text-muted-foreground";
+  const detail = m.text && !/^(accepted|declined:)/.test(m.text) ? m.text : m.text?.startsWith("declined:") ? t(`req.reason.${m.text.slice(9)}`) : "";
+  return (
+    <div className="flex justify-center py-1">
+      <button type="button" disabled={!m.appt} onClick={() => m.appt && onOpen(m.appt)}
+        className={cn("inline-flex max-w-[90%] items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs", tone, m.appt && "hover:border-foreground/40")}>
+        <Icon className="h-3.5 w-3.5 shrink-0" /><b className="shrink-0 whitespace-nowrap font-semibold">{t(`chat.ev.${m.kind ?? "reminder"}`)}</b>
+        {detail && detail !== t(`chat.ev.${m.kind ?? "reminder"}`) && <span className="truncate text-muted-foreground">· {detail}</span>}
+        <span className="text-muted-foreground">{new Date(m.at).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit" })}</span>
+      </button>
     </div>
   );
 }
