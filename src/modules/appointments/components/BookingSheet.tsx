@@ -37,7 +37,8 @@ const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ""}` : `${m} min`);
 
-export interface BookingDefaults { date?: Date; time?: string; staffId?: number | null }
+/** Opened from a car or a client card, the booking already knows whose car it is. */
+export interface BookingDefaults { date?: Date; time?: string; staffId?: number | null; clientId?: number | null; vehicleId?: number | null }
 
 interface Props {
   open: boolean;
@@ -105,11 +106,12 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
     if (!open) return;
     setFiles([]); setMore(false);
     if (!editing) {
-      setClientId(null); setVehicleId(null); setServiceId(null);
+      setClientId(defaults?.clientId ?? null); setVehicleId(defaults?.vehicleId ?? null); setServiceId(null);
       setDate(ymd(defaults?.date ?? new Date())); setTime(defaults?.time ?? "09:00"); setDuration(60);
       setTeam(defaults?.staffId ? [defaults.staffId] : []);
       setStatus("scheduled"); setReadiness("not_started"); setPrice(""); setMethod("none"); setProtection("none");
       setNotes(""); setPhotos([]); setDiscount({ pct: 0, card: null }); setOdometer(""); setCustom({});
+      if (defaults?.clientId) loadDiscount(defaults.clientId);
       return;
     }
     (async () => {
@@ -145,6 +147,13 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
   const cars = vehicles.filter((v) => v.owner_id === clientId);
   const car = vehicles.find((v) => v.id === vehicleId);
   const service = services.find((s) => s.id === serviceId);
+
+  // From a client card with one car, that car is picked too; with several, the person picks.
+  useEffect(() => {
+    if (!open || editing || !defaults?.clientId || defaults.vehicleId || vehicleId) return;
+    if (cars.length === 1) setVehicleId(cars[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cars.length]);
 
   const pickClient = async (c: ClientLite) => {
     setClientId(c.id);

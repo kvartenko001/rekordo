@@ -1,69 +1,33 @@
-import { useState, useEffect } from "react";
-import { formatMoney } from "@/shared/lib/money";
-import { format, parseISO } from "date-fns";
-import { Pencil, User, Phone, Mail, MessageCircle, Car, Calendar, CreditCard, Coffee, Droplet, Briefcase, Plus, Trash2, Award, Crown, Star } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Badge } from "@/shared/ui/badge";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { Button } from "@/shared/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { supabase } from "@/shared/api/supabase/client";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { CalendarPlus, Car as CarIcon, ChevronRight, Gift, Mail, MessageCircle, Pencil, Phone, Plus, Sparkles, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
+import { Button } from "@/shared/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
+import { supabase } from "@/shared/api/supabase/client";
+import { cn } from "@/shared/lib/utils";
+import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
+import { CountUp, useAppeared } from "@/shared/ui/count-up";
+import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
+import { VehicleCard, type CarRow } from "@/modules/vehicles/components/VehicleCard";
+import { VehicleDetailDialog, VisitStrip, type Visit } from "@/modules/vehicles/components/VehicleDetailDialog";
+import { VehicleFormDialog } from "@/modules/vehicles/components/VehicleFormDialog";
+import { GiftCert, LoyaltyPass, TIERS, tierName, useCertExtras, useCertificates } from "@/modules/loyalty/lib/loyalty";
+import { IssueCertificateDialog } from "@/modules/loyalty/pages/CertificatesPage";
+
 interface Client {
   id: number;
   name: string;
   phone: string | null;
   email: string | null;
-  customer_id: string | null;
-  occupation: string | null;
-  messenger_app: string | null;
-  messenger_username: string | null;
-  favorite_coffee: string | null;
-  favorite_water: string | null;
-  work_preferences: string | null;
-  tags: string[] | null;
   created_at: string;
+  [k: string]: unknown;
 }
-
-interface ClientCertificate {
-  id: number;
-  client_id: number;
-  certificate_number: string | null;
-  amount: number | null;
-  appointments: number | null;
-  created_at: string;
-}
-
-interface ClientCard {
-  id: number;
-  client_id: number;
-  card_type: string | null;
-  discount_percentage: number | null;
-  created_at: string;
-}
-
-interface ClientVisit {
-  id: number;
-  client_id: number;
-  visit_date: string | null;
-  service_type: string | null;
-  cost: number | null;
-  created_at: string;
-}
-
-interface Vehicle {
-  id: number;
-  brand: string;
-  model: string;
-  year: number | null;
-  license_plate: string;
-  color: string | null;
-  vin: string | null;
-  owner_id: number | null;
-  created_at: string;
-}
+interface ClientVisit extends Visit { vehicle_id: number | null; vehicles: { brand: string; model: string; license_plate: string | null } | null }
+interface CardRow { id: number; card_type: string | null; discount_percentage: number | null; created_at: string }
 
 interface ClientProfileDialogProps {
   client: Client;
@@ -73,446 +37,266 @@ interface ClientProfileDialogProps {
   onEdit?: () => void;
 }
 
-const CARD_TIERS = [
-  { type: 'silver', name: 'Silver', discount: 5, icon: Award, bgColor: 'bg-gray-100', textColor: 'text-gray-700' },
-  { type: 'black', name: 'Black', discount: 10, icon: Crown, bgColor: 'bg-gray-900', textColor: 'text-white' },
-  { type: 'superior', name: 'Superior', discount: 15, icon: Star, bgColor: 'bg-amber-100', textColor: 'text-amber-700' },
-];
+const CLOSED = ["canceled", "cancelled", "no_show"];
+const cost = (v: Visit) => Number(v.actual_cost ?? v.price ?? v.estimated_cost ?? 0);
+const fmt = (iso: string | Date, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) => new Date(iso).toLocaleDateString(currentLocaleTag(), o);
 
-export function ClientProfileDialog({ client, open, onOpenChange, onClientUpdated, onEdit }: ClientProfileDialogProps) {
-  const [certificates, setCertificates] = useState<ClientCertificate[]>([]);
-  const [cards, setCards] = useState<ClientCard[]>([]);
+/** A client as on the landing: who they are, what they spend and value, their card, certificates, cars and every visit — all clickable. */
+export function ClientProfileDialog({ client: initial, open, onOpenChange, onClientUpdated, onEdit }: ClientProfileDialogProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [c, setC] = useState<Client>(initial);
+  const [card, setCard] = useState<CardRow | null>(null);
+  const [cars, setCars] = useState<CarRow[]>([]);
   const [visits, setVisits] = useState<ClientVisit[]>([]);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedCardType, setSelectedCardType] = useState<string>("");
-  const [isAssigningCard, setIsAssigningCard] = useState(false);
+  const [archive, setArchive] = useState<{ id: number; visit_date: string | null; service_type: string | null; cost: number | null }[]>([]);
+  const [reload, setReload] = useState(0);
+  const [openVisit, setOpenVisit] = useState<number | null>(null);
+  const [newBooking, setNewBooking] = useState(false);
+  const [openCar, setOpenCar] = useState<number | null>(null);
+  const [editCar, setEditCar] = useState<number | null>(null);
+  const [addCar, setAddCar] = useState(false);
+  const [issue, setIssue] = useState(false);
+  const certs = useCertificates(open ? initial.id : -1);
+  const extras = useCertExtras();
+  const shown = useAppeared(`${initial.id}-${visits.length}`);
 
   useEffect(() => {
-    if (open && client) {
-      fetchClientDetails();
-    }
-  }, [open, client]);
-
-  const fetchClientDetails = async () => {
-    try {
-      setLoading(true);
-      
-      const [certificatesRes, cardsRes, visitsRes, vehiclesRes] = await Promise.all([
-        supabase.from('client_certificates').select('*').eq('client_id', client.id),
-        supabase.from('client_cards').select('*').eq('client_id', client.id),
-        supabase.from('client_visits_archive').select('*').eq('client_id', client.id).limit(10),
-        supabase.from('vehicles').select('*').eq('owner_id', client.id)
+    if (!open) return;
+    setC(initial);
+    (async () => {
+      const [full, cardRes, carRes, visitRes, archRes] = await Promise.all([
+        supabase.from("clients").select("*").eq("id", initial.id).maybeSingle(),
+        supabase.from("client_cards").select("id, card_type, discount_percentage, created_at").eq("client_id", initial.id).maybeSingle(),
+        supabase.from("vehicles").select("*").eq("owner_id", initial.id),
+        supabase.from("appointments")
+          .select("id, vehicle_id, start_time, service_type, actual_cost, price, estimated_cost, status, car_protection, payment_method, custom_fields, services(name), vehicles(brand, model, license_plate), appointment_staff(staff_id, staff(name)), payments(amount, payment_method, payment_date)")
+          .eq("client_id", initial.id).order("start_time", { ascending: false }),
+        supabase.from("client_visits_archive").select("id, visit_date, service_type, cost").eq("client_id", initial.id).order("visit_date", { ascending: false }),
       ]);
+      if (full.data) setC(full.data as unknown as Client);
+      setCard((cardRes.data as CardRow | null) ?? null);
+      setCars((carRes.data ?? []) as unknown as CarRow[]);
+      setVisits((visitRes.data ?? []) as unknown as ClientVisit[]);
+      setArchive((archRes.data ?? []) as typeof archive);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial.id, reload]);
 
-      if (certificatesRes.error) throw certificatesRes.error;
-      if (cardsRes.error) throw cardsRes.error;
-      if (visitsRes.error) throw visitsRes.error;
-      if (vehiclesRes.error) throw vehiclesRes.error;
+  const now = Date.now();
+  const done = visits.filter((v) => v.status === "completed");
+  const spent = done.reduce((a, v) => a + cost(v), 0) + archive.reduce((a, v) => a + Number(v.cost ?? 0), 0);
+  const count = done.length + archive.length;
+  const lastAt = [done[0]?.start_time, archive[0]?.visit_date].filter(Boolean).sort().pop() as string | undefined;
+  const upcoming = visits.filter((v) => v.start_time && new Date(v.start_time).getTime() > now && !CLOSED.includes(v.status ?? "")).reverse();
 
-      setCertificates(certificatesRes.data || []);
-      setCards(cardsRes.data || []);
-      setVisits(visitsRes.data || []);
-      setVehicles(vehiclesRes.data || []);
-    } catch (error) {
-      console.error('Error fetching client details:', error);
-    } finally {
-      setLoading(false);
-    }
+  // Visits by month for the last 12 months.
+  const months = useMemo(() => Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const n = [...done.map((v) => v.start_time!), ...archive.map((a) => a.visit_date!).filter(Boolean)]
+      .filter((x) => { const y = new Date(x); return `${y.getFullYear()}-${y.getMonth()}` === key; }).length;
+    return { d, n };
+  }), [done, archive]);
+  const maxM = Math.max(1, ...months.map((m) => m.n));
+
+  // What matters to the client, from their profile.
+  const str = (k: string) => (typeof c[k] === "string" && (c[k] as string).trim() ? (c[k] as string).trim() : null);
+  const arr = (k: string) => (Array.isArray(c[k]) ? (c[k] as string[]).filter(Boolean) : []);
+  const prefs: [string, string][] = ([
+    ["favorite_coffee", "☕"], ["favorite_tea", "🍵"], ["favorite_water", "💧"], ["preferred_music", "🎵"], ["preferred_temperature", "🌡"],
+    ["preferred_time", "🕘"], ["car_delivery_time", "🔑"], ["communication_language", "🗣"], ["payment_preferences", "💳"],
+  ] as const).map(([k, icon]) => [icon, str(k)] as [string, string | null]).filter((x): x is [string, string] => !!x[1]);
+  const pills = [...prefs.map(([i, v]) => `${i} ${v}`), ...arr("hobbies"), ...arr("interests"), ...arr("tags")];
+  const notes = str("special_notes") ?? str("work_preferences");
+
+  const digits = (c.phone ?? "").replace(/[^\d]/g, "");
+  const initials = c.name.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+  const photo = str("profile_photo");
+  const since = (card?.created_at ?? c.created_at) as string;
+
+  const setTier = async (type: string | null) => {
+    const { error: delErr } = await supabase.from("client_cards").delete().eq("client_id", c.id);
+    if (delErr) { toast.error(delErr.message); return; }
+    if (type) {
+      const tier = TIERS.find((x) => x.type === type)!;
+      const { error } = await supabase.from("client_cards").insert({ client_id: c.id, card_type: type, discount_percentage: tier.discount } as never);
+      if (error) { toast.error(error.message); return; }
+      toast.success(card ? t("cl.cardChanged", { tier: tier.name }) : t("cl.cardGiven", { tier: tier.name }));
+    } else toast.success(t("cl.cardRemoved"));
+    qc.invalidateQueries({ queryKey: ["loyalty-members"] });
+    setReload((x) => x + 1); onClientUpdated();
   };
-
-  const handleAssignCard = async () => {
-    if (!selectedCardType) {
-      toast.error("Please select a card type");
-      return;
-    }
-
-    const tier = CARD_TIERS.find(t => t.type === selectedCardType);
-    if (!tier) return;
-
-    setIsAssigningCard(true);
-    try {
-      // Enforce one card per client: remove any existing card first
-      const { error: delError } = await supabase
-        .from('client_cards')
-        .delete()
-        .eq('client_id', client.id);
-      if (delError) throw delError;
-
-      const { data: { user } } = await supabase.auth.getUser();
-      const { error } = await supabase.from('client_cards').insert({
-        client_id: client.id,
-        card_type: selectedCardType,
-        discount_percentage: tier.discount,
-        user_id: user?.id,
-      });
-
-      if (error) throw error;
-
-      toast.success(
-        cards.length > 0
-          ? `Replaced with ${tier.name} card`
-          : `${tier.name} card assigned successfully`
-      );
-      setSelectedCardType("");
-      fetchClientDetails();
-      onClientUpdated();
-    } catch (error) {
-      console.error('Error assigning card:', error);
-      toast.error("Failed to assign card");
-    } finally {
-      setIsAssigningCard(false);
-    }
-  };
-
-
-  const handleRemoveCard = async (cardId: number, cardType: string) => {
-    try {
-      const { error } = await supabase.from('client_cards').delete().eq('id', cardId);
-      if (error) throw error;
-
-      toast.success(`${cardType} card removed`);
-      fetchClientDetails();
-      onClientUpdated();
-    } catch (error) {
-      console.error('Error removing card:', error);
-      toast.error("Failed to remove card");
-    }
-  };
-
-  const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
-
-  const getTotalSpent = () => {
-    return visits.reduce((sum, visit) => sum + (visit.cost || 0), 0);
-  };
+  const go = (to: string) => { onOpenChange(false); navigate(to); };
+  const carVisits = (id: number) => visits.filter((v) => v.vehicle_id === id).map((v) => ({ vehicle_id: v.vehicle_id, start_time: v.start_time, status: v.status, price: cost(v), service_type: v.services?.name ?? v.service_type, car_protection: v.car_protection }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center space-x-3">
-            <Avatar className="h-12 w-12">
-              <AvatarFallback className="bg-accent text-accent-foreground">
-                {getInitials(client.name)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-2xl font-bold text-foreground">{client.name}</h2>
-              <p className="text-muted-foreground">
-                Customer ID: {client.customer_id || `CUST${String(client.id).padStart(4, '0')}`}
-              </p>
+      <DialogContent className="flex max-h-[94vh] max-w-4xl flex-col gap-0 overflow-hidden p-0">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* header */}
+          <div className="grid gap-4 border-b bg-gradient-to-br from-accent/[.07] to-transparent p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
+            <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-muted text-lg font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-background">
+              {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initials}
             </div>
-            {onEdit && (
-              <Button variant="outline" size="sm" className="gap-2 mr-6" onClick={onEdit}>
-                <Pencil className="h-4 w-4" />Edit
-              </Button>
-            )}
-          </DialogTitle>
-        </DialogHeader>
-
-        <Tabs defaultValue="personal" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 h-auto">
-            <TabsTrigger value="personal" className="text-xs px-2 py-1.5">Personal Info</TabsTrigger>
-            <TabsTrigger value="vehicles" className="text-xs px-2 py-1.5">Vehicles</TabsTrigger>
-            <TabsTrigger value="visits" className="text-xs px-2 py-1.5">Visit History</TabsTrigger>
-            <TabsTrigger value="cards" className="text-xs px-2 py-1.5">Cards</TabsTrigger>
-          </TabsList>
-
-          {/* Personal Information Tab */}
-          <TabsContent value="personal" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Contact Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Phone className="h-5 w-5" />
-                    <span>Contact Information</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-3">
-                      <Phone className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-foreground">{client.phone || 'N/A'}</span>
-                    </div>
-                    {client.email && (
-                      <div className="flex items-center space-x-3">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-foreground">{client.email}</span>
-                      </div>
-                    )}
-                    {client.messenger_app && (
-                      <div className="flex items-center space-x-3">
-                        <MessageCircle className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-foreground">
-                          {client.messenger_app}: {client.messenger_username || 'N/A'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Occupation & Preferences */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Briefcase className="h-5 w-5" />
-                    <span>Work & Preferences</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {client.occupation && (
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Occupation</p>
-                      <p className="text-foreground">{client.occupation}</p>
-                    </div>
-                  )}
-                  {client.work_preferences && (
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Work Preferences</p>
-                      <p className="text-foreground">{client.work_preferences}</p>
-                    </div>
-                  )}
-                  {client.favorite_coffee && (
-                    <div className="flex items-center space-x-2">
-                      <Coffee className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-foreground">{client.favorite_coffee}</span>
-                    </div>
-                  )}
-                  {client.favorite_water && (
-                    <div className="flex items-center space-x-2">
-                      <Droplet className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-foreground">{client.favorite_water}</span>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Statistics */}
-              <Card className="md:col-span-2">
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Calendar className="h-5 w-5" />
-                    <span>Client Statistics</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
-                      <p className="text-lg sm:text-2xl font-bold text-accent">{visits.length}</p>
-                      <p className="text-xs sm:text-sm text-muted-foreground">Total Visits</p>
-                    </div>
-                    <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
-                      <p className="text-lg sm:text-2xl font-bold text-accent">{formatMoney(Number(getTotalSpent()) || 0)}</p>
-                      <p className="text-xs sm:text-sm text-muted-foreground">Total Spent</p>
-                    </div>
-                    <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
-                      <p className="text-lg sm:text-2xl font-bold text-accent">{vehicles.length}</p>
-                      <p className="text-xs sm:text-sm text-muted-foreground">Vehicles</p>
-                    </div>
-                    <div className="text-center p-2 sm:p-3 bg-muted rounded-lg">
-                      <p className="text-lg sm:text-2xl font-bold text-accent">{cards.length}</p>
-                      <p className="text-xs sm:text-sm text-muted-foreground">Active Cards</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="min-w-0">
+              <DialogTitle className="flex flex-wrap items-center gap-2 text-2xl font-bold">{c.name}
+                {card && <span className="rounded-full border border-accent/50 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">{tierName(card.card_type)} · {card.discount_percentage ?? 0}%</span>}
+              </DialogTitle>
+              <DialogDescription className="mt-1">
+                {[str("occupation"), str("city"), c.created_at && !isNaN(new Date(c.created_at).getTime()) ? t("cl.since", { date: fmt(c.created_at, { month: "long", year: "numeric" }) }) : null].filter(Boolean).join(" · ")}
+              </DialogDescription>
+              <p className="mt-1 text-sm text-muted-foreground">{[c.phone, c.email].filter(Boolean).join(" · ")}</p>
             </div>
-          </TabsContent>
+            <div className="flex flex-wrap gap-1.5">
+              {digits && <Button asChild size="icon" variant="outline" title={t("cars.call")}><a href={`tel:+${digits}`}><Phone className="h-4 w-4" /></a></Button>}
+              {digits && <Button asChild size="icon" variant="outline" title="WhatsApp"><a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a></Button>}
+              {c.email && <Button asChild size="icon" variant="outline" title="Email"><a href={`mailto:${c.email}`}><Mail className="h-4 w-4" /></a></Button>}
+              {onEdit && <Button size="icon" variant="outline" title={t("common.edit")} onClick={onEdit}><Pencil className="h-4 w-4" /></Button>}
+              <Button className="gap-1.5" onClick={() => setNewBooking(true)}><CalendarPlus className="h-4 w-4" />{t("cars.newBooking")}</Button>
+            </div>
+          </div>
 
-          {/* Vehicles Tab */}
-          <TabsContent value="vehicles" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {vehicles.length === 0 ? (
-                <div className="col-span-2 text-center py-8">
-                  <Car className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No vehicles registered</p>
+          <div className="grid gap-4 p-5">
+            {/* numbers */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <Kpi label={t("cars.visits")} value={<CountUp value={count} />} />
+              <Kpi label={t("cars.spent")} value={<CountUp value={spent} format={(n) => formatMoney(n, undefined, 0)} />} />
+              <Kpi label={t("cars.avg")} value={count ? <CountUp value={spent / count} format={(n) => formatMoney(n, undefined, 0)} /> : "—"} />
+              <Kpi label={t("cl.lastVisit")} value={lastAt ? fmt(lastAt, { day: "numeric", month: "short" }) : "—"} />
+            </div>
+
+            {/* next booking */}
+            {upcoming.slice(0, 1).map((v) => (
+              <button key={v.id} type="button" onClick={() => setOpenVisit(v.id)}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3 text-left hover:border-accent">
+                <i className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-accent-foreground"><CalendarPlus className="h-4 w-4" /></i>
+                <span className="min-w-0"><b className="block truncate text-[13.5px]">{v.services?.name ?? v.service_type}{v.vehicles ? ` · ${v.vehicles.brand} ${v.vehicles.model}` : ""}</b>
+                  <small className="block text-xs text-muted-foreground">{t("cl.nextVisit")} · {fmt(v.start_time!, { weekday: "short", day: "numeric", month: "short" })}, {new Date(v.start_time!).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small></span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </button>
+            ))}
+
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+              {/* visits by month */}
+              <section className="rounded-2xl border bg-card p-4">
+                <h4 className="text-sm font-semibold">{t("cl.byMonth")}</h4>
+                <div className="mt-3 grid h-28 grid-cols-12 items-end gap-1.5">
+                  {months.map((m, i) => (
+                    <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
+                      <i className="block w-full origin-bottom rounded-t-[5px] rounded-b-[2px] bg-gradient-to-t from-accent/30 to-accent transition-transform duration-700"
+                        style={{ height: `${m.n ? Math.max(8, (m.n / maxM) * 100) : 3}%`, transform: `scaleY(${shown ? 1 : 0})`, transitionDelay: `${i * 40}ms`, opacity: m.n ? 1 : 0.25 }} title={String(m.n)} />
+                      <span className="font-mono text-[9px] uppercase text-muted-foreground">{m.d.toLocaleDateString(currentLocaleTag(), { month: "narrow" })}</span>
+                    </div>
+                  ))}
                 </div>
-              ) : (
-                vehicles.map((vehicle) => (
-                  <Card key={vehicle.id}>
-                    <CardHeader>
-                      <CardTitle className="flex items-center space-x-2">
-                        <Car className="h-5 w-5" />
-                        <span>{vehicle.brand} {vehicle.model}</span>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Year</p>
-                          <p className="text-foreground">{vehicle.year || 'N/A'}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">License Plate</p>
-                          <p className="text-foreground">{vehicle.license_plate}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Color</p>
-                          <p className="text-foreground">{vehicle.color || 'N/A'}</p>
-                        </div>
-                        {vehicle.vin && (
-                          <div>
-                            <p className="text-sm font-medium text-muted-foreground">VIN</p>
-                            <p className="text-foreground font-mono text-xs">{vehicle.vin}</p>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-              )}
-            </div>
-          </TabsContent>
+              </section>
 
-          {/* Visit History Tab */}
-          <TabsContent value="visits" className="space-y-6">
-            {visits.length === 0 ? (
-              <div className="text-center py-8">
-                <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No visit history</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {visits.map((visit) => (
-                  <Card key={visit.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-semibold text-foreground">{visit.service_type || 'Service'}</h4>
-                          <p className="text-sm text-muted-foreground">
-                            {visit.visit_date ? format(parseISO(visit.visit_date), 'PPP') : 'N/A'}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-lg font-bold text-foreground">{formatMoney(Number(visit.cost || 0) || 0)}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          {/* Cards Tab */}
-          <TabsContent value="cards" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Client Cards */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <CreditCard className="h-5 w-5" />
-                    <span>Membership Cards</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Assign New Card */}
-                  <div className="flex gap-2">
-                    <Select value={selectedCardType} onValueChange={setSelectedCardType}>
-                      <SelectTrigger className="flex-1">
-                        <SelectValue placeholder="Select card type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CARD_TIERS.map((tier) => {
-                          const Icon = tier.icon;
-                          const isCurrent = cards[0]?.card_type === tier.type;
-                          return (
-                            <SelectItem
-                              key={tier.type}
-                              value={tier.type}
-                              disabled={isCurrent}
-                            >
-                              <div className="flex items-center gap-2">
-                                <Icon className="h-4 w-4" />
-                                <span>{tier.name}</span>
-                                <span className="text-muted-foreground">({tier.discount}% off)</span>
-                                {isCurrent && <span className="text-xs text-muted-foreground">(current)</span>}
-                              </div>
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      onClick={handleAssignCard}
-                      disabled={!selectedCardType || isAssigningCard}
-                      size="sm"
-                    >
-                      <Plus className="h-4 w-4 mr-1" />
-                      {cards.length > 0 ? 'Replace' : 'Assign'}
-                    </Button>
-
+              {/* what matters to them */}
+              <section className="rounded-2xl border bg-card p-4">
+                <h4 className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-accent" />{t("cl.matters")}</h4>
+                {pills.length ? (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {pills.map((p, i) => (
+                      <span key={p} className={cn("rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-500", shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")} style={{ transitionDelay: `${i * 60}ms` }}>{p}</span>
+                    ))}
                   </div>
-
-                  {/* Current Cards */}
-                  {cards.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-4">No membership cards assigned</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {cards.map((card) => {
-                        const tier = CARD_TIERS.find(t => t.type === card.card_type);
-                        const Icon = tier?.icon || CreditCard;
-                        return (
-                          <div 
-                            key={card.id} 
-                            className={`p-3 rounded-lg flex items-center justify-between ${tier?.bgColor || 'bg-muted'}`}
-                          >
-                            <div className="flex items-center gap-2">
-                              <Icon className={`h-5 w-5 ${tier?.textColor || 'text-foreground'}`} />
-                              <span className={`font-medium capitalize ${tier?.textColor || 'text-foreground'}`}>
-                                {card.card_type || 'Card'}
-                              </span>
-                              <Badge variant="secondary">{card.discount_percentage || 0}% off</Badge>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleRemoveCard(card.id, card.card_type || 'Card')}
-                              className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Certificates */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Certificates</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {certificates.length === 0 ? (
-                    <p className="text-muted-foreground">No certificates</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {certificates.map((cert) => (
-                        <div key={cert.id} className="p-3 bg-muted rounded-lg">
-                          <div className="flex justify-between">
-                            <span className="font-medium">{cert.certificate_number || 'Certificate'}</span>
-                            <span className="text-accent font-bold">{formatMoney(Number(cert.amount || 0) || 0)}</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {cert.appointments || 0} appointments used
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                ) : <p className="mt-3 text-sm text-muted-foreground">{t("cl.mattersEmpty")}</p>}
+                {notes && <p className="mt-3 border-t pt-3 text-xs italic text-muted-foreground">{notes}</p>}
+              </section>
             </div>
-          </TabsContent>
-        </Tabs>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* loyalty card */}
+              <section className="rounded-2xl border bg-card p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold"><Wallet className="h-4 w-4" />{t("nav.loyalty")}</h4>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild><Button size="sm" variant="outline" className="h-8">{card ? t("cl.changeCard") : t("cl.giveCard")}</Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("cl.pickTier")}</DropdownMenuLabel>
+                      {TIERS.map((x) => (
+                        <DropdownMenuItem key={x.type} disabled={card?.card_type === x.type} onClick={() => setTier(x.type)}>
+                          <span className="flex-1">{x.name}</span><span className="text-xs text-muted-foreground">{x.discount}%</span>
+                        </DropdownMenuItem>
+                      ))}
+                      {card && <><DropdownMenuSeparator /><DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setTier(null)}>{t("cl.removeCard")}</DropdownMenuItem></>}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                {card ? (
+                  <button type="button" onClick={() => go("/membership-cards")} className="mt-3 block w-full text-left transition-transform hover:-translate-y-0.5">
+                    <LoyaltyPass type={card.card_type ?? ""} member={c.name} discount={card.discount_percentage} since={since} visits={count} compact />
+                  </button>
+                ) : <p className="mt-3 rounded-[14px] border border-dashed p-6 text-center text-sm text-muted-foreground">{t("cl.noCard")}</p>}
+              </section>
+
+              {/* certificates */}
+              <section className="rounded-2xl border bg-card p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold"><Gift className="h-4 w-4" />{t("nav.certificates")}</h4>
+                  <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setIssue(true)}><Plus className="h-3.5 w-3.5" />{t("cl.issueCert")}</Button>
+                </div>
+                {(certs.data ?? []).length ? (
+                  <div className="mt-3 grid gap-2.5">
+                    {(certs.data ?? []).map((x) => <GiftCert key={x.id} c={x} x={extras[String(x.id)]} compact onClick={() => go(`/certificates?open=${x.id}`)} />)}
+                  </div>
+                ) : <p className="mt-3 rounded-[14px] border border-dashed p-6 text-center text-sm text-muted-foreground">{t("cl.noCerts")}</p>}
+              </section>
+            </div>
+
+            {/* cars, the same cards as under Cars */}
+            <section>
+              <div className="mb-2 flex items-center justify-between">
+                <h4 className="flex items-center gap-2 text-sm font-semibold"><CarIcon className="h-4 w-4" />{t("cl.cars")} · {cars.length}</h4>
+                <Button size="sm" variant="ghost" className="h-8 gap-1.5" onClick={() => setAddCar(true)}><Plus className="h-4 w-4" />{t("cars.add")}</Button>
+              </div>
+              {cars.length ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {cars.map((v) => <VehicleCard key={v.id} car={v} owner={c.name} visits={carVisits(v.id)} onClick={() => setOpenCar(v.id)} />)}
+                </div>
+              ) : <p className="rounded-[14px] border border-dashed p-4 text-center text-sm text-muted-foreground">{t("cl.noCars")}</p>}
+            </section>
+
+            {/* visits */}
+            <section>
+              <h4 className="mb-2 text-sm font-semibold">{t("cars.history")} · {visits.length + archive.length}</h4>
+              {visits.length + archive.length === 0 ? <p className="rounded-[14px] border border-dashed p-4 text-center text-sm text-muted-foreground">{t("cars.neverVisited")}</p> : (
+                <div className="grid gap-2">
+                  {visits.map((v) => <VisitStrip key={v.id} v={v} car={v.vehicles ? `${v.vehicles.brand} ${v.vehicles.model}` : null} onOpen={() => setOpenVisit(v.id)} />)}
+                  {archive.map((a) => (
+                    <div key={`a${a.id}`} className="grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-dashed bg-card/50 px-3.5 py-3">
+                      <span className="rounded-[10px] bg-muted/60 py-1.5 text-center leading-none">
+                        <b className="block font-mono text-lg">{a.visit_date ? new Date(a.visit_date).getDate() : "—"}</b>
+                        <small className="mt-0.5 block text-[10px] uppercase text-muted-foreground">{a.visit_date ? fmt(a.visit_date, { month: "short", year: "2-digit" }) : ""}</small>
+                      </span>
+                      <span className="min-w-0"><b className="block truncate text-[13.5px]">{a.service_type ?? "—"}</b><small className="text-xs text-muted-foreground">{t("cl.archive")}</small></span>
+                      <b className="font-mono text-sm">{formatMoney(Number(a.cost ?? 0), undefined, 0)}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        <BookingSheet open={openVisit != null} appointmentId={openVisit} onOpenChange={(o) => !o && setOpenVisit(null)} onSaved={() => setReload((x) => x + 1)} />
+        <BookingSheet open={newBooking} onOpenChange={setNewBooking} onSaved={() => setReload((x) => x + 1)} defaults={{ clientId: c.id }} />
+        <VehicleDetailDialog vehicleId={openCar} isOpen={openCar != null} onClose={() => setOpenCar(null)} onEdit={(id) => { setOpenCar(null); setEditCar(id); }} />
+        <VehicleFormDialog vehicleId={editCar} open={editCar != null} onOpenChange={(o) => { if (!o) { const id = editCar; setEditCar(null); setOpenCar(id); setReload((x) => x + 1); } }} />
+        <VehicleFormDialog open={addCar} onOpenChange={setAddCar} defaultOwnerId={c.id} onSaved={() => setReload((x) => x + 1)} />
+        <IssueCertificateDialog open={issue} onOpenChange={setIssue} clientId={c.id} onIssued={(id) => go(`/certificates?open=${id}`)} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-[14px] border bg-card px-3.5 py-3">
+      <p className="truncate text-[11.5px] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 whitespace-nowrap font-mono text-lg font-semibold leading-none tabular-nums">{value}</p>
+    </div>
   );
 }

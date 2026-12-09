@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import {
   BarChart3, Bot, Calculator, Calendar, Car, Clock, CreditCard, Crown,
-  DollarSign, Home, MessageSquare, MessageSquareText, Package, Users, UserCog, Wrench, QrCode, type LucideIcon,
+  DollarSign, Gift, Home, MessageSquare, MessageSquareText, Package, Users, UserCog, Wrench, QrCode, type LucideIcon,
 } from "lucide-react";
 import type { ModuleId, NicheConfig } from "@/niches";
 import type { OrgRole } from "@/shared/api/organization";
@@ -44,6 +44,9 @@ export const SCREENS: ScreenDef[] = [
   { path: "/membership-cards", labelKey: "nav.loyalty", icon: Crown, module: "loyalty",
     roles: MANAGERS,
     page: lazy(() => import("@/modules/loyalty/pages/MembershipCardsPage")) },
+  { path: "/certificates", labelKey: "nav.certificates", icon: Gift, module: "loyalty",
+    roles: MANAGERS,
+    page: lazy(() => import("@/modules/loyalty/pages/CertificatesPage")) },
   { path: "/staff", labelKey: "nav.staff", icon: UserCog, module: "core",
     roles: MANAGERS,
     page: lazy(() => import("@/core/staff/pages/StaffPage")) },

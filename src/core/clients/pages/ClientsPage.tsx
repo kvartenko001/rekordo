@@ -12,6 +12,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import { ClientProfileDialog } from "@/core/clients/components/ClientProfileDialog";
 import { CreateClientForm, type ClientRow } from "@/core/clients/components/CreateClientForm";
 import { ClientsTable } from "@/core/clients/components/ClientsTable";
+import { ClientTile, useClientIndex } from "@/core/clients/components/ClientTile";
 
 interface Client {
   id: number;
@@ -50,6 +51,7 @@ export default function ClientsPage() {
   }, [clients, params]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const index = useClientIndex(clients.length);
 
   useEffect(() => {
     fetchClients();
@@ -113,15 +115,13 @@ export default function ClientsPage() {
           <DialogTrigger asChild>
             <Button className="bg-accent text-accent-foreground hover:bg-accent/90 w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
-              New Client
+              {t("cl.new")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto mx-4">
             <DialogHeader>
-              <DialogTitle>Create New Client</DialogTitle>
-              <DialogDescription>
-                Add a new client to your database
-              </DialogDescription>
+              <DialogTitle>{t("cl.new")}</DialogTitle>
+              <DialogDescription>{t("cl.newText")}</DialogDescription>
             </DialogHeader>
             <CreateClientForm 
               onSuccess={() => {
@@ -138,14 +138,14 @@ export default function ClientsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search clients..."
+            placeholder={t("cl.search")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
           />
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2">
-          <Badge variant="outline" className="text-xs">{filteredClients.length} clients</Badge>
+          <Badge variant="outline" className="text-xs">{t("cl.count", { count: filteredClients.length })}</Badge>
           <div className="flex items-center border rounded-lg p-1">
             <Button
               size="sm"
@@ -170,19 +170,19 @@ export default function ClientsPage() {
       {/* Client Cards Grid */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <p className="text-muted-foreground text-sm">Loading clients...</p>
+          <p className="text-muted-foreground text-sm">{t("common.loading")}</p>
         </div>
       ) : filteredClients.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12">
           <User className="h-10 w-10 text-muted-foreground mb-3" />
-          <h3 className="text-base font-medium text-foreground mb-2">No clients found</h3>
+          <h3 className="text-base font-medium text-foreground mb-2">{t("cl.none")}</h3>
           <p className="text-sm text-muted-foreground mb-4 text-center">
-            {searchTerm ? "No clients match your search" : "Add your first client"}
+            {searchTerm ? t("cars.noMatch") : t("cl.addFirst")}
           </p>
           {!searchTerm && (
             <Button size="sm" onClick={() => setIsCreateModalOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Client
+              {t("cl.new")}
             </Button>
           )}
         </div>
@@ -191,60 +191,9 @@ export default function ClientsPage() {
           <ClientsTable clients={filteredClients} onViewProfile={handleViewProfile} onEdit={setEditing} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
           {filteredClients.map((client) => (
-            <Card 
-              key={client.id} 
-              className="hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => handleViewProfile(client)}
-            >
-              <CardHeader className="pb-2 p-3 md:p-4">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10 flex-shrink-0">
-                    <AvatarFallback className="bg-accent text-accent-foreground text-sm">
-                      {getInitials(client.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <CardTitle className="text-sm md:text-base text-foreground truncate">{client.name}</CardTitle>
-                    <CardDescription className="text-xs truncate">
-                      ID: {client.customer_id || `CUST${String(client.id).padStart(4, '0')}`}
-                    </CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-3 pt-0 md:p-4 md:pt-0 space-y-2">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs md:text-sm">
-                    <Phone className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                    <span className="text-foreground truncate">{client.phone || 'N/A'}</span>
-                  </div>
-                  {client.email && (
-                    <div className="flex items-center gap-2 text-xs md:text-sm">
-                      <Mail className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                      <span className="text-foreground truncate">{client.email}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Tags */}
-                {client.tags && client.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {client.tags.slice(0, 2).map((tag, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs px-1.5 py-0">
-                        {tag}
-                      </Badge>
-                    ))}
-                    {client.tags.length > 2 && (
-                      <Badge variant="outline" className="text-xs px-1.5 py-0">
-                        +{client.tags.length - 2}
-                      </Badge>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <ClientTile key={client.id} client={client} info={index.data?.get(client.id)} onClick={() => handleViewProfile(client)} />
           ))}
         </div>
       )}
@@ -252,7 +201,7 @@ export default function ClientsPage() {
       {/* Client Profile Modal */}
       {selectedClient && (
         <ClientProfileDialog
-          client={selectedClient}
+          client={selectedClient as unknown as { id: number; name: string; phone: string | null; email: string | null; created_at: string }}
           open={isProfileModalOpen}
           onOpenChange={setIsProfileModalOpen}
           onClientUpdated={fetchClients}
@@ -263,7 +212,7 @@ export default function ClientsPage() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit client</DialogTitle>
+            <DialogTitle>{t("cl.edit")}</DialogTitle>
             <DialogDescription>{editing?.name}</DialogDescription>
           </DialogHeader>
           {editing && (

@@ -15,7 +15,7 @@ import { protectionOf, type CarRow } from "@/modules/vehicles/components/Vehicle
 
 interface Vehicle extends CarRow { vin: string | null; fuel_type: string | null; transmission: string | null; notes: string | null; created_at: string; custom_fields: { mileage_log?: { at: string; km: number }[] } | null }
 interface Owner { id: number; name: string; phone: string | null; email: string | null }
-interface Visit {
+export interface Visit {
   id: number; start_time: string | null; service_type: string | null; actual_cost: number | null; price: number | null; estimated_cost: number | null;
   status: string | null; car_protection: string | null; payment_method: string | null; custom_fields: { odometer?: number | null } | null;
   services: { name: string } | null;
@@ -280,7 +280,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
         )}
 
         <BookingSheet open={openVisit != null} appointmentId={openVisit} onOpenChange={(o) => !o && setOpenVisit(null)} onSaved={() => setReload((x) => x + 1)} />
-        <BookingSheet open={newBooking} onOpenChange={setNewBooking} onSaved={() => setReload((x) => x + 1)} />
+        <BookingSheet open={newBooking} onOpenChange={setNewBooking} onSaved={() => setReload((x) => x + 1)} defaults={car ? { clientId: car.owner_id, vehicleId: car.id } : undefined} />
       </DialogContent>
     </Dialog>
   );
@@ -342,7 +342,7 @@ function OdoLine({ points, shown }: { points: { at: Date; km: number }[]; shown:
 }
 
 /** One visit as its own strip: date, what, who, odometer, price, paid or not. Opens the booking. */
-function VisitStrip({ v, onOpen }: { v: Visit; onOpen: () => void }) {
+export function VisitStrip({ v, onOpen, car }: { v: Visit; onOpen: () => void; car?: string | null }) {
   const { t } = useTranslation();
   const d = v.start_time ? new Date(v.start_time) : null;
   const closed = CLOSED.includes(v.status ?? "");
@@ -361,6 +361,7 @@ function VisitStrip({ v, onOpen }: { v: Visit; onOpen: () => void }) {
       </span>
       <span className="min-w-0">
         <b className={cn("block truncate text-[13.5px]", closed && "line-through")}>{v.services?.name ?? v.service_type ?? "—"}</b>
+        {car && <small className="block truncate text-xs">{car}</small>}
         <small className="block truncate text-xs text-muted-foreground">
           {[team || null, v.custom_fields?.odometer ? `${Number(v.custom_fields.odometer).toLocaleString(currentLocaleTag())} km` : null, t(`status.appointment.${v.status ?? "scheduled"}`, { defaultValue: v.status ?? "" })].filter(Boolean).join(" · ")}
         </small>
