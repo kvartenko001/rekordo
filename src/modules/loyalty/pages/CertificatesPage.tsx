@@ -224,7 +224,10 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
 const Row = ({ k, v }: { k: string; v: string }) => <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className="truncate text-right">{v}</dd></div>;
 
 /** Issue a certificate: who it's for, the amount, how long it's valid, from whom and a wish. */
-export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId }: { open: boolean; onOpenChange: (o: boolean) => void; onIssued?: (id: number) => void; clientId?: number }) {
+export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId, defaultAmount, defaultFrom, defaultNote }: {
+  open: boolean; onOpenChange: (o: boolean) => void; onIssued?: (id: number) => void; clientId?: number;
+  defaultAmount?: number; defaultFrom?: string; defaultNote?: string;
+}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const save = useSaveOrgSection();
@@ -244,9 +247,10 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId 
 
   useEffect(() => {
     if (!open) return;
-    setWho(clientId ?? null); setAmount(""); setFrom(""); setNote("");
+    setWho(clientId ?? null); setAmount(defaultAmount ? String(defaultAmount) : ""); setFrom(defaultFrom ?? ""); setNote(defaultNote ?? "");
     setExpires(new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10));
     supabase.from("clients").select("id, name, phone").order("name").then(({ data }) => setClients((data ?? []) as typeof clients));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, clientId]);
 
   const issue = async () => {

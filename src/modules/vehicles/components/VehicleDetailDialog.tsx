@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Car, ChevronLeft, ChevronRight, Edit, Shield, Droplets, Bell, Phone, MessageCircle, CalendarPlus, ExternalLink, ChevronRight as Go, Gauge, Mail, MessageSquare, Smartphone } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
+import { DeleteRecord } from "@/shared/components/DeleteRecord";
 import { Button } from "@/shared/ui/button";
 import { supabase } from "@/shared/api/supabase/client";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
@@ -123,7 +124,10 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                   <DialogDescription className="text-xs text-white/70">{[car.year, car.color, car.fuel_type].filter(Boolean).join(" · ")}</DialogDescription>
                   <DialogTitle className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-bold">{car.brand} {car.model}<Plate className="text-xs">{car.license_plate}</Plate></DialogTitle>
                 </div>
-                {onEdit && <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => onEdit(car.id)}><Edit className="h-4 w-4" />{t("cars.edit")}</Button>}
+                <div className="flex gap-1.5">
+                  {onEdit && <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => onEdit(car.id)}><Edit className="h-4 w-4" />{t("cars.edit")}</Button>}
+                  <DeleteRecord kind="vehicle" id={car.id} name={`${car.brand} ${car.model}${car.license_plate ? ` · ${car.license_plate}` : ""}`} className="border-transparent bg-secondary" onDeleted={onClose} />
+                </div>
               </div>
             </div>
 

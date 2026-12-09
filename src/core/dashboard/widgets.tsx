@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { db } from "@/shared/api/db";
+import { tierName } from "@/modules/loyalty/lib/loyalty";
+import { BirthdayDialog } from "@/core/dashboard/BirthdayDialog";
 import { absentOn, useAbsences, ymd } from "@/modules/payroll/lib/absence";
 import { KIND_TONE, KindIcon } from "@/modules/payroll/components/AbsenceBadge";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts";
 import {
-  Wallet, Gauge, Car, CalendarDays, TrendingUp, PieChart, Users, AlertCircle, Package, Cake, UserPlus, Zap, Trophy, Warehouse, Plus, QrCode, CreditCard, MessageCircle,
+  Wallet, Gauge, Car, CalendarDays, TrendingUp, PieChart, Users, AlertCircle, Package, Cake, UserPlus, Zap, Trophy, Warehouse, Plus, QrCode, CreditCard, MessageCircle, UserCog, Gift, Check,
 } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
@@ -16,7 +20,7 @@ import type { DashBooking, DashData } from "@/core/dashboard/useDashboardData";
 
 export type Size = "s" | "m" | "l";
 export interface WidgetProps { data: DashData; size: Size; openBooking: (id?: number) => void; staffId: number | null }
-export interface WidgetDef { id: string; icon: React.ElementType; sizes: Size[]; def: Size; roles?: ("owner" | "manager" | "staff")[]; render: (p: WidgetProps) => React.ReactNode }
+export interface WidgetDef { id: string; icon: React.ElementType; sizes: Size[]; def: Size; roles?: ("owner" | "manager" | "staff")[]; tall?: boolean; render: (p: WidgetProps) => React.ReactNode }
 
 const CLOSED = ["canceled", "cancelled", "no_show"];
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -134,11 +138,11 @@ function Floor({ data, size, openBooking }: WidgetProps) {
   const name = (id: number) => staff.data?.find((s) => s.id === id)?.name ?? "?";
   const order = { work: 0, ready: 1, planned: 2, requested: 3, done: 4 } as Record<string, number>;
   const list = live(data.todayBookings).sort((a, b) => (order[bookingState(a).key] ?? 9) - (order[bookingState(b).key] ?? 9) || (a.start_time ?? "").localeCompare(b.start_time ?? ""));
-  const shown = list.slice(0, size === "l" ? 6 : 3);
+  const shown = size === "l" ? list.slice(0, 6) : list;
   return (
     <div className="flex h-full flex-col">
       <Head icon={Car} title={t("dash.w.floor")} to="/calendar" right={<span className="inline-flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />{hm(new Date())}</span>} />
-      <div className={cn("mt-3 grid gap-2 overflow-hidden", size === "l" && "lg:grid-cols-2")}>
+      <div className={cn("mt-3 grid min-h-0 flex-1 content-start gap-2", size === "l" ? "overflow-hidden lg:grid-cols-2" : "-mr-1 overflow-y-auto pr-1")}>
         {shown.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">{t("dash.noCarsToday")}</p>}
         {shown.map((b) => size === "l"
           ? <BookingCard key={b.id} b={b} team={teamOf(b).map(name)} onClick={() => openBooking(b.id)} />
@@ -154,10 +158,10 @@ function FloorRow({ b, onClick }: { b: DashBooking; onClick: () => void }) {
   const { t } = useTranslation();
   const st = bookingState(b);
   return (
-    <button type="button" onClick={onClick} className="relative w-full flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left hover:border-foreground/30 overflow-hidden">
-      <span className="font-mono text-xs text-muted-foreground">{b.start_time ? hm(new Date(b.start_time)) : ""}</span>
-      <span className="text-sm font-medium truncate">{b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : b.clients?.name}</span>
-      {b.vehicles?.license_plate && <Plate className="hidden sm:inline-block">{b.vehicles.license_plate}</Plate>}
+    <button type="button" onClick={onClick} className="relative flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-left hover:border-foreground/30">
+      <span className="shrink-0 font-mono text-xs text-muted-foreground">{b.start_time ? hm(new Date(b.start_time)) : ""}</span>
+      <span className="min-w-0 truncate text-sm font-medium">{b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : b.clients?.name}</span>
+      {b.vehicles?.license_plate && <Plate className="hidden shrink-0 sm:inline-block">{b.vehicles.license_plate}</Plate>}
       <span className={cn("ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold", STATE_PILL[st.key])}>{t(`cal.state.${st.key}`)}</span>
       {(st.key === "work" || st.key === "ready") && <span className="absolute left-0 bottom-0 h-0.5 bg-accent" style={{ width: `${st.progress * 100}%` }} />}
     </button>
@@ -402,10 +406,14 @@ function OnShift({ data, size }: WidgetProps) {
         : size === "s" ? (
           <div className="mt-3 flex -space-x-2">{people.slice(0, 5).map((p) => <span key={p.staff_id} className="ring-2 ring-card rounded-full"><Initials name={p.name} on /></span>)}</div>
         ) : (
-          <ul className="mt-3 space-y-2 overflow-hidden">
-            {people.slice(0, 5).map((p) => (
-              <li key={p.staff_id} className="flex items-center gap-2.5 text-sm"><Initials name={p.name} on /><span className="truncate">{p.name}</span>
-                <span className="ml-auto font-mono text-xs text-muted-foreground">{p.start_time.slice(0, 5)}–{p.end_time.slice(0, 5)}</span></li>
+          <ul className="-mr-1 mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+            {people.map((p) => (
+              <li key={p.staff_id}>
+                <Link to={`/staff?open=${p.staff_id}`} className="flex items-center gap-2.5 rounded-lg px-1 py-1 text-sm hover:bg-muted/50">
+                  <Initials name={p.name} on /><span className="truncate">{p.name}</span>
+                  <span className="ml-auto font-mono text-xs text-muted-foreground">{p.start_time.slice(0, 5)}–{p.end_time.slice(0, 5)}</span>
+                </Link>
+              </li>
             ))}
           </ul>
         )}
@@ -450,22 +458,53 @@ function LowStock({ data, size }: WidgetProps) {
 function Birthdays({ data, size }: WidgetProps) {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const soon = data.clients.filter((c) => c.date_of_birth).map((c) => {
-    const b = new Date(c.date_of_birth!);
-    let next = new Date(data.today.getFullYear(), b.getMonth(), b.getDate());
-    if (next < data.today) next = new Date(data.today.getFullYear() + 1, b.getMonth(), b.getDate());
-    return { ...c, next, days: Math.round((next.getTime() - data.today.getTime()) / 864e5) };
-  }).filter((c) => c.days <= 14).sort((a, b) => a.days - b.days);
+  const [open, setOpen] = useState<number | null>(null);
+  const year = data.today.getFullYear();
+  // clients (with their loyalty tier and whether they were congratulated this year) and the team
+  const q = useQuery({
+    queryKey: ["birthdays"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const [cl, st] = await Promise.all([
+        db.from("clients").select("id, name, date_of_birth, custom_fields, client_cards(card_type)").not("date_of_birth", "is", null),
+        db.from("staff").select("id, name, date_of_birth").not("date_of_birth", "is", null),
+      ]);
+      type C = { id: number; name: string; date_of_birth: string; custom_fields: { birthday?: Record<string, unknown> } | null; client_cards: { card_type: string | null } | { card_type: string | null }[] | null };
+      return {
+        clients: ((cl.data ?? []) as C[]).map((c) => {
+          const cc = Array.isArray(c.client_cards) ? c.client_cards[0] : c.client_cards;
+          return { key: `c${c.id}`, id: c.id, name: c.name, dob: c.date_of_birth, staff: false, tier: cc?.card_type ?? null, done: !!c.custom_fields?.birthday?.[String(year)] };
+        }),
+        staff: st.error ? [] : ((st.data ?? []) as { id: number; name: string; date_of_birth: string }[]).map((p) => ({ key: `s${p.id}`, id: p.id, name: p.name, dob: p.date_of_birth, staff: true, tier: null as string | null, done: false })),
+      };
+    },
+  });
+  const soon = [...(q.data?.clients ?? data.clients.filter((c) => c.date_of_birth).map((c) => ({ key: `c${c.id}`, id: c.id, name: c.name, dob: c.date_of_birth!, staff: false, tier: null as string | null, done: false }))), ...(q.data?.staff ?? [])]
+    .map((c) => {
+      const b = new Date(c.dob + "T12:00:00");
+      let next = new Date(year, b.getMonth(), b.getDate());
+      if (next < data.today) next = new Date(year + 1, b.getMonth(), b.getDate());
+      return { ...c, next, days: Math.round((next.getTime() - data.today.getTime()) / 864e5) };
+    }).filter((c) => c.days <= 14).sort((a, b) => a.days - b.days || Number(a.staff) - Number(b.staff));
   return (
     <div className="flex h-full flex-col">
-      <Head icon={Cake} title={t("dash.w.birthdays")} to="/clients" />
+      <Head icon={Cake} title={t("dash.w.birthdays")} to="/clients" right={soon.length ? String(soon.length) : undefined} />
       {soon.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">{t("dash.noBirthdays")}</p> : (
-        <ul className="mt-3 space-y-2 overflow-hidden">
-          {soon.slice(0, size === "s" ? 2 : 4).map((c) => (
-            <li key={c.id}>
-              <button type="button" onClick={() => nav(`/chats`)} className="w-full flex items-center gap-2 text-sm text-left hover:text-accent">
-                <span className="truncate">{c.name}</span>
-                <span className={cn("ml-auto text-xs whitespace-nowrap", c.days === 0 ? "text-accent font-semibold" : "text-muted-foreground")}>
+        <ul className="-mr-1 mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1">
+          {soon.map((c) => (
+            <li key={c.key}>
+              <button type="button" onClick={() => (c.staff ? nav(`/staff?open=${c.id}`) : setOpen(c.id))}
+                className="flex w-full items-center gap-2 rounded-lg px-1 py-1.5 text-left text-sm hover:bg-muted/50">
+                <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold",
+                  c.staff ? "bg-sky-500/15 text-sky-600 dark:text-sky-300" : "bg-accent/15 text-accent")} title={c.staff ? t("bday.staff") : t("bday.client")}>
+                  {c.staff ? <UserCog className="h-3.5 w-3.5" /> : <Gift className="h-3.5 w-3.5" />}
+                </span>
+                <span className="min-w-0 truncate">{c.name}</span>
+                {size !== "s" && (c.staff
+                  ? <span className="shrink-0 rounded-full border border-sky-500/40 px-1.5 text-[10px] text-sky-600 dark:text-sky-300">{t("bday.staff")}</span>
+                  : c.tier && <span className="shrink-0 rounded-full border border-accent/40 px-1.5 text-[10px] text-accent">{tierName(c.tier)}</span>)}
+                {c.done && <Check className="h-3.5 w-3.5 shrink-0 text-accent" />}
+                <span className={cn("ml-auto whitespace-nowrap text-xs", c.days === 0 ? "font-semibold text-accent" : "text-muted-foreground")}>
                   {c.days === 0 ? t("dash.today") : c.next.toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" })}
                 </span>
               </button>
@@ -473,6 +512,7 @@ function Birthdays({ data, size }: WidgetProps) {
           ))}
         </ul>
       )}
+      {open != null && <BirthdayDialog clientId={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -563,7 +603,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: "dayLoad", icon: Gauge, sizes: ["s", "m"], def: "s", render: (p) => <DayLoad {...p} /> },
   { id: "unpaid", icon: AlertCircle, sizes: ["s"], def: "s", roles: ["owner", "manager"], render: (p) => <Unpaid {...p} /> },
   { id: "nextCar", icon: Warehouse, sizes: ["s"], def: "s", render: (p) => <NextCar {...p} /> },
-  { id: "floor", icon: Car, sizes: ["m", "l"], def: "m", render: (p) => <Floor {...p} /> },
+  { id: "floor", icon: Car, sizes: ["m", "l"], def: "m", tall: true, render: (p) => <Floor {...p} /> },
   { id: "week", icon: CalendarDays, sizes: ["m", "l"], def: "m", render: (p) => <Week {...p} /> },
   { id: "timeline", icon: CalendarDays, sizes: ["l"], def: "l", render: (p) => <Timeline {...p} /> },
   { id: "revenue30", icon: TrendingUp, sizes: ["m", "l"], def: "m", roles: ["owner", "manager"], render: (p) => <Revenue30 {...p} /> },

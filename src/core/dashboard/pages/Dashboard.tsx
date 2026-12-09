@@ -96,7 +96,7 @@ export default function Dashboard() {
               onDragEnd={() => setDragId(null)}
               onDragOver={(e) => { if (editing) e.preventDefault(); }}
               onDrop={() => dropOn(item.id)}
-              className={cn("relative overflow-hidden p-4 transition-shadow", SPAN[item.size],
+              className={cn("relative overflow-hidden p-4 transition-shadow", SPAN[item.size], item.size === "m" && WIDGETS.find((w) => w.id === item.id)?.tall && "row-span-2",
                 editing && "rk-wiggle cursor-grab select-none", dragId === item.id && "opacity-40")}
               style={editing ? { animationDelay: `${(idx % 5) * -0.07}s` } : undefined}>
               <div className={cn("h-full", editing && "pointer-events-none")}>

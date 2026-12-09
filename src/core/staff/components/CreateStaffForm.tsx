@@ -52,6 +52,7 @@ const formSchema = z.object({
   date_of_employment: z.date({
     required_error: "Employment date is required",
   }),
+  date_of_birth: z.string().optional(),
   address: z.string().optional(),
   ambitions: z.string().optional(),
   admin_comments: z.string().optional(),
@@ -169,6 +170,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
         job_position: data.job_position,
         skills: selectedSkills.length > 0 ? selectedSkills : null,
         date_of_employment: data.date_of_employment.toISOString().split('T')[0],
+        date_of_birth: data.date_of_birth || null,
         address: data.address || null,
         personality_traits_positive: positiveTraits.length > 0 ? positiveTraits : null,
         personality_traits_negative: negativeTraits.length > 0 ? negativeTraits : null,
@@ -370,6 +372,18 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
                       />
                     </PopoverContent>
                   </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="date_of_birth"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("sf.birthday")}</FormLabel>
+                  <FormControl><Input type="date" max={new Date().toISOString().slice(0, 10)} {...field} value={field.value ?? ""} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}

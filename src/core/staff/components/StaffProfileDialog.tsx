@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { DeleteRecord } from "@/shared/components/DeleteRecord";
 import {
   Dialog,
   DialogContent,
@@ -232,6 +233,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                 </p>
               </div>
               <InviteAccessButton staffId={staff.id} defaultEmail={staff.email} />
+              <DeleteRecord kind="staff" id={staff.id} name={staff.name} onDeleted={() => { onOpenChange(false); onStaffUpdated?.(); }} />
             </div>
           </DialogTitle>
           <DialogDescription className="sr-only">{staff.name}</DialogDescription>

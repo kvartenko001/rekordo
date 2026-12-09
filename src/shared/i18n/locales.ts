@@ -609,8 +609,6 @@ const ru = {
     "doneReady": "готово или выдано",
     "hours": "ч",
     "noCarsToday": "Сегодня машин нет",
-    "more_one": "и ещё {{count}}",
-    "more_other": "и ещё {{count}}",
     "noPayments": "Пока нет оплат",
     "nobodyOnShift": "Пока никто не отметился",
     "unpaidJobs_one": "{{count}} работа без оплаты",
@@ -633,7 +631,11 @@ const ru = {
     "finished": "готово",
     "baysNow": "Посты заняты сейчас",
     "carsShort": "машин",
-    "leftOf": "осталось {{n}} {{unit}} · мин. {{min}}"
+    "leftOf": "осталось {{n}} {{unit}} · мин. {{min}}",
+    "more_one": "и ещё {{count}}",
+    "more_few": "и ещё {{count}}",
+    "more_many": "и ещё {{count}}",
+    "more_other": "и ещё {{count}}"
   },
   "cars": {
     "add": "Добавить машину",
@@ -828,7 +830,8 @@ const ru = {
     "creating": "Добавляем…",
     "save": "Сохранить",
     "saving": "Сохраняем…",
-    "saved": "Сохранено"
+    "saved": "Сохранено",
+    "birthday": "День рождения"
   },
   "pos": {
     "Detailer": "Детейлер",
@@ -1647,6 +1650,92 @@ const ru = {
     "added_few": "Смены добавлены: {{count}}",
     "added_many": "Смены добавлены: {{count}}",
     "added_other": "Смены добавлены: {{count}}"
+  },
+  "del": {
+    "title": {
+      "client": "Удалить клиента «{{name}}»?",
+      "vehicle": "Удалить машину «{{name}}»?",
+      "staff": "Удалить сотрудника «{{name}}»?"
+    },
+    "cannotUndo": "Это нельзя отменить.",
+    "self": "Это ваша собственная карточка, к ней привязан ваш вход. Её нельзя удалить.",
+    "cardGoes": "Карта лояльности клиента будет удалена.",
+    "withCarsHint": "Иначе машины останутся в базе без владельца.",
+    "cancelUpcomingHint": "Иначе они останутся в календаре без клиента.",
+    "cancelUpcomingStaffHint": "Обычно лучше передать их другому мастеру (раздел «Отсутствия» или сама запись). Без отмены записи останутся, но без этого человека.",
+    "staffJobsStay": "Выполненные работы и платежи останутся в отчётах, но без имени сотрудника.",
+    "loginStays": "У сотрудника есть вход в Rekordo. Доступ останется — уберите его в Настройки → Команда.",
+    "confirm": "Удалить навсегда",
+    "done": {
+      "client": "Клиент «{{name}}» удалён",
+      "vehicle": "Машина «{{name}}» удалена",
+      "staff": "Сотрудник «{{name}}» удалён"
+    },
+    "failed": "Не удалось удалить",
+    "notAllowed": "Удалять могут только владелец и менеджеры.",
+    "visitsStay_one": "{{count}} визит останется в истории и отчётах, но без имени клиента.",
+    "visitsStay_few": "{{count}} визита останутся в истории и отчётах, но без имени клиента.",
+    "visitsStay_many": "{{count}} визитов останутся в истории и отчётах, но без имени клиента.",
+    "visitsStay_other": "{{count}} визита останутся в истории и отчётах, но без имени клиента.",
+    "carVisitsStay_one": "{{count}} визит этой машины останется в отчётах, но без машины.",
+    "carVisitsStay_few": "{{count}} визита этой машины останутся в отчётах, но без машины.",
+    "carVisitsStay_many": "{{count}} визитов этой машины останутся в отчётах, но без машины.",
+    "carVisitsStay_other": "{{count}} визита этой машины останутся в отчётах, но без машины.",
+    "certificatesGo_one": "Будет удалён {{count}} подарочный сертификат клиента.",
+    "certificatesGo_few": "Будут удалены {{count}} подарочных сертификата клиента.",
+    "certificatesGo_many": "Будут удалены {{count}} подарочных сертификатов клиента.",
+    "certificatesGo_other": "Будут удалены {{count}} подарочных сертификата клиента.",
+    "shiftsGo_one": "Будет удалена {{count}} смена и история зарплаты по ней.",
+    "shiftsGo_few": "Будут удалены {{count}} смены и история зарплаты по ним.",
+    "shiftsGo_many": "Будут удалены {{count}} смен и история зарплаты по ним.",
+    "shiftsGo_other": "Будут удалены {{count}} смены и история зарплаты по ним.",
+    "withCars_one": "Удалить и его машину ({{count}})",
+    "withCars_few": "Удалить и его машины ({{count}})",
+    "withCars_many": "Удалить и его машины ({{count}})",
+    "withCars_other": "Удалить и его машины ({{count}})",
+    "cancelUpcoming_one": "Отменить будущую запись ({{count}})",
+    "cancelUpcoming_few": "Отменить будущие записи ({{count}})",
+    "cancelUpcoming_many": "Отменить будущие записи ({{count}})",
+    "cancelUpcoming_other": "Отменить будущие записи ({{count}})",
+    "cancelUpcomingCarHint": "Иначе они останутся в календаре без машины."
+  },
+  "bday": {
+    "staff": "Команда",
+    "client": "Клиент",
+    "noCard": "Без карты",
+    "kind": {
+      "discount": "Скидка",
+      "certificate": "Сертификат",
+      "gift": "Подарочный набор",
+      "message": "Поздравление"
+    },
+    "suggest": "Для «{{tier}}» по правилам студии:",
+    "pctNext": "% на следующий визит (30 дней)",
+    "issueCert": "Выдать сертификат на {{value}} €",
+    "certNote": "Подарок ко дню рождения",
+    "atVisit": "Вручить при визите",
+    "noVisit": "Записи пока нет",
+    "delivery": "Доставить на адрес",
+    "deliveryHint": "Курьер или лично",
+    "address": "Адрес доставки",
+    "message": "Сообщение клиенту",
+    "send": "Поздравить",
+    "sent": "Поздравление отправлено",
+    "done": "В этом году уже поздравили: {{what}}, {{when}}",
+    "visitNote": "🎁 Вручить подарок ко дню рождения",
+    "rules": "Правила подарков",
+    "rulesHint": "Что получает клиент на день рождения в зависимости от карты лояльности.",
+    "msg": {
+      "discount": "{{name}}, с днём рождения! 🎉 В подарок от нас — скидка {{value}}% на следующий визит, действует до {{until}}. Будем рады вас видеть! {{studio}}",
+      "certificate": "{{name}}, с днём рождения! 🎉 Дарим вам подарочный сертификат на {{value}} € — используйте его на любую услугу. {{studio}}",
+      "giftVisit": "{{name}}, с днём рождения! 🎉 Мы приготовили для вас подарок и вручим его {{when}}, когда вы приедете к нам. {{studio}}",
+      "giftDelivery": "{{name}}, с днём рождения! 🎉 Мы приготовили для вас подарочный набор и отправим его вам. Подскажите, когда удобно принять доставку? {{studio}}",
+      "plain": "{{name}}, с днём рождения! 🎉 Желаем отличного года и много счастливых километров. {{studio}}"
+    },
+    "turns_one": "исполняется {{count}} год",
+    "turns_few": "исполняется {{count}} года",
+    "turns_many": "исполняется {{count}} лет",
+    "turns_other": "исполняется {{count}} года"
   }
 };
 
@@ -2259,8 +2348,6 @@ const de = {
     "doneReady": "fertig oder übergeben",
     "hours": "Std.",
     "noCarsToday": "Heute keine Autos",
-    "more_one": "und {{count}} weiteres",
-    "more_other": "und {{count}} weitere",
     "noPayments": "Noch keine Zahlungen",
     "nobodyOnShift": "Noch niemand eingecheckt",
     "unpaidJobs_one": "{{count}} Arbeit ohne Zahlung",
@@ -2283,7 +2370,11 @@ const de = {
     "finished": "fertig",
     "baysNow": "Plätze gerade belegt",
     "carsShort": "Autos",
-    "leftOf": "noch {{n}} {{unit}} · min. {{min}}"
+    "leftOf": "noch {{n}} {{unit}} · min. {{min}}",
+    "more_one": "und {{count}} weiteres",
+    "more_few": "und {{count}} weitere",
+    "more_many": "und {{count}} weitere",
+    "more_other": "und {{count}} weitere"
   },
   "cars": {
     "add": "Auto hinzufügen",
@@ -2478,7 +2569,8 @@ const de = {
     "creating": "Wird angelegt…",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "birthday": "Geburtstag"
   },
   "pos": {
     "Detailer": "Detailer",
@@ -3297,6 +3389,92 @@ const de = {
     "added_few": "{{count}} Schichten hinzugefügt",
     "added_many": "{{count}} Schichten hinzugefügt",
     "added_other": "{{count}} Schichten hinzugefügt"
+  },
+  "del": {
+    "title": {
+      "client": "Kunde „{{name}}“ löschen?",
+      "vehicle": "Fahrzeug „{{name}}“ löschen?",
+      "staff": "Mitarbeiter „{{name}}“ löschen?"
+    },
+    "cannotUndo": "Das kann nicht rückgängig gemacht werden.",
+    "self": "Das ist Ihre eigene Karte, Ihr Login ist damit verknüpft. Sie kann nicht gelöscht werden.",
+    "cardGoes": "Die Kundenkarte wird gelöscht.",
+    "withCarsHint": "Sonst bleiben die Fahrzeuge ohne Halter erhalten.",
+    "cancelUpcomingHint": "Sonst bleiben sie ohne Kunden im Kalender.",
+    "cancelUpcomingStaffHint": "Meist besser einem anderen Mitarbeiter zuweisen. Ohne Absage bleiben die Termine, aber ohne diese Person.",
+    "staffJobsStay": "Erledigte Arbeiten und Zahlungen bleiben in den Berichten, aber ohne den Namen.",
+    "loginStays": "Der Mitarbeiter hat einen Rekordo-Login. Der Zugang bleibt – unter Einstellungen → Team entfernen.",
+    "confirm": "Endgültig löschen",
+    "done": {
+      "client": "Kunde „{{name}}“ gelöscht",
+      "vehicle": "Fahrzeug „{{name}}“ gelöscht",
+      "staff": "Mitarbeiter „{{name}}“ gelöscht"
+    },
+    "failed": "Löschen fehlgeschlagen",
+    "notAllowed": "Nur Inhaber und Manager können löschen.",
+    "visitsStay_one": "{{count}} Besuch bleibt in Verlauf und Berichten, aber ohne Kundennamen.",
+    "visitsStay_few": "{{count}} Besuche bleiben in Verlauf und Berichten, aber ohne Kundennamen.",
+    "visitsStay_many": "{{count}} Besuche bleiben in Verlauf und Berichten, aber ohne Kundennamen.",
+    "visitsStay_other": "{{count}} Besuche bleiben in Verlauf und Berichten, aber ohne Kundennamen.",
+    "carVisitsStay_one": "{{count}} Besuch bleibt in den Berichten, aber ohne Fahrzeug.",
+    "carVisitsStay_few": "{{count}} Besuche bleiben in den Berichten, aber ohne Fahrzeug.",
+    "carVisitsStay_many": "{{count}} Besuche bleiben in den Berichten, aber ohne Fahrzeug.",
+    "carVisitsStay_other": "{{count}} Besuche bleiben in den Berichten, aber ohne Fahrzeug.",
+    "certificatesGo_one": "{{count}} Gutschein des Kunden wird gelöscht.",
+    "certificatesGo_few": "{{count}} Gutscheine des Kunden werden gelöscht.",
+    "certificatesGo_many": "{{count}} Gutscheine des Kunden werden gelöscht.",
+    "certificatesGo_other": "{{count}} Gutscheine des Kunden werden gelöscht.",
+    "shiftsGo_one": "{{count}} Schicht und die Lohnhistorie dazu werden gelöscht.",
+    "shiftsGo_few": "{{count}} Schichten und die Lohnhistorie dazu werden gelöscht.",
+    "shiftsGo_many": "{{count}} Schichten und die Lohnhistorie dazu werden gelöscht.",
+    "shiftsGo_other": "{{count}} Schichten und die Lohnhistorie dazu werden gelöscht.",
+    "withCars_one": "Auch sein Fahrzeug löschen ({{count}})",
+    "withCars_few": "Auch seine Fahrzeuge löschen ({{count}})",
+    "withCars_many": "Auch seine Fahrzeuge löschen ({{count}})",
+    "withCars_other": "Auch seine Fahrzeuge löschen ({{count}})",
+    "cancelUpcoming_one": "Künftigen Termin absagen ({{count}})",
+    "cancelUpcoming_few": "Künftige Termine absagen ({{count}})",
+    "cancelUpcoming_many": "Künftige Termine absagen ({{count}})",
+    "cancelUpcoming_other": "Künftige Termine absagen ({{count}})",
+    "cancelUpcomingCarHint": "Sonst bleiben sie ohne Fahrzeug im Kalender."
+  },
+  "bday": {
+    "staff": "Team",
+    "client": "Kunde",
+    "noCard": "Ohne Karte",
+    "kind": {
+      "discount": "Rabatt",
+      "certificate": "Gutschein",
+      "gift": "Geschenkset",
+      "message": "Glückwunsch"
+    },
+    "suggest": "Für „{{tier}}“ laut Studio-Regeln:",
+    "pctNext": "% auf den nächsten Besuch (30 Tage)",
+    "issueCert": "Gutschein über {{value}} € ausstellen",
+    "certNote": "Geburtstagsgeschenk",
+    "atVisit": "Beim Besuch übergeben",
+    "noVisit": "Noch kein Termin",
+    "delivery": "An die Adresse liefern",
+    "deliveryHint": "Kurier oder persönlich",
+    "address": "Lieferadresse",
+    "message": "Nachricht an den Kunden",
+    "send": "Gratulieren",
+    "sent": "Glückwunsch gesendet",
+    "done": "Dieses Jahr schon gratuliert: {{what}}, {{when}}",
+    "visitNote": "🎁 Geburtstagsgeschenk übergeben",
+    "rules": "Geschenkregeln",
+    "rulesHint": "Was Kunden je nach Kundenkarte zum Geburtstag bekommen.",
+    "msg": {
+      "discount": "{{name}}, alles Gute zum Geburtstag! 🎉 Als Geschenk: {{value}} % Rabatt auf Ihren nächsten Besuch, gültig bis {{until}}. Wir freuen uns auf Sie! {{studio}}",
+      "certificate": "{{name}}, alles Gute zum Geburtstag! 🎉 Wir schenken Ihnen einen Gutschein über {{value}} € für eine Leistung Ihrer Wahl. {{studio}}",
+      "giftVisit": "{{name}}, alles Gute zum Geburtstag! 🎉 Wir haben ein Geschenk für Sie und überreichen es Ihnen am {{when}} bei Ihrem Besuch. {{studio}}",
+      "giftDelivery": "{{name}}, alles Gute zum Geburtstag! 🎉 Wir haben ein Geschenkset für Sie und schicken es Ihnen. Wann passt Ihnen die Lieferung? {{studio}}",
+      "plain": "{{name}}, alles Gute zum Geburtstag! 🎉 Wir wünschen Ihnen ein tolles Jahr und viele glückliche Kilometer. {{studio}}"
+    },
+    "turns_one": "wird {{count}}",
+    "turns_few": "wird {{count}}",
+    "turns_many": "wird {{count}}",
+    "turns_other": "wird {{count}}"
   }
 };
 
@@ -3909,8 +4087,6 @@ const en = {
     "doneReady": "ready or handed over",
     "hours": "h",
     "noCarsToday": "No cars today",
-    "more_one": "and {{count}} more",
-    "more_other": "and {{count}} more",
     "noPayments": "No payments yet",
     "nobodyOnShift": "Nobody has checked in yet",
     "unpaidJobs_one": "{{count}} job not paid",
@@ -3933,7 +4109,11 @@ const en = {
     "finished": "done",
     "baysNow": "Bays in use now",
     "carsShort": "cars",
-    "leftOf": "{{n}} {{unit}} left · min {{min}}"
+    "leftOf": "{{n}} {{unit}} left · min {{min}}",
+    "more_one": "and {{count}} more",
+    "more_few": "and {{count}} more",
+    "more_many": "and {{count}} more",
+    "more_other": "and {{count}} more"
   },
   "cars": {
     "add": "Add car",
@@ -4128,7 +4308,8 @@ const en = {
     "creating": "Adding…",
     "save": "Save",
     "saving": "Saving…",
-    "saved": "Saved"
+    "saved": "Saved",
+    "birthday": "Birthday"
   },
   "pos": {
     "Detailer": "Detailer",
@@ -4947,6 +5128,92 @@ const en = {
     "added_few": "{{count}} shifts added",
     "added_many": "{{count}} shifts added",
     "added_other": "{{count}} shifts added"
+  },
+  "del": {
+    "title": {
+      "client": "Delete client “{{name}}”?",
+      "vehicle": "Delete car “{{name}}”?",
+      "staff": "Delete employee “{{name}}”?"
+    },
+    "cannotUndo": "This can't be undone.",
+    "self": "This is your own card, your login is linked to it. It can't be deleted.",
+    "cardGoes": "The client's loyalty card will be deleted.",
+    "withCarsHint": "Otherwise the cars stay, without an owner.",
+    "cancelUpcomingHint": "Otherwise they stay in the calendar without a client.",
+    "cancelUpcomingStaffHint": "Usually better to hand them to someone else. Without cancelling, the bookings stay but without this person.",
+    "staffJobsStay": "Finished jobs and payments stay in the reports, without the employee's name.",
+    "loginStays": "This employee has a Rekordo login. The access stays — remove it under Settings → Team.",
+    "confirm": "Delete for good",
+    "done": {
+      "client": "Client “{{name}}” deleted",
+      "vehicle": "Car “{{name}}” deleted",
+      "staff": "Employee “{{name}}” deleted"
+    },
+    "failed": "Couldn't delete",
+    "notAllowed": "Only owners and managers can delete.",
+    "visitsStay_one": "{{count}} visit stays in history and reports, without the client's name.",
+    "visitsStay_few": "{{count}} visits stay in history and reports, without the client's name.",
+    "visitsStay_many": "{{count}} visits stay in history and reports, without the client's name.",
+    "visitsStay_other": "{{count}} visits stay in history and reports, without the client's name.",
+    "carVisitsStay_one": "{{count}} visit stays in the reports, without the car.",
+    "carVisitsStay_few": "{{count}} visits stay in the reports, without the car.",
+    "carVisitsStay_many": "{{count}} visits stay in the reports, without the car.",
+    "carVisitsStay_other": "{{count}} visits stay in the reports, without the car.",
+    "certificatesGo_one": "{{count}} gift certificate of the client will be deleted.",
+    "certificatesGo_few": "{{count}} gift certificates of the client will be deleted.",
+    "certificatesGo_many": "{{count}} gift certificates of the client will be deleted.",
+    "certificatesGo_other": "{{count}} gift certificates of the client will be deleted.",
+    "shiftsGo_one": "{{count}} shift and its pay history will be deleted.",
+    "shiftsGo_few": "{{count}} shifts and their pay history will be deleted.",
+    "shiftsGo_many": "{{count}} shifts and their pay history will be deleted.",
+    "shiftsGo_other": "{{count}} shifts and their pay history will be deleted.",
+    "withCars_one": "Also delete their car ({{count}})",
+    "withCars_few": "Also delete their cars ({{count}})",
+    "withCars_many": "Also delete their cars ({{count}})",
+    "withCars_other": "Also delete their cars ({{count}})",
+    "cancelUpcoming_one": "Cancel the upcoming booking ({{count}})",
+    "cancelUpcoming_few": "Cancel upcoming bookings ({{count}})",
+    "cancelUpcoming_many": "Cancel upcoming bookings ({{count}})",
+    "cancelUpcoming_other": "Cancel upcoming bookings ({{count}})",
+    "cancelUpcomingCarHint": "Otherwise they stay in the calendar without the car."
+  },
+  "bday": {
+    "staff": "Team",
+    "client": "Client",
+    "noCard": "No card",
+    "kind": {
+      "discount": "Discount",
+      "certificate": "Certificate",
+      "gift": "Gift set",
+      "message": "Greeting"
+    },
+    "suggest": "For “{{tier}}” by the studio's rules:",
+    "pctNext": "% off the next visit (30 days)",
+    "issueCert": "Issue a {{value}} € certificate",
+    "certNote": "Birthday gift",
+    "atVisit": "Hand over at the visit",
+    "noVisit": "No booking yet",
+    "delivery": "Deliver to the address",
+    "deliveryHint": "Courier or in person",
+    "address": "Delivery address",
+    "message": "Message to the client",
+    "send": "Send wishes",
+    "sent": "Wishes sent",
+    "done": "Already done this year: {{what}}, {{when}}",
+    "visitNote": "🎁 Hand over the birthday gift",
+    "rules": "Gift rules",
+    "rulesHint": "What a client gets on their birthday, by loyalty card.",
+    "msg": {
+      "discount": "Happy birthday, {{name}}! 🎉 Our gift: {{value}}% off your next visit, valid until {{until}}. We look forward to seeing you! {{studio}}",
+      "certificate": "Happy birthday, {{name}}! 🎉 Here's a {{value}} € gift certificate for any service. {{studio}}",
+      "giftVisit": "Happy birthday, {{name}}! 🎉 We have a gift for you and will hand it over on {{when}} when you come in. {{studio}}",
+      "giftDelivery": "Happy birthday, {{name}}! 🎉 We have a gift set for you and will send it over. When suits you for the delivery? {{studio}}",
+      "plain": "Happy birthday, {{name}}! 🎉 Wishing you a great year and many happy miles. {{studio}}"
+    },
+    "turns_one": "turns {{count}}",
+    "turns_few": "turns {{count}}",
+    "turns_many": "turns {{count}}",
+    "turns_other": "turns {{count}}"
   }
 };
 
@@ -5559,8 +5826,6 @@ const uk = {
     "doneReady": "готово або видано",
     "hours": "год",
     "noCarsToday": "Сьогодні авто немає",
-    "more_one": "і ще {{count}}",
-    "more_other": "і ще {{count}}",
     "noPayments": "Поки немає оплат",
     "nobodyOnShift": "Поки ніхто не відмітився",
     "unpaidJobs_one": "{{count}} робота без оплати",
@@ -5583,7 +5848,11 @@ const uk = {
     "finished": "готово",
     "baysNow": "Пости зайняті зараз",
     "carsShort": "авто",
-    "leftOf": "лишилось {{n}} {{unit}} · мін. {{min}}"
+    "leftOf": "лишилось {{n}} {{unit}} · мін. {{min}}",
+    "more_one": "і ще {{count}}",
+    "more_few": "і ще {{count}}",
+    "more_many": "і ще {{count}}",
+    "more_other": "і ще {{count}}"
   },
   "cars": {
     "add": "Додати авто",
@@ -5778,7 +6047,8 @@ const uk = {
     "creating": "Додаємо…",
     "save": "Зберегти",
     "saving": "Зберігаємо…",
-    "saved": "Збережено"
+    "saved": "Збережено",
+    "birthday": "День народження"
   },
   "pos": {
     "Detailer": "Детейлер",
@@ -6597,6 +6867,92 @@ const uk = {
     "added_few": "Зміни додано: {{count}}",
     "added_many": "Зміни додано: {{count}}",
     "added_other": "Зміни додано: {{count}}"
+  },
+  "del": {
+    "title": {
+      "client": "Видалити клієнта «{{name}}»?",
+      "vehicle": "Видалити машину «{{name}}»?",
+      "staff": "Видалити співробітника «{{name}}»?"
+    },
+    "cannotUndo": "Це не можна скасувати.",
+    "self": "Це ваша власна картка, до неї прив'язаний ваш вхід. Її не можна видалити.",
+    "cardGoes": "Картку лояльності клієнта буде видалено.",
+    "withCarsHint": "Інакше машини залишаться в базі без власника.",
+    "cancelUpcomingHint": "Інакше вони залишаться в календарі без клієнта.",
+    "cancelUpcomingStaffHint": "Зазвичай краще передати їх іншому майстру. Без скасування записи залишаться, але без цієї людини.",
+    "staffJobsStay": "Виконані роботи й платежі залишаться у звітах, але без імені співробітника.",
+    "loginStays": "У співробітника є вхід у Rekordo. Доступ залишиться — приберіть його в Налаштування → Команда.",
+    "confirm": "Видалити назавжди",
+    "done": {
+      "client": "Клієнта «{{name}}» видалено",
+      "vehicle": "Машину «{{name}}» видалено",
+      "staff": "Співробітника «{{name}}» видалено"
+    },
+    "failed": "Не вдалося видалити",
+    "notAllowed": "Видаляти можуть лише власник і менеджери.",
+    "visitsStay_one": "{{count}} візит залишиться в історії та звітах, але без імені клієнта.",
+    "visitsStay_few": "{{count}} візити залишаться в історії та звітах, але без імені клієнта.",
+    "visitsStay_many": "{{count}} візитів залишаться в історії та звітах, але без імені клієнта.",
+    "visitsStay_other": "{{count}} візити залишаться в історії та звітах, але без імені клієнта.",
+    "carVisitsStay_one": "{{count}} візит залишиться у звітах, але без машини.",
+    "carVisitsStay_few": "{{count}} візити залишаться у звітах, але без машини.",
+    "carVisitsStay_many": "{{count}} візитів залишаться у звітах, але без машини.",
+    "carVisitsStay_other": "{{count}} візити залишаться у звітах, але без машини.",
+    "certificatesGo_one": "Буде видалено {{count}} подарунковий сертифікат клієнта.",
+    "certificatesGo_few": "Буде видалено {{count}} подарункові сертифікати клієнта.",
+    "certificatesGo_many": "Буде видалено {{count}} подарункових сертифікатів клієнта.",
+    "certificatesGo_other": "Буде видалено {{count}} подарункові сертифікати клієнта.",
+    "shiftsGo_one": "Буде видалено {{count}} зміну та історію зарплати за нею.",
+    "shiftsGo_few": "Буде видалено {{count}} зміни та історію зарплати за ними.",
+    "shiftsGo_many": "Буде видалено {{count}} змін та історію зарплати за ними.",
+    "shiftsGo_other": "Буде видалено {{count}} зміни та історію зарплати за ними.",
+    "withCars_one": "Видалити і його машину ({{count}})",
+    "withCars_few": "Видалити і його машини ({{count}})",
+    "withCars_many": "Видалити і його машини ({{count}})",
+    "withCars_other": "Видалити і його машини ({{count}})",
+    "cancelUpcoming_one": "Скасувати майбутній запис ({{count}})",
+    "cancelUpcoming_few": "Скасувати майбутні записи ({{count}})",
+    "cancelUpcoming_many": "Скасувати майбутні записи ({{count}})",
+    "cancelUpcoming_other": "Скасувати майбутні записи ({{count}})",
+    "cancelUpcomingCarHint": "Інакше вони залишаться в календарі без машини."
+  },
+  "bday": {
+    "staff": "Команда",
+    "client": "Клієнт",
+    "noCard": "Без картки",
+    "kind": {
+      "discount": "Знижка",
+      "certificate": "Сертифікат",
+      "gift": "Подарунковий набір",
+      "message": "Привітання"
+    },
+    "suggest": "Для «{{tier}}» за правилами студії:",
+    "pctNext": "% на наступний візит (30 днів)",
+    "issueCert": "Видати сертифікат на {{value}} €",
+    "certNote": "Подарунок до дня народження",
+    "atVisit": "Вручити під час візиту",
+    "noVisit": "Запису поки немає",
+    "delivery": "Доставити на адресу",
+    "deliveryHint": "Кур'єр або особисто",
+    "address": "Адреса доставки",
+    "message": "Повідомлення клієнту",
+    "send": "Привітати",
+    "sent": "Привітання надіслано",
+    "done": "Цього року вже привітали: {{what}}, {{when}}",
+    "visitNote": "🎁 Вручити подарунок до дня народження",
+    "rules": "Правила подарунків",
+    "rulesHint": "Що отримує клієнт на день народження залежно від картки лояльності.",
+    "msg": {
+      "discount": "{{name}}, з днем народження! 🎉 У подарунок від нас — знижка {{value}}% на наступний візит, діє до {{until}}. Будемо раді вас бачити! {{studio}}",
+      "certificate": "{{name}}, з днем народження! 🎉 Даруємо вам подарунковий сертифікат на {{value}} € — використайте його на будь-яку послугу. {{studio}}",
+      "giftVisit": "{{name}}, з днем народження! 🎉 Ми підготували для вас подарунок і вручимо його {{when}}, коли ви приїдете до нас. {{studio}}",
+      "giftDelivery": "{{name}}, з днем народження! 🎉 Ми підготували для вас подарунковий набір і надішлемо його вам. Коли зручно прийняти доставку? {{studio}}",
+      "plain": "{{name}}, з днем народження! 🎉 Бажаємо чудового року та багато щасливих кілометрів. {{studio}}"
+    },
+    "turns_one": "виповнюється {{count}} рік",
+    "turns_few": "виповнюється {{count}} роки",
+    "turns_many": "виповнюється {{count}} років",
+    "turns_other": "виповнюється {{count}} роки"
   }
 };
 

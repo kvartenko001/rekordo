@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, Car as CarIcon, ChevronRight, Gift, Mail, MessageCircle, Pencil, Phone, Plus, Sparkles, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
+import { DeleteRecord } from "@/shared/components/DeleteRecord";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { supabase } from "@/shared/api/supabase/client";
@@ -155,6 +156,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
               {digits && <Button asChild size="icon" variant="outline" title="WhatsApp"><a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a></Button>}
               {c.email && <Button asChild size="icon" variant="outline" title="Email"><a href={`mailto:${c.email}`}><Mail className="h-4 w-4" /></a></Button>}
               {onEdit && <Button size="icon" variant="outline" title={t("common.edit")} onClick={onEdit}><Pencil className="h-4 w-4" /></Button>}
+              <DeleteRecord kind="client" id={c.id} name={c.name} compact onDeleted={() => { onOpenChange(false); onClientUpdated?.(); }} />
               <Button className="gap-1.5" onClick={() => setNewBooking(true)}><CalendarPlus className="h-4 w-4" />{t("cars.newBooking")}</Button>
             </div>
           </div>

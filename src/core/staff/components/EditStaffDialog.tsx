@@ -55,6 +55,7 @@ const formSchema = z.object({
   date_of_employment: z.date({
     required_error: "Employment date is required",
   }),
+  date_of_birth: z.string().optional(),
   address: z.string().optional(),
   ambitions: z.string().optional(),
   admin_comments: z.string().optional(),
@@ -171,6 +172,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         staff_code: staff.staff_code || "",
         job_position: staff.job_position || "",
         date_of_employment: staff.date_of_employment ? new Date(staff.date_of_employment) : undefined,
+        date_of_birth: (staff as { date_of_birth?: string | null }).date_of_birth || "",
         address: staff.address || "",
         ambitions: staff.ambitions || "",
         admin_comments: staff.admin_comments || "",
@@ -234,6 +236,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
           job_position: data.job_position,
           skills: selectedSkills.length > 0 ? selectedSkills : null,
           date_of_employment: data.date_of_employment.toISOString().split('T')[0],
+          date_of_birth: data.date_of_birth || null,
           address: data.address || null,
           personality_traits_positive: positiveTraits.length > 0 ? positiveTraits : null,
           personality_traits_negative: negativeTraits.length > 0 ? negativeTraits : null,
@@ -449,6 +452,18 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                       />
                     </PopoverContent>
                   </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="date_of_birth"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("sf.birthday")}</FormLabel>
+                  <FormControl><Input type="date" max={new Date().toISOString().slice(0, 10)} {...field} value={field.value ?? ""} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
