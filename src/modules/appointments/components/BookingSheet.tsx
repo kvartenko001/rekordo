@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Plus, Trash2, ChevronDown, Camera, X, Clock, CalendarDays, Car as CarIcon, User, Wrench, CreditCard } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, Trash2, ChevronDown, Camera, X, Clock, CalendarDays, Car as CarIcon, User, Wrench, CreditCard, Phone, MessageCircle, MessageSquare, ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/shared/api/supabase/client";
 import { orgFilePath } from "@/shared/api/org";
 import { useMembership, isManager } from "@/shared/api/organization";
-import { formatMoney } from "@/shared/lib/money";
+import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/shared/ui/sheet";
 import { Button } from "@/shared/ui/button";
@@ -254,6 +255,17 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
     onOpenChange(false);
   };
 
+  const navigate = useNavigate();
+  const go = (to: string) => { onOpenChange(false); navigate(to); };
+  const people = useQuery({
+    queryKey: ["staff-contacts"],
+    enabled: open,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.from("staff").select("id, name, phone, position");
+      return (data ?? []) as { id: number; name: string; phone: string | null; position: string | null }[];
+    },
+  });
   const [clientOpen, setClientOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
 
@@ -267,8 +279,21 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
           </SheetTitle>
           {service && (
             <p className="text-sm text-muted-foreground">
-              {service.name} · {start.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · {hm(start)}–{hm(end)}
+              {service.name} · {start.toLocaleDateString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short" })} · {hm(start)}–{hm(end)}
             </p>
+          )}
+          {editing && (client || car || team.length > 0) && (
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {client && (
+                <LinkChip icon={User} label={client.name} onOpen={() => go(`/clients?open=${client.id}`)}
+                  phone={client.phone} openLabel={t("bk.openClient")} />
+              )}
+              {car && <LinkChip icon={CarIcon} label={`${car.brand} ${car.model}`} onOpen={() => go(`/vehicles?open=${car.id}`)} openLabel={t("bk.openCar")} />}
+              {team.map((id) => {
+                const p = people.data?.find((x) => x.id === id);
+                return p ? <LinkChip key={id} initials={p.name} label={p.name} sub={p.position} phone={p.phone} onOpen={() => go(`/staff?open=${id}`)} openLabel={t("bk.openStaff")} /> : null;
+              })}
+            </div>
           )}
         </SheetHeader>
 
@@ -491,6 +516,39 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         </AlertDialogContent>
       </AlertDialog>
     </Sheet>
+  );
+}
+
+/** A person, car or client on the booking: tap for quick contact and a link to their card. */
+function LinkChip({ icon: Icon, initials, label, sub, phone, onOpen, openLabel }: {
+  icon?: React.ElementType; initials?: string; label: string; sub?: string | null; phone?: string | null; onOpen: () => void; openLabel: string;
+}) {
+  const digits = (phone ?? "").replace(/[^\d]/g, "");
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className="inline-flex items-center gap-1.5 rounded-full border bg-card pl-1 pr-3 h-8 text-xs font-medium hover:border-foreground/40">
+          <span className="h-6 w-6 rounded-full bg-muted grid place-items-center text-[10px] font-semibold">
+            {Icon ? <Icon className="h-3.5 w-3.5" /> : initials?.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase()}
+          </span>
+          <span className="max-w-[140px] truncate">{label}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 p-3 space-y-3">
+        <div>
+          <p className="font-semibold leading-tight">{label}</p>
+          {(sub || phone) && <p className="text-xs text-muted-foreground mt-0.5">{[sub, phone].filter(Boolean).join(" · ")}</p>}
+        </div>
+        {digits && (
+          <div className="grid grid-cols-3 gap-1.5">
+            <Button size="sm" variant="outline" className="gap-1 px-2" asChild><a href={`tel:+${digits}`}><Phone className="h-3.5 w-3.5" />Call</a></Button>
+            <Button size="sm" variant="outline" className="gap-1 px-2" asChild><a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-3.5 w-3.5" />WA</a></Button>
+            <Button size="sm" variant="outline" className="gap-1 px-2" asChild><a href={`sms:+${digits}`}><MessageSquare className="h-3.5 w-3.5" />SMS</a></Button>
+          </div>
+        )}
+        <Button size="sm" className="w-full gap-1.5" onClick={onOpen}><ExternalLink className="h-3.5 w-3.5" />{openLabel}</Button>
+      </PopoverContent>
+    </Popover>
   );
 }
 

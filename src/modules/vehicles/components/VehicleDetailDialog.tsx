@@ -1,48 +1,20 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Car, Calendar, Palette, Image, ChevronLeft, ChevronRight, User, DollarSign, Wrench, History, Edit } from "lucide-react";
+import { Car, ChevronLeft, ChevronRight, Edit, Gauge, Shield, Bell, User, Phone, CalendarPlus } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
-import { Badge } from "@/shared/ui/badge";
 import { supabase } from "@/shared/api/supabase/client";
+import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
+import { cn } from "@/shared/lib/utils";
+import { Plate } from "@/modules/appointments/components/BookingCard";
+import { protectionOf, type CarRow } from "@/modules/vehicles/components/VehicleCard";
 
-interface Vehicle {
-  id: number;
-  brand: string;
-  model: string;
-  year: number | null;
-  license_plate: string;
-  vin: string | null;
-  color: string | null;
-  owner_id: number | null;
-  photos: string[] | null;
-  created_at: string;
-}
-
-interface Owner {
-  id: number;
-  name: string;
-  phone: string | null;
-  email: string | null;
-}
-
-interface Appointment {
-  id: number;
-  scheduled_date: string | null;
-  service_type: string | null;
-  actual_cost: number | null;
-  price: number | null;
-  status: string | null;
-  service: {
-    name: string;
-  } | null;
-}
-
-interface VehicleStats {
-  totalVisits: number;
-  totalSpent: number;
-  services: string[];
+interface Vehicle extends CarRow { vin: string | null; fuel_type: string | null; transmission: string | null; notes: string | null; created_at: string }
+interface Owner { id: number; name: string; phone: string | null; email: string | null }
+interface Visit {
+  id: number; start_time: string | null; service_type: string | null; actual_cost: number | null; price: number | null;
+  status: string | null; car_protection: string | null; services: { name: string } | null;
 }
 
 interface VehicleDetailDialogProps {
@@ -52,379 +24,183 @@ interface VehicleDetailDialogProps {
   onEdit?: (vehicleId: number) => void;
 }
 
+const fmt = (iso: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) => new Date(iso).toLocaleDateString(currentLocaleTag(), o);
+const SHADES = [1, 0.66, 0.44, 0.28, 0.18];
+
+/** One car, laid out like the car card on the Rekordo website. */
 export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: VehicleDetailDialogProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [car, setCar] = useState<Vehicle | null>(null);
   const [owner, setOwner] = useState<Owner | null>(null);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [stats, setStats] = useState<VehicleStats>({ totalVisits: 0, totalSpent: 0, services: [] });
-  const [loading, setLoading] = useState(false);
-  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [photo, setPhoto] = useState(0);
 
   useEffect(() => {
-    if (vehicleId && isOpen) {
-      fetchVehicleDetails();
-      setCurrentPhotoIndex(0);
-    }
+    if (!vehicleId || !isOpen) return;
+    setPhoto(0);
+    (async () => {
+      const { data: v } = await supabase.from("vehicles").select("*").eq("id", vehicleId).maybeSingle();
+      setCar(v as unknown as Vehicle);
+      const [{ data: o }, { data: a }] = await Promise.all([
+        v?.owner_id ? supabase.from("clients").select("id, name, phone, email").eq("id", v.owner_id).maybeSingle() : Promise.resolve({ data: null }),
+        supabase.from("appointments").select("id, start_time, service_type, actual_cost, price, status, car_protection, services(name)").eq("vehicle_id", vehicleId).order("start_time", { ascending: false }),
+      ]);
+      setOwner(o as Owner | null);
+      setVisits((a ?? []) as unknown as Visit[]);
+    })();
   }, [vehicleId, isOpen]);
 
-  const fetchVehicleDetails = async () => {
-    if (!vehicleId) return;
-    
-    setLoading(true);
-    try {
-      // Fetch vehicle
-      const { data: vehicleData, error: vehicleError } = await supabase
-        .from('vehicles')
-        .select('*')
-        .eq('id', vehicleId)
-        .maybeSingle();
+  const photos = car?.photos ?? [];
+  const done = visits.filter((v) => v.status === "completed");
+  const cost = (v: Visit) => Number(v.actual_cost ?? v.price ?? 0);
+  const spent = done.reduce((a, v) => a + cost(v), 0);
+  const upcoming = visits.filter((v) => v.start_time && new Date(v.start_time).getTime() > Date.now() && !["canceled", "no_show"].includes(v.status ?? "")).reverse();
+  const prot = car ? protectionOf(car, visits) : null;
 
-      if (vehicleError) {
-        console.error('Error fetching vehicle details:', vehicleError);
-        return;
-      }
+  // What was done, by service, as a donut.
+  const by = Object.entries(done.reduce<Record<string, number>>((a, v) => { const k = v.services?.name ?? v.service_type ?? "—"; a[k] = (a[k] ?? 0) + cost(v); return a; }, {}))
+    .sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const total = Math.max(1, by.reduce((a, x) => a + x[1], 0));
+  let acc = 0;
+  const conic = by.map(([, v], i) => { const s = acc; acc += v / total; return `hsl(var(--accent) / ${SHADES[i]}) ${s * 360}deg ${acc * 360}deg`; }).join(", ");
 
-      setVehicle(vehicleData);
-
-      // Fetch owner if exists
-      if (vehicleData?.owner_id) {
-        const { data: ownerData } = await supabase
-          .from('clients')
-          .select('id, name, phone, email')
-          .eq('id', vehicleData.owner_id)
-          .maybeSingle();
-        
-        setOwner(ownerData);
-      } else {
-        setOwner(null);
-      }
-
-      // Fetch appointments for this vehicle
-      const { data: appointmentsData } = await supabase
-        .from('appointments')
-        .select(`
-          id,
-          scheduled_date,
-          service_type,
-          actual_cost,
-          price,
-          status,
-          service:services(name)
-        `)
-        .eq('vehicle_id', vehicleId)
-        .order('scheduled_date', { ascending: false });
-
-      const fetchedAppointments = (appointmentsData || []) as Appointment[];
-      setAppointments(fetchedAppointments);
-
-      // Calculate stats
-      const totalVisits = fetchedAppointments.length;
-      const totalSpent = fetchedAppointments.reduce((sum, apt) => {
-        return sum + (apt.actual_cost || apt.price || 0);
-      }, 0);
-      
-      const servicesSet = new Set<string>();
-      fetchedAppointments.forEach(apt => {
-        if (apt.service?.name) servicesSet.add(apt.service.name);
-        else if (apt.service_type) servicesSet.add(apt.service_type);
-      });
-
-      setStats({
-        totalVisits,
-        totalSpent,
-        services: Array.from(servicesSet),
-      });
-
-    } catch (error) {
-      console.error('Error fetching vehicle details:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
-
-  const photos = vehicle?.photos || [];
-  const hasPhotos = photos.length > 0;
-
-  const nextPhoto = () => {
-    setCurrentPhotoIndex((prev) => (prev + 1) % photos.length);
-  };
-
-  const prevPhoto = () => {
-    setCurrentPhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
-  };
-
-  const handleOwnerClick = () => {
-    if (owner) {
-      onClose();
-      navigate(`/clients?clientId=${owner.id}`);
-    }
-  };
-
-  const handleEdit = () => {
-    if (vehicleId && onEdit) {
-      onEdit(vehicleId);
-    }
-  };
-
-  if (!vehicle && !loading) {
-    return null;
-  }
+  // Reminders that come from the protection on the car.
+  const reminders: { label: string; when: Date }[] = [];
+  if (prot?.lastCeramic) reminders.push({ label: t("cars.remindCeramic"), when: new Date(new Date(prot.lastCeramic).getTime() + 365 * 864e5) });
+  if (prot?.lastPpf) reminders.push({ label: t("cars.remindPpf"), when: new Date(new Date(prot.lastPpf).getTime() + 14 * 864e5) });
+  if (done[0]?.start_time) reminders.push({ label: t("cars.remindWash"), when: new Date(new Date(done[0].start_time).getTime() + 30 * 864e5) });
+  reminders.sort((a, b) => a.when.getTime() - b.when.getTime());
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="flex items-center gap-3">
-              <Car className="h-6 w-6" />
-              {loading ? "Loading..." : `${vehicle?.brand} ${vehicle?.model}`}
-            </DialogTitle>
-            {vehicle && onEdit && (
-              <Button variant="outline" size="sm" onClick={handleEdit}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit
-              </Button>
-            )}
-          </div>
-        </DialogHeader>
-
-        {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="text-lg">Loading vehicle details...</div>
-          </div>
-        ) : vehicle ? (
-          <div className="space-y-4">
-            {/* Photo Gallery */}
-            {hasPhotos ? (
-              <div className="relative rounded-lg overflow-hidden bg-muted">
-                <div className="aspect-video relative">
-                  <img
-                    src={photos[currentPhotoIndex]}
-                    alt={`${vehicle.brand} ${vehicle.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                  {photos.length > 1 && (
-                    <>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
-                        onClick={prevPhoto}
-                      >
-                        <ChevronLeft className="h-5 w-5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
-                        onClick={nextPhoto}
-                      >
-                        <ChevronRight className="h-5 w-5" />
-                      </Button>
-                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-                        {photos.map((_, index) => (
-                          <button
-                            key={index}
-                            onClick={() => setCurrentPhotoIndex(index)}
-                            className={`w-2 h-2 rounded-full transition-colors ${
-                              index === currentPhotoIndex ? 'bg-primary' : 'bg-background/60'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </>
-                  )}
+    <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-0 gap-0">
+        {!car ? <div className="p-10 text-center text-muted-foreground">…</div> : (
+          <>
+            {/* photo with name and plate */}
+            <div className="relative aspect-[16/8] bg-gradient-to-br from-muted to-background overflow-hidden">
+              {photos.length ? <img src={photos[photo]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 grid place-items-center"><Car className="h-20 w-20 text-muted-foreground/25" /></div>}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+              {photos.length > 1 && (
+                <>
+                  <button type="button" onClick={() => setPhoto((photo - 1 + photos.length) % photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/50 text-white grid place-items-center" aria-label={t("cars.prevPhoto")}><ChevronLeft className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => setPhoto((photo + 1) % photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/50 text-white grid place-items-center" aria-label={t("cars.nextPhoto")}><ChevronRight className="h-5 w-5" /></button>
+                </>
+              )}
+              <div className="absolute inset-x-0 bottom-0 p-5 text-white flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <DialogDescription className="text-white/70 text-xs">{[car.year, car.color, car.fuel_type].filter(Boolean).join(" · ")}</DialogDescription>
+                  <DialogTitle className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-bold">{car.brand} {car.model}<Plate className="text-xs">{car.license_plate}</Plate></DialogTitle>
                 </div>
-                {photos.length > 1 && (
-                  <div className="p-2 flex gap-2 overflow-x-auto">
-                    {photos.map((photo, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setCurrentPhotoIndex(index)}
-                        className={`flex-shrink-0 w-16 h-12 rounded overflow-hidden border-2 transition-colors ${
-                          index === currentPhotoIndex ? 'border-primary' : 'border-transparent'
-                        }`}
-                      >
-                        <img src={photo} alt="" className="w-full h-full object-cover" />
-                      </button>
+                {onEdit && <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => onEdit(car.id)}><Edit className="h-4 w-4" />{t("cars.edit")}</Button>}
+              </div>
+            </div>
+
+            <div className="p-5 space-y-5">
+              {/* numbers */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <Box label={t("cars.mileage")} icon={Gauge}><span className="tabular-nums">{car.mileage ? car.mileage.toLocaleString(currentLocaleTag()) : "—"}</span>{car.mileage ? <small className="text-xs text-muted-foreground ml-1">km</small> : null}</Box>
+                <Box label={t("cars.visits")}>{done.length}</Box>
+                <Box label={t("cars.spent")}>{formatMoney(spent, undefined, 0)}</Box>
+                <Box label={t("cars.avg")}>{done.length ? formatMoney(spent / done.length, undefined, 0) : "—"}</Box>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* protection */}
+                <section className="rounded-2xl border p-4 space-y-3">
+                  <h4 className="text-sm font-semibold flex items-center gap-2"><Shield className="h-4 w-4" />{t("cars.protection")}</h4>
+                  {[["PPF", prot?.ppf, prot?.lastPpf], [t("cars.ceramic"), prot?.ceramic, prot?.lastCeramic]].map(([label, on, when]) => (
+                    <div key={label as string} className="flex items-center gap-3">
+                      <span className={cn("h-2.5 w-2.5 rounded-full", on ? "bg-accent shadow-[0_0_8px_hsl(var(--accent))]" : "bg-muted")} />
+                      <span className="text-sm flex-1">{label as string}</span>
+                      <span className="text-xs text-muted-foreground">{on ? (when ? fmt(when as string) : t("cars.onCar")) : t("cars.notYet")}</span>
+                    </div>
+                  ))}
+                  {car.body_protection && <p className="text-xs text-muted-foreground">{car.body_protection}</p>}
+                </section>
+
+                {/* what was done */}
+                <section className="rounded-2xl border p-4">
+                  <h4 className="text-sm font-semibold">{t("cars.whatDone")}</h4>
+                  {by.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">{t("cars.neverVisited")}</p> : (
+                    <div className="mt-3 flex items-center gap-4">
+                      <div className="relative h-24 w-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${conic})` }}>
+                        <div className="absolute inset-[16px] rounded-full bg-background grid place-items-center text-center">
+                          <div><div className="text-sm font-bold leading-none">{formatMoney(spent, undefined, 0)}</div><div className="text-[10px] text-muted-foreground">{t("cars.jobs", { count: done.length })}</div></div>
+                        </div>
+                      </div>
+                      <ul className="space-y-1.5 text-xs min-w-0 flex-1">
+                        {by.map(([k, v], i) => (
+                          <li key={k} className="flex items-center gap-2"><i className="h-2 w-2 rounded-sm shrink-0" style={{ background: `hsl(var(--accent) / ${SHADES[i]})` }} /><span className="truncate">{k}</span><span className="ml-auto tabular-nums text-muted-foreground">{formatMoney(v, undefined, 0)}</span></li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              {/* reminders */}
+              {(upcoming.length > 0 || reminders.length > 0) && (
+                <section className="rounded-2xl border border-accent/40 bg-accent/5 p-4 space-y-2">
+                  <h4 className="text-sm font-semibold flex items-center gap-2"><Bell className="h-4 w-4" />{t("cars.ahead")}</h4>
+                  {upcoming.slice(0, 2).map((v) => (
+                    <div key={v.id} className="flex items-center gap-3 text-sm"><CalendarPlus className="h-4 w-4 text-accent" /><span className="flex-1 truncate">{v.services?.name ?? v.service_type}</span><span className="text-xs">{fmt(v.start_time!, { weekday: "short", day: "numeric", month: "short" })}</span></div>
+                  ))}
+                  {reminders.slice(0, 3).map((r) => (
+                    <div key={r.label} className="flex items-center gap-3 text-sm text-muted-foreground"><Bell className="h-4 w-4" /><span className="flex-1 truncate">{r.label}</span>
+                      <span className={cn("text-xs", r.when.getTime() < Date.now() && "text-amber-500 font-medium")}>{r.when.getTime() < Date.now() ? t("cars.due") : fmt(r.when.toISOString(), { month: "short", year: "numeric" })}</span></div>
+                  ))}
+                </section>
+              )}
+
+              {/* visits */}
+              <section>
+                <h4 className="text-sm font-semibold mb-2">{t("cars.history")}</h4>
+                {visits.length === 0 ? <p className="text-sm text-muted-foreground">{t("cars.neverVisited")}</p> : (
+                  <div className="divide-y rounded-2xl border">
+                    {visits.slice(0, 8).map((v) => (
+                      <div key={v.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                        <span className="w-24 shrink-0 text-xs text-muted-foreground">{v.start_time ? fmt(v.start_time) : "—"}</span>
+                        <span className="flex-1 truncate">{v.services?.name ?? v.service_type}</span>
+                        <span className={cn("text-[11px]", v.status === "completed" ? "text-muted-foreground" : "text-accent")}>{t(`status.appointment.${v.status}`, { defaultValue: v.status ?? "" })}</span>
+                        <span className="w-20 text-right tabular-nums">{cost(v) ? formatMoney(cost(v), undefined, 0) : ""}</span>
+                      </div>
                     ))}
                   </div>
                 )}
-              </div>
-            ) : (
-              <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                <div className="text-center text-muted-foreground">
-                  <Image className="h-12 w-12 mx-auto mb-2" />
-                  <p className="text-sm">No photos available</p>
-                </div>
-              </div>
-            )}
+              </section>
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <History className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                  <p className="text-2xl font-bold">{stats.totalVisits}</p>
-                  <p className="text-xs text-muted-foreground">Total Visits</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <DollarSign className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                  <p className="text-2xl font-bold">{formatCurrency(stats.totalSpent)}</p>
-                  <p className="text-xs text-muted-foreground">Total Spent</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <Wrench className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                  <p className="text-2xl font-bold">{stats.services.length}</p>
-                  <p className="text-xs text-muted-foreground">Service Types</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <User className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+              {/* owner + details */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <section className="rounded-2xl border p-4">
+                  <h4 className="text-sm font-semibold flex items-center gap-2"><User className="h-4 w-4" />{t("cars.owner")}</h4>
                   {owner ? (
-                    <button 
-                      onClick={handleOwnerClick}
-                      className="text-primary hover:underline font-semibold text-sm truncate block w-full"
-                    >
-                      {owner.name}
-                    </button>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No Owner</p>
-                  )}
-                  <p className="text-xs text-muted-foreground">Owner</p>
-                </CardContent>
-              </Card>
+                    <div className="mt-2 space-y-2">
+                      <button type="button" className="font-medium hover:text-accent" onClick={() => { onClose(); navigate(`/clients?open=${owner.id}`); }}>{owner.name}</button>
+                      {owner.phone && <a href={`tel:${owner.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><Phone className="h-3.5 w-3.5" />{owner.phone}</a>}
+                    </div>
+                  ) : <p className="mt-2 text-sm text-muted-foreground">{t("cars.noOwner")}</p>}
+                </section>
+                <section className="rounded-2xl border p-4 text-sm space-y-1.5">
+                  {[["VIN", car.vin], [t("cars.transmission"), car.transmission], [t("cars.addedOn"), fmt(car.created_at)]].map(([k, v]) => (
+                    <div key={k as string} className="flex justify-between gap-3"><span className="text-muted-foreground">{k}</span><span className="font-mono text-xs truncate">{v || "—"}</span></div>
+                  ))}
+                  {car.notes && <p className="pt-2 text-muted-foreground">{car.notes}</p>}
+                </section>
+              </div>
             </div>
-
-            {/* Vehicle Details */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Car className="h-5 w-5" />
-                  Vehicle Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <span className="text-sm text-muted-foreground">Brand & Model</span>
-                    <p className="font-semibold">{vehicle.brand} {vehicle.model}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground">Year</span>
-                    <p className="font-semibold">{vehicle.year || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground">License Plate</span>
-                    <p className="font-semibold">{vehicle.license_plate || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground flex items-center gap-1">
-                      <Palette className="h-4 w-4" />
-                      Color
-                    </span>
-                    <p className="font-semibold">{vehicle.color || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground">VIN</span>
-                    <p className="font-semibold text-xs">{vehicle.vin || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground flex items-center gap-1">
-                      <Calendar className="h-4 w-4" />
-                      Created
-                    </span>
-                    <p className="font-medium">{formatDate(vehicle.created_at)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Services Used */}
-            {stats.services.length > 0 && (
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <Wrench className="h-5 w-5" />
-                    Services Used
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {stats.services.map((service, index) => (
-                      <Badge key={index} variant="secondary">
-                        {service}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Service History */}
-            {appointments.length > 0 && (
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <History className="h-5 w-5" />
-                    Service History
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 max-h-64 overflow-y-auto">
-                    {appointments.map((apt) => (
-                      <div key={apt.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                        <div>
-                          <p className="font-medium">
-                            {apt.service?.name || apt.service_type || 'Service'}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {formatDate(apt.scheduled_date)}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-semibold">
-                            {formatCurrency(apt.actual_cost || apt.price || 0)}
-                          </p>
-                          <Badge variant={apt.status === 'completed' ? 'default' : 'secondary'} className="text-xs">
-                            {apt.status || 'scheduled'}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <Car className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">Vehicle not found</h3>
-            <p className="text-muted-foreground">
-              The vehicle details could not be loaded.
-            </p>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Box({ label, icon: Icon, children }: { label: string; icon?: React.ElementType; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border p-3">
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground flex items-center gap-1">{Icon && <Icon className="h-3 w-3" />}{label}</div>
+      <div className="mt-1 text-xl font-bold">{children}</div>
+    </div>
   );
 }

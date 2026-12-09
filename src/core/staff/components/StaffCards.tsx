@@ -10,6 +10,7 @@ import { Calendar, Mail, MapPin, Phone, User, Eye, Pencil, DollarSign } from "lu
 import { supabase } from "@/shared/api/supabase/client";
 import { orderStaff, isOwnerStaff } from "@/core/staff/lib/order";
 import { Crown } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { StaffProfileDialog } from "@/core/staff/components/StaffProfileDialog";
 import { EditStaffDialog } from "@/core/staff/components/EditStaffDialog";
 
@@ -65,6 +66,17 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
   useEffect(() => {
     fetchStaff();
   }, [refreshTrigger]);
+
+  // Other screens link here with ?open=<staff id> to show that person's card.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const id = Number(params.get("open"));
+    if (!id || !staff.length) return;
+    const m = staff.find((x) => x.id === id);
+    if (m) setSelectedStaff(m);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staff, params]);
 
   if (loading) {
     return <div className="text-center py-8">Loading staff...</div>;

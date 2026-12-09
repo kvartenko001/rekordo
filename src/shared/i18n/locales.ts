@@ -527,7 +527,10 @@ const ru = {
     "deleted": "Запись удалена",
     "missing": "Выберите клиента, машину, услугу и время",
     "loadError": "Не удалось открыть запись",
-    "saveError": "Не удалось сохранить"
+    "saveError": "Не удалось сохранить",
+    "openClient": "Открыть карточку клиента",
+    "openCar": "Открыть карточку машины",
+    "openStaff": "Открыть карточку сотрудника"
   },
   "dash": {
     "morning": "Доброе утро",
@@ -606,6 +609,42 @@ const ru = {
     "newThisMonth": "+{{count}} за месяц",
     "carsTotal": "{{count}} машин",
     "noneThisWeek": "На этой неделе больше записей нет"
+  },
+  "cars": {
+    "add": "Добавить машину",
+    "search": "Марка, модель, номер или владелец",
+    "none": "Машин пока нет",
+    "noMatch": "Ничего не нашлось по этому поиску.",
+    "addFirst": "Добавьте первую машину.",
+    "mileage": "Пробег",
+    "visits": "Визиты",
+    "spent": "Потрачено",
+    "avg": "Средний чек",
+    "ceramic": "Керамика",
+    "noProtection": "Без защиты",
+    "noOwner": "Владелец не указан",
+    "last": "Был:",
+    "neverVisited": "Ещё не был в студии",
+    "edit": "Изменить",
+    "prevPhoto": "Предыдущее фото",
+    "nextPhoto": "Следующее фото",
+    "protection": "Защита",
+    "onCar": "на машине",
+    "notYet": "нет",
+    "whatDone": "Что делали",
+    "jobs_one": "{{count}} работа",
+    "jobs_few": "{{count}} работы",
+    "jobs_many": "{{count}} работ",
+    "jobs_other": "{{count}} работы",
+    "ahead": "Впереди",
+    "remindCeramic": "Обновить керамику",
+    "remindPpf": "Осмотр плёнки после оклейки",
+    "remindWash": "Поддерживающая мойка",
+    "due": "пора",
+    "history": "Визиты",
+    "owner": "Владелец",
+    "transmission": "Коробка",
+    "addedOn": "В базе с"
   }
 };
 
@@ -1136,7 +1175,10 @@ const de = {
     "deleted": "Termin gelöscht",
     "missing": "Bitte Kunde, Auto, Leistung und Zeit wählen",
     "loadError": "Termin konnte nicht geöffnet werden",
-    "saveError": "Speichern fehlgeschlagen"
+    "saveError": "Speichern fehlgeschlagen",
+    "openClient": "Kundenkarte öffnen",
+    "openCar": "Fahrzeugkarte öffnen",
+    "openStaff": "Mitarbeiterkarte öffnen"
   },
   "dash": {
     "morning": "Guten Morgen",
@@ -1215,6 +1257,42 @@ const de = {
     "newThisMonth": "+{{count}} diesen Monat",
     "carsTotal": "{{count}} Autos",
     "noneThisWeek": "Diese Woche keine weiteren Termine"
+  },
+  "cars": {
+    "add": "Auto hinzufügen",
+    "search": "Marke, Modell, Kennzeichen oder Halter",
+    "none": "Noch keine Autos",
+    "noMatch": "Nichts gefunden.",
+    "addFirst": "Fügen Sie das erste Auto hinzu.",
+    "mileage": "Kilometer",
+    "visits": "Besuche",
+    "spent": "Ausgegeben",
+    "avg": "Ø Auftrag",
+    "ceramic": "Keramik",
+    "noProtection": "Ohne Schutz",
+    "noOwner": "Kein Halter",
+    "last": "Zuletzt:",
+    "neverVisited": "Noch nicht im Studio",
+    "edit": "Bearbeiten",
+    "prevPhoto": "Vorheriges Foto",
+    "nextPhoto": "Nächstes Foto",
+    "protection": "Schutz",
+    "onCar": "vorhanden",
+    "notYet": "keiner",
+    "whatDone": "Was gemacht wurde",
+    "jobs_one": "{{count}} Auftrag",
+    "jobs_few": "{{count}} Aufträge",
+    "jobs_many": "{{count}} Aufträge",
+    "jobs_other": "{{count}} Aufträge",
+    "ahead": "Als Nächstes",
+    "remindCeramic": "Keramik auffrischen",
+    "remindPpf": "PPF-Kontrolle nach der Montage",
+    "remindWash": "Pflegewäsche",
+    "due": "fällig",
+    "history": "Besuche",
+    "owner": "Halter",
+    "transmission": "Getriebe",
+    "addedOn": "Angelegt am"
   }
 };
 
@@ -1745,7 +1823,10 @@ const en = {
     "deleted": "Booking deleted",
     "missing": "Pick a client, car, service and time",
     "loadError": "Couldn't open the booking",
-    "saveError": "Couldn't save"
+    "saveError": "Couldn't save",
+    "openClient": "Open client card",
+    "openCar": "Open car card",
+    "openStaff": "Open staff card"
   },
   "dash": {
     "morning": "Good morning",
@@ -1824,6 +1905,42 @@ const en = {
     "newThisMonth": "+{{count}} this month",
     "carsTotal": "{{count}} cars",
     "noneThisWeek": "No more bookings this week"
+  },
+  "cars": {
+    "add": "Add car",
+    "search": "Make, model, plate or owner",
+    "none": "No cars yet",
+    "noMatch": "Nothing matches this search.",
+    "addFirst": "Add your first car.",
+    "mileage": "Mileage",
+    "visits": "Visits",
+    "spent": "Spent",
+    "avg": "Average job",
+    "ceramic": "Ceramic",
+    "noProtection": "No protection yet",
+    "noOwner": "No owner set",
+    "last": "Last:",
+    "neverVisited": "Not in the studio yet",
+    "edit": "Edit",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "protection": "Protection",
+    "onCar": "on the car",
+    "notYet": "none",
+    "whatDone": "What was done",
+    "jobs_one": "{{count}} job",
+    "jobs_few": "{{count}} jobs",
+    "jobs_many": "{{count}} jobs",
+    "jobs_other": "{{count}} jobs",
+    "ahead": "Coming up",
+    "remindCeramic": "Ceramic refresh",
+    "remindPpf": "PPF check after fitting",
+    "remindWash": "Maintenance wash",
+    "due": "due",
+    "history": "Visits",
+    "owner": "Owner",
+    "transmission": "Gearbox",
+    "addedOn": "Added"
   }
 };
 
@@ -2354,7 +2471,10 @@ const uk = {
     "deleted": "Запис видалено",
     "missing": "Оберіть клієнта, авто, послугу і час",
     "loadError": "Не вдалося відкрити запис",
-    "saveError": "Не вдалося зберегти"
+    "saveError": "Не вдалося зберегти",
+    "openClient": "Відкрити картку клієнта",
+    "openCar": "Відкрити картку авто",
+    "openStaff": "Відкрити картку співробітника"
   },
   "dash": {
     "morning": "Доброго ранку",
@@ -2433,6 +2553,42 @@ const uk = {
     "newThisMonth": "+{{count}} за місяць",
     "carsTotal": "{{count}} авто",
     "noneThisWeek": "Цього тижня більше записів немає"
+  },
+  "cars": {
+    "add": "Додати авто",
+    "search": "Марка, модель, номер або власник",
+    "none": "Авто поки немає",
+    "noMatch": "Нічого не знайшлося.",
+    "addFirst": "Додайте перше авто.",
+    "mileage": "Пробіг",
+    "visits": "Візити",
+    "spent": "Витрачено",
+    "avg": "Середній чек",
+    "ceramic": "Кераміка",
+    "noProtection": "Без захисту",
+    "noOwner": "Власника не вказано",
+    "last": "Був:",
+    "neverVisited": "Ще не був у студії",
+    "edit": "Змінити",
+    "prevPhoto": "Попереднє фото",
+    "nextPhoto": "Наступне фото",
+    "protection": "Захист",
+    "onCar": "на авто",
+    "notYet": "немає",
+    "whatDone": "Що робили",
+    "jobs_one": "{{count}} робота",
+    "jobs_few": "{{count}} роботи",
+    "jobs_many": "{{count}} робіт",
+    "jobs_other": "{{count}} роботи",
+    "ahead": "Попереду",
+    "remindCeramic": "Оновити кераміку",
+    "remindPpf": "Огляд плівки після поклейки",
+    "remindWash": "Підтримувальна мийка",
+    "due": "час",
+    "history": "Візити",
+    "owner": "Власник",
+    "transmission": "Коробка",
+    "addedOn": "У базі з"
   }
 };
 

@@ -1,15 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
-import { Plus, Search, Grid, List, Car, Eye, Edit } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Plus, Search, Grid, List, Car } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog";
 import { supabase } from "@/shared/api/supabase/client";
 import { CreateVehicleForm } from "@/modules/vehicles/components/CreateVehicleForm";
 import { VehiclesTable } from "@/modules/vehicles/components/VehiclesTable";
 import { VehicleDetailDialog } from "@/modules/vehicles/components/VehicleDetailDialog";
 import { EditVehicleDialog } from "@/modules/vehicles/components/EditVehicleDialog";
+import { VehicleCard, type CarRow, type CarVisit } from "@/modules/vehicles/components/VehicleCard";
 
 interface Vehicle {
   id: number;
@@ -31,6 +32,8 @@ export default function VehiclesPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [loading, setLoading] = useState(true);
+  const [visits, setVisits] = useState<CarVisit[]>([]);
+  const [owners, setOwners] = useState<Map<number, string>>(new Map());
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -48,6 +51,12 @@ export default function VehiclesPage() {
       }
 
       setVehicles(data || []);
+      const [{ data: v }, { data: c }] = await Promise.all([
+        supabase.from('appointments').select('vehicle_id, start_time, status, price, service_type, car_protection'),
+        supabase.from('clients').select('id, name'),
+      ]);
+      setVisits((v ?? []) as CarVisit[]);
+      setOwners(new Map(((c ?? []) as { id: number; name: string }[]).map((x) => [x.id, x.name])));
     } catch (error) {
       console.error('Error fetching vehicles:', error);
     } finally {
@@ -59,10 +68,22 @@ export default function VehiclesPage() {
     fetchVehicles();
   }, []);
 
+  // Other screens link here with ?open=<vehicle id> to show that car.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const id = Number(params.get("open"));
+    if (!id) return;
+    setSelectedVehicleId(id);
+    setIsDetailDialogOpen(true);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
   const filterVehicles = vehicles.filter(vehicle =>
     vehicle.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     vehicle.model?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    vehicle.license_plate?.toLowerCase().includes(searchTerm.toLowerCase())
+    vehicle.license_plate?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (owners.get(vehicle.owner_id ?? -1) ?? "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleVehicleCreated = () => {
@@ -98,7 +119,7 @@ export default function VehiclesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-lg">Loading vehicles...</div>
+        <div className="text-lg">…</div>
       </div>
     );
   }
@@ -115,12 +136,12 @@ export default function VehiclesPage() {
           <DialogTrigger asChild>
             <Button className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
-              Add Vehicle
+              {t("cars.add")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Add New Vehicle</DialogTitle>
+              <DialogTitle>{t("cars.add")}</DialogTitle>
             </DialogHeader>
             <CreateVehicleForm onSuccess={handleVehicleCreated} />
           </DialogContent>
@@ -132,7 +153,7 @@ export default function VehiclesPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
-            placeholder="Search vehicles..."
+            placeholder={t("cars.search")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -167,69 +188,12 @@ export default function VehiclesPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
           {filterVehicles.map((vehicle) => (
-            <Card key={vehicle.id} className="hover:shadow-lg transition-shadow overflow-hidden">
-              {/* Vehicle Photo */}
-              <div className="aspect-video bg-muted relative">
-                {vehicle.photos && vehicle.photos.length > 0 ? (
-                  <img 
-                    src={vehicle.photos[0]} 
-                    alt={`${vehicle.brand} ${vehicle.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Car className="h-12 w-12 text-muted-foreground" />
-                  </div>
-                )}
-                {vehicle.photos && vehicle.photos.length > 1 && (
-                  <span className="absolute bottom-2 right-2 bg-background/80 text-xs px-1.5 py-0.5 rounded">
-                    +{vehicle.photos.length - 1}
-                  </span>
-                )}
-              </div>
-              <CardHeader className="pb-3 pt-3">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-lg">
-                      {vehicle.brand} {vehicle.model}
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                      {vehicle.year || 'N/A'} • {vehicle.license_plate}
-                    </p>
-                  </div>
-                  <div className="flex gap-1">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleViewVehicle(vehicle.id)}
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleEditVehicle(vehicle.id)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Color:</span>
-                    <p className="font-medium">{vehicle.color || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">VIN:</span>
-                    <p className="font-medium text-xs">{vehicle.vin || 'N/A'}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <VehicleCard key={vehicle.id} car={vehicle as unknown as CarRow}
+              owner={owners.get(vehicle.owner_id ?? -1) ?? null}
+              visits={visits.filter((v) => v.vehicle_id === vehicle.id)}
+              onClick={() => handleViewVehicle(vehicle.id)} />
           ))}
         </div>
       )}
@@ -237,20 +201,20 @@ export default function VehiclesPage() {
       {filterVehicles.length === 0 && (
         <div className="text-center py-12">
           <Car className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No vehicles found</h3>
+          <h3 className="text-lg font-semibold mb-2">{t("cars.none")}</h3>
           <p className="text-muted-foreground mb-4">
-            {searchTerm ? 'No vehicles match your search criteria.' : 'Get started by adding your first vehicle.'}
+            {searchTerm ? t("cars.noMatch") : t("cars.addFirst")}
           </p>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Vehicle
+                {t("cars.add")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
-                <DialogTitle>Add New Vehicle</DialogTitle>
+                <DialogTitle>{t("cars.add")}</DialogTitle>
               </DialogHeader>
               <CreateVehicleForm onSuccess={handleVehicleCreated} />
             </DialogContent>
