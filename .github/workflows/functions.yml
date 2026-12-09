@@ -1,7 +1,8 @@
 # Deploy the AI assistant (Supabase Edge Function ai-agent) when it changes.
 # One-time setup in GitHub → Settings → Secrets and variables → Actions → New repository secret:
 #   SUPABASE_ACCESS_TOKEN  – supabase.com → Account → Access Tokens → Generate new token
-#   AI_API_KEY             – openrouter.ai → Keys → Create key (the assistant's model, Gemini 2.5 Flash by default)
+#   AI_API_KEY             – the model's key: an Anthropic key (sk-ant-…, console.anthropic.com → API keys) runs Claude Haiku 5.5;
+#                            an OpenRouter key (openrouter.ai → Keys) runs Gemini 2.5 Flash. Optional AI_MODEL secret overrides the model.
 # Without these secrets the job explains what is missing and stops; the site deploy is not affected.
 name: Deploy Supabase functions
 
@@ -17,6 +18,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      AI_MODEL: ${{ secrets.AI_MODEL }}
       PROJECT_REF: jrdfvxvqdwxhcjlkalmo
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +34,9 @@ jobs:
           version: latest
       - name: Set the AI key
         if: env.SKIP != '1' && env.AI_API_KEY != ''
-        run: supabase secrets set AI_API_KEY="$AI_API_KEY" --project-ref "$PROJECT_REF"
+        run: |
+          supabase secrets set AI_API_KEY="$AI_API_KEY" --project-ref "$PROJECT_REF"
+          if [ -n "$AI_MODEL" ]; then supabase secrets set AI_MODEL="$AI_MODEL" --project-ref "$PROJECT_REF"; fi
       - name: Deploy
         if: env.SKIP != '1'
         run: |

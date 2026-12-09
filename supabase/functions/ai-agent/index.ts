@@ -290,6 +290,60 @@ function normalize(raw: string) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Claude, through the native Messages API                             */
+/* ------------------------------------------------------------------ */
+
+async function runClaude(o: { url: string; key: string; model: string; system: string; messages: Rec[]; db: DB }) {
+  // OpenAI-style messages (with an optional data-URL image) → Claude content blocks.
+  const toBlocks = (content: unknown) => {
+    if (typeof content === "string") return [{ type: "text", text: content || "…" }];
+    return (Array.isArray(content) ? content : []).map(rec).map((p) => {
+      if (p.type === "image_url") {
+        const url = String(rec(p.image_url).url ?? "");
+        const m = url.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
+        return m ? { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } } : { type: "image", source: { type: "url", url } };
+      }
+      return { type: "text", text: String(p.text ?? "") || "…" };
+    });
+  };
+  const msgs: Rec[] = [];
+  for (const m of o.messages) {
+    const role = m.role === "assistant" ? "assistant" : "user";
+    const prev = msgs[msgs.length - 1];
+    if (prev && prev.role === role) (prev.content as Rec[]).push(...toBlocks(m.content)); // Claude wants alternating turns
+    else msgs.push({ role, content: toBlocks(m.content) });
+  }
+  if (msgs[0]?.role !== "user") msgs.unshift({ role: "user", content: [{ type: "text", text: "…" }] });
+  const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters }));
+
+  for (let step = 0; step < 8; step++) {
+    const r = await fetch(o.url, {
+      method: "POST",
+      headers: { "x-api-key": o.key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: o.model, max_tokens: 2500, system: o.system, tools, messages: msgs }),
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      console.error("Claude", r.status, t);
+      return { error: r.status === 429 ? "Too many requests, try again in a minute" : r.status === 401 ? "The Anthropic API key is not valid" : r.status === 400 && /credit/i.test(t) ? "Anthropic credits are used up" : `Claude error ${r.status}` };
+    }
+    const res = rec(await r.json());
+    const content = (Array.isArray(res.content) ? res.content : []).map(rec);
+    msgs.push({ role: "assistant", content });
+    const uses = content.filter((b) => b.type === "tool_use");
+    if (!uses.length) return normalize(content.filter((b) => b.type === "text").map((b) => String(b.text ?? "")).join("\n"));
+    const results: Rec[] = [];
+    for (const u of uses) {
+      let out: unknown;
+      try { out = await runTool(o.db, String(u.name), rec(u.input)); } catch (e) { out = { error: e instanceof Error ? e.message : String(e) }; }
+      results.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(out).slice(0, 60000) });
+    }
+    msgs.push({ role: "user", content: results });
+  }
+  return { role: "assistant", content: "I looked through a lot of data but could not finish. Try a narrower question." };
+}
+
+/* ------------------------------------------------------------------ */
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -299,9 +353,11 @@ Deno.serve(async (req) => {
     const image = typeof body.image === "string" ? body.image : null;
     const lang = typeof body.lang === "string" ? body.lang : "";
     const page = typeof body.page === "string" ? body.page.slice(0, 200) : "";
-    const API_URL = Deno.env.get("AI_API_URL") ?? "https://openrouter.ai/api/v1/chat/completions";
     const API_KEY = Deno.env.get("AI_API_KEY");
-    const MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-2.5-flash";
+    // An Anthropic key (sk-ant-…) talks to Claude directly; anything else to an OpenAI-compatible endpoint (OpenRouter by default).
+    const CLAUDE = (API_KEY ?? "").startsWith("sk-ant-") || Deno.env.get("AI_PROVIDER") === "anthropic";
+    const API_URL = Deno.env.get("AI_API_URL") ?? (CLAUDE ? "https://api.anthropic.com/v1/messages" : "https://openrouter.ai/api/v1/chat/completions");
+    const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
     if (!messages.length) return json({ error: "No messages" }, 400);
 
@@ -338,12 +394,14 @@ Answer as ONE JSON object, nothing else:
       last.content = [{ type: "text", text: String(last.content || "What is in this photo?") }, { type: "image_url", image_url: { url: image } }];
     }
 
+    if (CLAUDE) return json(await runClaude({ url: API_URL, key: API_KEY, model: MODEL, system, messages: convo.slice(1), db }));
+
     const tools = TOOLS.map((t) => ({ type: "function", function: t }));
     for (let step = 0; step < 8; step++) {
       const r = await fetch(API_URL, {
         method: "POST",
         headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, messages: convo, tools, temperature: 0.2 }),
+        body: JSON.stringify({ model: MODEL, messages: convo, tools }),
       });
       if (!r.ok) {
         const t = await r.text();
