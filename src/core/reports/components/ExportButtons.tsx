@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,
@@ -14,22 +15,23 @@ interface ExportButtonsProps {
 }
 
 export function ExportButtons({ onExportCSV, onExportPDF, disabled }: ExportButtonsProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" disabled={disabled} className="gap-2">
           <Download className="h-4 w-4" />
-          Export
+          {t("rep.export")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={onExportCSV} className="gap-2 cursor-pointer">
           <FileSpreadsheet className="h-4 w-4" />
-          Export as CSV
+          {t("rep.exportCsv")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onExportPDF} className="gap-2 cursor-pointer">
           <FileText className="h-4 w-4" />
-          Export as PDF
+          {t("rep.exportPdf")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
