@@ -4,12 +4,10 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Search, Grid, List, Car } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog";
 import { supabase } from "@/shared/api/supabase/client";
-import { CreateVehicleForm } from "@/modules/vehicles/components/CreateVehicleForm";
 import { VehiclesTable } from "@/modules/vehicles/components/VehiclesTable";
 import { VehicleDetailDialog } from "@/modules/vehicles/components/VehicleDetailDialog";
-import { EditVehicleDialog } from "@/modules/vehicles/components/EditVehicleDialog";
+import { VehicleFormDialog } from "@/modules/vehicles/components/VehicleFormDialog";
 import { VehicleCard, type CarRow, type CarVisit } from "@/modules/vehicles/components/VehicleCard";
 
 interface Vehicle {
@@ -107,9 +105,10 @@ export default function VehiclesPage() {
     setSelectedVehicleId(null);
   };
 
+  // Closing the edit form goes back to the car card it was opened from.
   const handleCloseEditDialog = () => {
     setIsEditDialogOpen(false);
-    setSelectedVehicleId(null);
+    if (selectedVehicleId) setIsDetailDialogOpen(true);
   };
 
   const handleVehicleUpdated = () => {
@@ -132,20 +131,10 @@ export default function VehiclesPage() {
           <h1 className="text-2xl md:text-3xl font-bold">{t("pages.vehicles.title")}</h1>
           <p className="text-sm md:text-base text-muted-foreground">{t("pages.vehicles.subtitle")}</p>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto">
+        <Button onClick={() => setIsCreateDialogOpen(true)} className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               {t("cars.add")}
             </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{t("cars.add")}</DialogTitle>
-            </DialogHeader>
-            <CreateVehicleForm onSuccess={handleVehicleCreated} />
-          </DialogContent>
-        </Dialog>
       </div>
 
       {/* Search and View Toggle */}
@@ -205,20 +194,10 @@ export default function VehiclesPage() {
           <p className="text-muted-foreground mb-4">
             {searchTerm ? t("cars.noMatch") : t("cars.addFirst")}
           </p>
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 {t("cars.add")}
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>{t("cars.add")}</DialogTitle>
-              </DialogHeader>
-              <CreateVehicleForm onSuccess={handleVehicleCreated} />
-            </DialogContent>
-          </Dialog>
         </div>
       )}
 
@@ -229,12 +208,13 @@ export default function VehiclesPage() {
         onEdit={handleEditVehicle}
       />
 
-      <EditVehicleDialog
+      <VehicleFormDialog
         vehicleId={selectedVehicleId}
-        isOpen={isEditDialogOpen}
-        onClose={handleCloseEditDialog}
-        onSuccess={handleVehicleUpdated}
+        open={isEditDialogOpen}
+        onOpenChange={(o) => !o && handleCloseEditDialog()}
+        onSaved={handleVehicleUpdated}
       />
+      <VehicleFormDialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen} onSaved={handleVehicleCreated} />
     </div>
   );
 }

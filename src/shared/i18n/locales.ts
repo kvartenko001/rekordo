@@ -532,7 +532,8 @@ const ru = {
     "saveError": "Не удалось сохранить",
     "openClient": "Открыть карточку клиента",
     "openCar": "Открыть карточку машины",
-    "openStaff": "Открыть карточку сотрудника"
+    "openStaff": "Открыть карточку сотрудника",
+    "odometer": "Пробег при приёмке"
   },
   "dash": {
     "morning": "Доброе утро",
@@ -646,7 +647,31 @@ const ru = {
     "history": "Визиты",
     "owner": "Владелец",
     "transmission": "Коробка",
-    "addedOn": "В базе с"
+    "addedOn": "В базе с",
+    "kmSince": "+{{km}} км с {{since}}",
+    "odoHint": "Пробег записывается при каждой приёмке — в записи, поле «Пробег при приёмке». Отсюда строится график.",
+    "applied": "нанесено {{date}}",
+    "booked": "Запись",
+    "dueNow": "Пора — напомните клиенту",
+    "dueOn": "Примерно {{date}}",
+    "remind": "Напомнить",
+    "remindMsg": "Здравствуйте, {{name}}! Напоминаем про {{car}}: {{what}}. Подобрать удобное время?",
+    "newBooking": "Новая запись",
+    "call": "Позвонить",
+    "details": "Машина",
+    "fuel": "Топливо",
+    "fuelType": {
+      "petrol": "Бензин",
+      "diesel": "Дизель",
+      "hybrid": "Гибрид",
+      "electric": "Электро"
+    },
+    "gear": {
+      "automatic": "Автомат",
+      "manual": "Механика"
+    },
+    "paid": "Оплачено",
+    "unpaid": "Не оплачено"
   },
   "pay": {
     "type": {
@@ -784,6 +809,35 @@ const ru = {
     "delete": "Удалить",
     "deleteTitle": "Удалить «{{name}}»?",
     "deleteText": "Файл удалится насовсем."
+  },
+  "vf": {
+    "editTitle": "Редактировать машину",
+    "addText": "Владелец, номер и всё, что важно знать о машине",
+    "chooseOwner": "Выберите клиента",
+    "searchClient": "Имя или телефон",
+    "noClient": "Не нашли клиента",
+    "car": "Машина",
+    "brand": "Марка",
+    "model": "Модель",
+    "year": "Год",
+    "color": "Цвет",
+    "colorPh": "Матовый чёрный",
+    "plate": "Номер",
+    "stateNow": "Пробег и защита",
+    "mileageNow": "Пробег сейчас",
+    "protection": "Защита на машине",
+    "notes": "Заметки",
+    "notesPh": "Скол на капоте, диски после ремонта…",
+    "photos": "Фото",
+    "cover": "Обложка",
+    "makeCover": "Сделать обложкой",
+    "addPhotos": "Добавить",
+    "maxPhotos": "Не больше {{n}} фото",
+    "tooBig": "{{name}} больше 8 МБ",
+    "uploadFailed": "Не получилось загрузить {{name}}",
+    "fillRequired": "Заполните марку, модель и номер",
+    "saved": "Машина сохранена",
+    "created": "Машина добавлена"
   }
 };
 
@@ -1319,7 +1373,8 @@ const de = {
     "saveError": "Speichern fehlgeschlagen",
     "openClient": "Kundenkarte öffnen",
     "openCar": "Fahrzeugkarte öffnen",
-    "openStaff": "Mitarbeiterkarte öffnen"
+    "openStaff": "Mitarbeiterkarte öffnen",
+    "odometer": "Kilometerstand bei Annahme"
   },
   "dash": {
     "morning": "Guten Morgen",
@@ -1433,7 +1488,31 @@ const de = {
     "history": "Besuche",
     "owner": "Halter",
     "transmission": "Getriebe",
-    "addedOn": "Angelegt am"
+    "addedOn": "Angelegt am",
+    "kmSince": "+{{km}} km seit {{since}}",
+    "odoHint": "Der Kilometerstand wird bei jeder Annahme im Termin erfasst – daraus entsteht der Verlauf.",
+    "applied": "aufgebracht {{date}}",
+    "booked": "Termin",
+    "dueNow": "Fällig – Kunde erinnern",
+    "dueOn": "Etwa {{date}}",
+    "remind": "Erinnern",
+    "remindMsg": "Hallo {{name}}, kurze Erinnerung zu Ihrem {{car}}: {{what}}. Sollen wir einen Termin finden?",
+    "newBooking": "Neuer Termin",
+    "call": "Anrufen",
+    "details": "Fahrzeug",
+    "fuel": "Kraftstoff",
+    "fuelType": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Elektro"
+    },
+    "gear": {
+      "automatic": "Automatik",
+      "manual": "Schaltgetriebe"
+    },
+    "paid": "Bezahlt",
+    "unpaid": "Offen"
   },
   "pay": {
     "type": {
@@ -1571,6 +1650,35 @@ const de = {
     "delete": "Löschen",
     "deleteTitle": "„{{name}}“ löschen?",
     "deleteText": "Die Datei wird endgültig gelöscht."
+  },
+  "vf": {
+    "editTitle": "Fahrzeug bearbeiten",
+    "addText": "Halter, Kennzeichen und alles Wichtige zum Auto",
+    "chooseOwner": "Kunde wählen",
+    "searchClient": "Name oder Telefon",
+    "noClient": "Kein Kunde gefunden",
+    "car": "Fahrzeug",
+    "brand": "Marke",
+    "model": "Modell",
+    "year": "Baujahr",
+    "color": "Farbe",
+    "colorPh": "Mattschwarz",
+    "plate": "Kennzeichen",
+    "stateNow": "Kilometer und Schutz",
+    "mileageNow": "Kilometerstand jetzt",
+    "protection": "Schutz am Fahrzeug",
+    "notes": "Notizen",
+    "notesPh": "Steinschlag auf der Haube, Felgen repariert…",
+    "photos": "Fotos",
+    "cover": "Titelbild",
+    "makeCover": "Als Titelbild",
+    "addPhotos": "Hinzufügen",
+    "maxPhotos": "Höchstens {{n}} Fotos",
+    "tooBig": "{{name}} ist größer als 8 MB",
+    "uploadFailed": "{{name}} konnte nicht hochgeladen werden",
+    "fillRequired": "Marke, Modell und Kennzeichen ausfüllen",
+    "saved": "Fahrzeug gespeichert",
+    "created": "Fahrzeug angelegt"
   }
 };
 
@@ -2106,7 +2214,8 @@ const en = {
     "saveError": "Couldn't save",
     "openClient": "Open client card",
     "openCar": "Open car card",
-    "openStaff": "Open staff card"
+    "openStaff": "Open staff card",
+    "odometer": "Odometer at check-in"
   },
   "dash": {
     "morning": "Good morning",
@@ -2220,7 +2329,31 @@ const en = {
     "history": "Visits",
     "owner": "Owner",
     "transmission": "Gearbox",
-    "addedOn": "Added"
+    "addedOn": "Added",
+    "kmSince": "+{{km}} km since {{since}}",
+    "odoHint": "Log the odometer at each check-in on the booking — the chart builds from that.",
+    "applied": "applied {{date}}",
+    "booked": "Booked",
+    "dueNow": "Due now — remind the client",
+    "dueOn": "Around {{date}}",
+    "remind": "Remind",
+    "remindMsg": "Hi {{name}}, a quick reminder for your {{car}}: {{what}}. Shall we find a time?",
+    "newBooking": "New booking",
+    "call": "Call",
+    "details": "The car",
+    "fuel": "Fuel",
+    "fuelType": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric"
+    },
+    "gear": {
+      "automatic": "Automatic",
+      "manual": "Manual"
+    },
+    "paid": "Paid",
+    "unpaid": "Unpaid"
   },
   "pay": {
     "type": {
@@ -2358,6 +2491,35 @@ const en = {
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteText": "The file is deleted for good."
+  },
+  "vf": {
+    "editTitle": "Edit car",
+    "addText": "Owner, plate and everything worth knowing about the car",
+    "chooseOwner": "Choose a client",
+    "searchClient": "Name or phone",
+    "noClient": "No client found",
+    "car": "Car",
+    "brand": "Brand",
+    "model": "Model",
+    "year": "Year",
+    "color": "Colour",
+    "colorPh": "Matte black",
+    "plate": "Plate",
+    "stateNow": "Mileage and protection",
+    "mileageNow": "Mileage now",
+    "protection": "Protection on the car",
+    "notes": "Notes",
+    "notesPh": "Stone chip on the bonnet, wheels refurbished…",
+    "photos": "Photos",
+    "cover": "Cover",
+    "makeCover": "Make cover",
+    "addPhotos": "Add",
+    "maxPhotos": "Up to {{n}} photos",
+    "tooBig": "{{name}} is over 8 MB",
+    "uploadFailed": "Couldn't upload {{name}}",
+    "fillRequired": "Fill in brand, model and plate",
+    "saved": "Car saved",
+    "created": "Car added"
   }
 };
 
@@ -2893,7 +3055,8 @@ const uk = {
     "saveError": "Не вдалося зберегти",
     "openClient": "Відкрити картку клієнта",
     "openCar": "Відкрити картку авто",
-    "openStaff": "Відкрити картку співробітника"
+    "openStaff": "Відкрити картку співробітника",
+    "odometer": "Пробіг при прийманні"
   },
   "dash": {
     "morning": "Доброго ранку",
@@ -3007,7 +3170,31 @@ const uk = {
     "history": "Візити",
     "owner": "Власник",
     "transmission": "Коробка",
-    "addedOn": "У базі з"
+    "addedOn": "У базі з",
+    "kmSince": "+{{km}} км з {{since}}",
+    "odoHint": "Пробіг записується при кожному прийманні — у записі. Звідси будується графік.",
+    "applied": "нанесено {{date}}",
+    "booked": "Запис",
+    "dueNow": "Час — нагадайте клієнту",
+    "dueOn": "Приблизно {{date}}",
+    "remind": "Нагадати",
+    "remindMsg": "Вітаємо, {{name}}! Нагадуємо про {{car}}: {{what}}. Підібрати зручний час?",
+    "newBooking": "Новий запис",
+    "call": "Зателефонувати",
+    "details": "Авто",
+    "fuel": "Паливо",
+    "fuelType": {
+      "petrol": "Бензин",
+      "diesel": "Дизель",
+      "hybrid": "Гібрид",
+      "electric": "Електро"
+    },
+    "gear": {
+      "automatic": "Автомат",
+      "manual": "Механіка"
+    },
+    "paid": "Оплачено",
+    "unpaid": "Не оплачено"
   },
   "pay": {
     "type": {
@@ -3145,6 +3332,35 @@ const uk = {
     "delete": "Видалити",
     "deleteTitle": "Видалити «{{name}}»?",
     "deleteText": "Файл видалиться назавжди."
+  },
+  "vf": {
+    "editTitle": "Редагувати авто",
+    "addText": "Власник, номер і все важливе про авто",
+    "chooseOwner": "Оберіть клієнта",
+    "searchClient": "Ім'я або телефон",
+    "noClient": "Клієнта не знайдено",
+    "car": "Авто",
+    "brand": "Марка",
+    "model": "Модель",
+    "year": "Рік",
+    "color": "Колір",
+    "colorPh": "Матовий чорний",
+    "plate": "Номер",
+    "stateNow": "Пробіг і захист",
+    "mileageNow": "Пробіг зараз",
+    "protection": "Захист на авто",
+    "notes": "Нотатки",
+    "notesPh": "Скол на капоті, диски після ремонту…",
+    "photos": "Фото",
+    "cover": "Обкладинка",
+    "makeCover": "Зробити обкладинкою",
+    "addPhotos": "Додати",
+    "maxPhotos": "Не більше {{n}} фото",
+    "tooBig": "{{name}} більше 8 МБ",
+    "uploadFailed": "Не вдалося завантажити {{name}}",
+    "fillRequired": "Заповніть марку, модель і номер",
+    "saved": "Авто збережено",
+    "created": "Авто додано"
   }
 };
 

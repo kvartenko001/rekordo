@@ -90,6 +90,8 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
   const [method, setMethod] = useState<string>("none");
   const [protection, setProtection] = useState<string>("none");
   const [notes, setNotes] = useState("");
+  const [odometer, setOdometer] = useState("");
+  const [custom, setCustom] = useState<Record<string, unknown>>({});
   const [photos, setPhotos] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [discount, setDiscount] = useState<{ pct: number; card: string | null }>({ pct: 0, card: null });
@@ -107,7 +109,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
       setDate(ymd(defaults?.date ?? new Date())); setTime(defaults?.time ?? "09:00"); setDuration(60);
       setTeam(defaults?.staffId ? [defaults.staffId] : []);
       setStatus("scheduled"); setReadiness("not_started"); setPrice(""); setMethod("none"); setProtection("none");
-      setNotes(""); setPhotos([]); setDiscount({ pct: 0, card: null });
+      setNotes(""); setPhotos([]); setDiscount({ pct: 0, card: null }); setOdometer(""); setCustom({});
       return;
     }
     (async () => {
@@ -122,6 +124,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
       setPrice(a.estimated_cost != null ? String(a.estimated_cost) : a.price != null ? String(a.price) : "");
       setMethod(a.payment_method ?? "none"); setProtection(a.car_protection ?? "none");
       setNotes(a.special_instructions ?? ""); setPhotos(a.service_photos ?? []);
+      setCustom(a.custom_fields ?? {}); setOdometer(a.custom_fields?.odometer != null ? String(a.custom_fields.odometer) : "");
       setMore(!!(a.special_instructions || (a.service_photos ?? []).length || (a.car_protection && a.car_protection !== "none")));
       loadTeam(a.id).then(setTeam).catch(() => setTeam(a.staff_id ? [a.staff_id] : []));
       if (a.client_id) loadDiscount(a.client_id);
@@ -207,6 +210,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
     setSaving(true);
     try {
       const allPhotos = [...photos, ...(await uploadFiles())];
+      const odoNum = odometer.trim() ? Math.round(Number(odometer.replace(/[^\d]/g, ""))) || null : null;
       const row = {
         client_id: clientId, vehicle_id: vehicleId, service_id: serviceId,
         service_type: service?.name ?? null,
@@ -217,6 +221,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         payment_method: method === "none" ? null : method,
         car_protection: protection, special_instructions: notes.trim() || null,
         service_photos: allPhotos,
+        custom_fields: { ...custom, odometer: odoNum },
       };
       let id = appointmentId ?? null;
       if (editing) {
@@ -228,6 +233,12 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         id = (data as { id: number }).id;
       }
       if (isManager(me?.role) || !editing) await saveTeam(id!, team);
+      // The odometer at check-in also moves the car's current mileage forward.
+      if (odoNum && vehicleId) {
+        const { data: v } = await supabase.from("vehicles").select("mileage").eq("id", vehicleId).maybeSingle();
+        const cur = Number((v as { mileage?: number | null } | null)?.mileage ?? 0);
+        if (odoNum > cur) await supabase.from("vehicles").update({ mileage: odoNum } as never).eq("id", vehicleId);
+      }
 
       // A finished, paid job records its payment once (updated if the amount changes).
       if (status === "completed" && method !== "none" && priceNum > 0) {
@@ -425,6 +436,13 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
               <div className="flex flex-wrap gap-1.5">
                 {READINESS.map((r) => <Chip key={r} small on={readiness === r} onClick={() => setReadiness(r)}>{t(`status.readiness.${r}`)}</Chip>)}
               </div>
+              <label className="flex flex-wrap items-center gap-3">
+                <span className="text-xs text-muted-foreground">{t("bk.odometer")}</span>
+                <span className="relative">
+                  <Input inputMode="numeric" value={odometer} onChange={(e) => setOdometer(e.target.value)} className="h-9 w-36 pr-10 font-mono" placeholder="26 500" />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">km</span>
+                </span>
+              </label>
             </Block>
           )}
 
