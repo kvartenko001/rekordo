@@ -67,7 +67,7 @@ export function AbsenceDialog({ open, onOpenChange, kind: initial = "sick", staf
   });
 
   const save = useMutation({
-    mutationFn: () => addAbsence({ orgId: me!.orgId, staffId: staffId!, kind, from, to, reason, file }),
+    mutationFn: () => addAbsence({ orgId: me!.orgId, staffId: staffId!, kind, from, to, reason, file: kind === "sick" ? file : null }),
     onSuccess: () => {
       toast({ title: t("abs.saved"), description: kind === "sick" ? t("abs.savedHintSick") : t("abs.savedHint") });
       qc.invalidateQueries({ queryKey: ["absences"] });
@@ -107,7 +107,7 @@ export function AbsenceDialog({ open, onOpenChange, kind: initial = "sick", staf
 
           <div className="flex flex-wrap gap-1.5">
             {ABSENCE_KINDS.map((k) => (
-              <button key={k} type="button" onClick={() => setKind(k)}
+              <button key={k} type="button" onClick={() => { setKind(k); if (k !== "sick" && file) { setFile(null); if (!toTouched) setTo(from); } }}
                 className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
                   kind === k ? KIND_TONE[k] + " font-medium" : "text-muted-foreground hover:text-foreground")}>
                 <KindIcon kind={k} className="h-3.5 w-3.5" />{t(`abs.kind.${k}`)}
@@ -142,7 +142,7 @@ export function AbsenceDialog({ open, onOpenChange, kind: initial = "sick", staf
             {needReason && <p className="text-xs text-muted-foreground">{t("abs.reasonHint")}</p>}
           </div>
 
-          <div className="space-y-1.5">
+          {kind === "sick" && <div className="space-y-1.5">
             <Label>{t("abs.note")}</Label>
             <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
             {file ? (
@@ -156,7 +156,7 @@ export function AbsenceDialog({ open, onOpenChange, kind: initial = "sick", staf
               </Button>
             )}
             <p className="text-xs text-muted-foreground">{t("abs.noteHint")}</p>
-          </div>
+          </div>}
 
           {(jobs.data ?? 0) > 0 && (
             <p className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-sm">{t("abs.hasJobs", { count: jobs.data ?? 0 })}</p>
