@@ -1,3 +1,4 @@
+import { currentLocaleTag } from "@/shared/lib/money";
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
@@ -238,7 +239,7 @@ const ChartTooltipContent = React.forwardRef<
                       </div>
                       {item.value && (
                         <span className="font-mono font-medium tabular-nums text-foreground">
-                          {item.value.toLocaleString()}
+                          {item.value.toLocaleString(currentLocaleTag())}
                         </span>
                       )}
                     </div>

@@ -1,3 +1,4 @@
+import { currentLocaleTag } from "@/shared/lib/money";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas';
@@ -52,7 +53,7 @@ export function exportToCSV(data: ExportData, filename: string) {
     csvContent += 'Payment Breakdown\n';
     csvContent += 'Method,Amount,Transactions\n';
     data.paymentBreakdown.forEach(payment => {
-      csvContent += `"${payment.method}","$${payment.amount.toLocaleString()}","${payment.count}"\n`;
+      csvContent += `"${payment.method}","$${payment.amount.toLocaleString(currentLocaleTag())}","${payment.count}"\n`;
     });
     csvContent += '\n';
   }
@@ -181,7 +182,7 @@ export function exportToPDF(data: ExportData, filename: string): Blob {
       head: [['Payment Method', 'Amount', 'Transactions']],
       body: data.paymentBreakdown.map(p => [
         p.method,
-        `$${p.amount.toLocaleString()}`,
+        `$${p.amount.toLocaleString(currentLocaleTag())}`,
         p.count.toString()
       ]),
       theme: 'plain',
@@ -303,7 +304,7 @@ export function exportToPDF(data: ExportData, filename: string): Blob {
     doc.setFontSize(8);
     doc.setTextColor(...textMuted);
     doc.text(
-      `Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`,
+      `Generated on ${new Date().toLocaleDateString(currentLocaleTag())} at ${new Date().toLocaleTimeString(currentLocaleTag())}`,
       14,
       pageHeight - 8
     );

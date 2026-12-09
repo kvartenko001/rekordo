@@ -465,7 +465,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {DURATIONS.map((m) => <Chip key={m} small on={m === duration} onClick={() => setDuration(m)}>{fmtDur(m)}</Chip>)}
-              <span className="ml-auto text-sm text-muted-foreground">{t("bk.until", { time: hm(end) })}{end.toDateString() !== start.toDateString() ? ` · ${end.toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : ""}</span>
+              <span className="ml-auto text-sm text-muted-foreground">{t("bk.until", { time: hm(end) })}{end.toDateString() !== start.toDateString() ? ` · ${end.toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" })}` : ""}</span>
             </div>
             <div className="space-y-1.5 pt-1">
               <p className="text-sm font-medium">{t("team.label")}</p>

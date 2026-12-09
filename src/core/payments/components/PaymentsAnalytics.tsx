@@ -162,7 +162,7 @@ export function PaymentsAnalytics() {
       </Card>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="rk-kpis grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard icon={DollarSign} label={t("payments.totalRevenue")} value={formatMoney(total)} />
         <KpiCard icon={Receipt} label={t("payments.count")} value={count.toString()} />
         <KpiCard icon={TrendingUp} label={t("payments.avgTicket")} value={formatMoney(avg)} />
@@ -228,8 +228,8 @@ export function PaymentsAnalytics() {
 function KpiCard({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
   return (
     <Card>
-      <CardContent className="py-5 flex items-center gap-4">
-        <div className="h-12 w-12 rounded-lg bg-accent/15 text-accent flex items-center justify-center">
+      <CardContent className="flex items-center gap-4 p-4 sm:py-5">
+        <div className="hidden h-12 w-12 rounded-lg bg-accent/15 text-accent sm:flex items-center justify-center">
           <Icon className="h-6 w-6" />
         </div>
         <div>

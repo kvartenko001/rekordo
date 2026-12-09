@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { formatMoney } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { format, parseISO } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { currentLocaleTag } from "@/shared/lib/money";
+import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Input } from "@/shared/ui/input";
@@ -24,12 +27,12 @@ export interface PaymentRow {
 }
 
 const methodMeta: Record<string, { label: string; icon: any; cls: string }> = {
-  cash: { label: "Cash", icon: Wallet, cls: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30" },
-  card: { label: "Card", icon: CreditCard, cls: "bg-blue-500/15 text-blue-500 border-blue-500/30" },
-  crypto: { label: "Crypto", icon: Bitcoin, cls: "bg-amber-500/15 text-amber-500 border-amber-500/30" },
-  online: { label: "Online", icon: CircleDollarSign, cls: "bg-violet-500/15 text-violet-500 border-violet-500/30" },
-  gift: { label: "Gift Certificate", icon: Gift, cls: "bg-pink-500/15 text-pink-500 border-pink-500/30" },
-  other: { label: "Other", icon: CircleDollarSign, cls: "bg-muted text-muted-foreground border-border" },
+  cash: { label: "payments.method.cash", icon: Wallet, cls: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30" },
+  card: { label: "payments.method.card", icon: CreditCard, cls: "bg-blue-500/15 text-blue-500 border-blue-500/30" },
+  crypto: { label: "payments.method.crypto", icon: Bitcoin, cls: "bg-amber-500/15 text-amber-500 border-amber-500/30" },
+  online: { label: "payments.method.online", icon: CircleDollarSign, cls: "bg-violet-500/15 text-violet-500 border-violet-500/30" },
+  gift: { label: "payments.method.gift", icon: Gift, cls: "bg-pink-500/15 text-pink-500 border-pink-500/30" },
+  other: { label: "payments.method.other", icon: CircleDollarSign, cls: "bg-muted text-muted-foreground border-border" },
 };
 
 function methodKey(m: string | null) {
@@ -43,6 +46,9 @@ export function PaymentsList() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [methodFilter, setMethodFilter] = useState<string>("all");
+  const [openId, setOpenId] = useState<number | null>(null);
+  const { t } = useTranslation();
+  const loc = currentLocaleTag();
 
   useEffect(() => {
     (async () => {
@@ -85,14 +91,14 @@ export function PaymentsList() {
     for (const p of filtered) {
       const d = parseISO(p.payment_date);
       const key = format(d, "yyyy-MM");
-      const label = format(d, "MMMM yyyy");
+      const label = d.toLocaleDateString(loc, { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase());
       if (!groups.has(key)) groups.set(key, { label, total: 0, items: [] });
       const g = groups.get(key)!;
       g.items.push(p);
       g.total += Number(p.amount || 0);
     }
     return Array.from(groups.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
-  }, [filtered]);
+  }, [filtered, loc]);
 
   return (
     <div className="space-y-6">
@@ -100,7 +106,7 @@ export function PaymentsList() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by client, service, plate..."
+            placeholder={t("payments.search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -111,21 +117,16 @@ export function PaymentsList() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All methods</SelectItem>
-            <SelectItem value="cash">Cash</SelectItem>
-            <SelectItem value="card">Card</SelectItem>
-            <SelectItem value="crypto">Crypto</SelectItem>
-            <SelectItem value="online">Online</SelectItem>
-            <SelectItem value="gift">Gift Certificate</SelectItem>
-            <SelectItem value="other">Other</SelectItem>
+            <SelectItem value="all">{t("payments.allMethods")}</SelectItem>
+            {Object.keys(methodMeta).map((k) => <SelectItem key={k} value={k}>{t(`payments.method.${k}`)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
 
       {loading ? (
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : grouped.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No payments yet.</CardContent></Card>
+        <Card><CardContent className="py-12 text-center text-muted-foreground">{t("payments.empty")}</CardContent></Card>
       ) : (
         <div className="space-y-8">
           {grouped.map(([key, group]) => (
@@ -133,7 +134,7 @@ export function PaymentsList() {
               <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-2 mb-3 flex items-baseline justify-between border-b border-border">
                 <h2 className="text-lg font-semibold text-foreground">{group.label}</h2>
                 <div className="text-sm text-muted-foreground">
-                  {group.items.length} payment{group.items.length !== 1 ? "s" : ""} ·{" "}
+                  {t("payments.count", { count: group.items.length })} ·{" "}
                   <span className="font-semibold text-foreground">{formatMoney(Number(group.total) || 0)}</span>
                 </div>
               </div>
@@ -144,27 +145,28 @@ export function PaymentsList() {
                   const Icon = M.icon;
                   const a = p.appointments;
                   return (
-                    <Card key={p.id} className="hover:bg-muted/40 transition-colors">
-                      <CardContent className="py-3 px-4 flex items-center gap-3">
-                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center border ${M.cls}`}>
+                    <Card key={p.id} role={a?.id ? "button" : undefined} onClick={() => a?.id && setOpenId(a.id)}
+                      className={a?.id ? "cursor-pointer transition-colors hover:bg-muted/40 active:bg-muted/60" : ""}>
+                      <CardContent className="flex items-center gap-3 px-3 py-3 sm:px-4">
+                        <div className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center border ${M.cls}`}>
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-medium text-foreground truncate">
-                              {a?.clients?.name || "Unknown client"}
+                              {a?.clients?.name || t("payments.noClient")}
                             </span>
-                            <Badge variant="outline" className={M.cls}>{M.label}</Badge>
+                            <Badge variant="outline" className={M.cls}>{t(M.label)}</Badge>
                           </div>
                           <div className="text-xs text-muted-foreground truncate">
-                            {a?.services?.name || a?.service_type || "Service"}
+                            {a?.services?.name || a?.service_type || t("payments.service")}
                             {a?.vehicles && ` · ${a.vehicles.brand} ${a.vehicles.model} (${a.vehicles.license_plate})`}
                           </div>
                         </div>
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <div className="font-semibold text-foreground">{formatMoney(Number(Number(p.amount)) || 0)}</div>
                           <div className="text-xs text-muted-foreground">
-                            {format(parseISO(p.payment_date), "MMM d, HH:mm")}
+                            {parseISO(p.payment_date).toLocaleString(loc, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           </div>
                         </div>
                       </CardContent>
@@ -176,6 +178,7 @@ export function PaymentsList() {
           ))}
         </div>
       )}
+      <BookingSheet open={openId != null} onOpenChange={(o) => !o && setOpenId(null)} appointmentId={openId ?? undefined} onSaved={() => setOpenId(null)} />
     </div>
   );
 }

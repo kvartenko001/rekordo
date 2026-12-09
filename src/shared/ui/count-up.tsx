@@ -1,3 +1,4 @@
+import { currentLocaleTag } from "@/shared/lib/money";
 import { useEffect, useRef, useState } from "react";
 
 /** A number that counts up to its value when it appears (and when the value changes). */
@@ -20,7 +21,7 @@ export function useCountUp(target: number, ms = 1100) {
   return v;
 }
 
-export function CountUp({ value, format = (n) => Math.round(n).toLocaleString(), ms }: { value: number; format?: (n: number) => string; ms?: number }) {
+export function CountUp({ value, format = (n) => Math.round(n).toLocaleString(currentLocaleTag()), ms }: { value: number; format?: (n: number) => string; ms?: number }) {
   const v = useCountUp(value, ms);
   return <>{format(v)}</>;
 }

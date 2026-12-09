@@ -1,3 +1,4 @@
+import { currentLocaleTag } from "@/shared/lib/money";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ const ROLE_TONE: Record<OrgRole, string> = {
   staff: "bg-muted text-muted-foreground",
 };
 const inviteUrl = (token: string) => `${window.location.origin}${import.meta.env.BASE_URL}invite?t=${token}`;
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short", year: "numeric" });
 
 /** Who can sign in to this studio: real members and open invites. Owner manages, others see the list. */
 export default function AuthorizedUsersSettings() {
@@ -69,7 +70,7 @@ export default function AuthorizedUsersSettings() {
     const orgId = await getCurrentOrgId();
     const { error } = await supabase.from("organization_members" as never).update({ role } as never).eq("org_id", orgId).eq("user_id", m.user_id);
     if (error) return fail(error);
-    toast({ title: "Role updated" });
+    toast({ title: t("ta.roleUpdated") });
     refresh();
   };
 
@@ -80,14 +81,14 @@ export default function AuthorizedUsersSettings() {
     const { error } = await supabase.from("organization_members" as never).delete().eq("org_id", orgId).eq("user_id", removing.user_id);
     setRemoving(null);
     if (error) return fail(error);
-    toast({ title: "Access removed", description: "This person can no longer sign in to the studio." });
+    toast({ title: t("ta.removed"), description: t("ta.removedHint") });
     refresh();
   };
 
   const revoke = async (inv: Invite) => {
     const { error } = await supabase.from("organization_invites" as never).delete().eq("id", inv.id);
     if (error) return fail(error);
-    toast({ title: "Invite cancelled" });
+    toast({ title: t("ta.inviteCancelled") });
     refresh();
   };
 
@@ -116,7 +117,7 @@ export default function AuthorizedUsersSettings() {
     setOpen(o);
     if (!o) { setLink(null); setEmail(""); setStaffId("none"); setRoleNew("staff"); }
   };
-  const shareText = (l: string) => encodeURIComponent(`Your Rekordo login for ${me?.org.name ?? "our studio"}: ${l}`);
+  const shareText = (l: string) => encodeURIComponent(`${t("ta.share", { studio: me?.org.name ?? "" })}: ${l}`);
 
   const members = data.data?.members ?? [];
   const invites = data.data?.invites ?? [];
@@ -129,25 +130,25 @@ export default function AuthorizedUsersSettings() {
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Team access</CardTitle>
-              <CardDescription>Everyone who can sign in to {me?.org.name ?? "the studio"}, and what they can do.</CardDescription>
+              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />{t("ta.title")}</CardTitle>
+              <CardDescription>{t("ta.sub", { studio: me?.org.name ?? "" })}</CardDescription>
             </div>
             {canInvite && (
-              <Button className="gap-2" onClick={() => setOpen(true)}><UserPlus className="h-4 w-4" />Invite someone</Button>
+              <Button className="gap-2" onClick={() => setOpen(true)}><UserPlus className="h-4 w-4" />{t("ta.invite")}</Button>
             )}
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
-          {data.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+          {data.isLoading && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
           {members.map((m) => {
             const self = m.user_id === myId;
-            const name = m.staff?.name ?? (self ? "You" : m.role === "owner" ? "Studio owner" : "Team member");
+            const name = m.staff?.name ?? (self ? t("ta.you") : m.role === "owner" ? t("ta.owner") : t("ta.member"));
             return (
               <div key={m.user_id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                 <div className="flex-1 min-w-[160px]">
-                  <p className="font-medium">{name}{self && m.staff ? " (you)" : ""}</p>
+                  <p className="font-medium">{name}{self && m.staff ? ` (${t("ta.youShort")})` : ""}</p>
                   <p className="text-xs text-muted-foreground">
-                    {m.staff?.email ? `${m.staff.email} · ` : ""}since {fmtDate(m.created_at)}
+                    {m.staff?.email ? `${m.staff.email} · ` : ""}{t("ta.since", { date: fmtDate(m.created_at) })}
                   </p>
                 </div>
                 {isOwner && !self ? (
@@ -163,33 +164,33 @@ export default function AuthorizedUsersSettings() {
                   <Badge variant="outline" className={ROLE_TONE[m.role]}>{t(`role.${m.role}`)}</Badge>
                 )}
                 {isOwner && !self && (
-                  <Button variant="ghost" size="icon" aria-label="Remove access" onClick={() => setRemoving(m)}>
+                  <Button variant="ghost" size="icon" aria-label={t("ta.removeAccess")} onClick={() => setRemoving(m)}>
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 )}
               </div>
             );
           })}
-          {!isOwner && <p className="text-xs text-muted-foreground pt-2">Only the studio owner can change roles or remove access.</p>}
+          {!isOwner && <p className="text-xs text-muted-foreground pt-2">{t("ta.ownerOnly")}</p>}
         </CardContent>
       </Card>
 
       {canInvite && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Link2 className="h-5 w-5" />Open invites</CardTitle>
-            <CardDescription>Links that haven't been used yet. Each one works for 7 days.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Link2 className="h-5 w-5" />{t("ta.open")}</CardTitle>
+            <CardDescription>{t("ta.openHint")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            {invites.length === 0 && <p className="text-sm text-muted-foreground">No open invites.</p>}
+            {invites.length === 0 && <p className="text-sm text-muted-foreground">{t("ta.noOpen")}</p>}
             {invites.map((inv) => (
               <div key={inv.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                 <div className="flex-1 min-w-[160px]">
                   <p className="font-medium">{inv.email}</p>
-                  <p className="text-xs text-muted-foreground">{t(`role.${inv.role}`)} · until {fmtDate(inv.expires_at)}</p>
+                  <p className="text-xs text-muted-foreground">{t(`role.${inv.role}`)} · {t("ta.until", { date: fmtDate(inv.expires_at) })}</p>
                 </div>
-                <Button variant="outline" size="sm" className="gap-2" onClick={() => copy(inviteUrl(inv.token))}><Copy className="h-4 w-4" />Copy link</Button>
-                <Button variant="ghost" size="sm" onClick={() => revoke(inv)}>Cancel</Button>
+                <Button variant="outline" size="sm" className="gap-2" onClick={() => copy(inviteUrl(inv.token))}><Copy className="h-4 w-4" />{t("ta.copy")}</Button>
+                <Button variant="ghost" size="sm" onClick={() => revoke(inv)}>{t("common.cancel")}</Button>
               </div>
             ))}
           </CardContent>
@@ -199,13 +200,13 @@ export default function AuthorizedUsersSettings() {
       <Dialog open={open} onOpenChange={closeInvite}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Invite someone</DialogTitle>
+            <DialogTitle>{t("ta.invite")}</DialogTitle>
             <DialogDescription>They sign up with this email and join {me?.org.name ?? "the studio"} straight away.</DialogDescription>
           </DialogHeader>
           {!link ? (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label htmlFor="inv-email">Email</Label>
+                <Label htmlFor="inv-email">{t("biz.email", { defaultValue: "Email" })}</Label>
                 <Input id="inv-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
               </div>
               <div className="space-y-1">
@@ -219,15 +220,15 @@ export default function AuthorizedUsersSettings() {
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label>Staff card</Label>
+                <Label>{t("ta.card")}</Label>
                 <Select value={staffId} onValueChange={setStaffId}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No staff card</SelectItem>
+                    <SelectItem value="none">{t("ta.noCard")}</SelectItem>
                     {freeStaff.map((s) => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Linking a card lets the person see their own jobs and start shifts.</p>
+                <p className="text-xs text-muted-foreground">{t("ta.cardHint")}</p>
               </div>
               <Button className="w-full" disabled={busy || !/^\S+@\S+\.\S+$/.test(email)} onClick={createInvite}>
                 {t("invite.create")}
@@ -257,14 +258,14 @@ export default function AuthorizedUsersSettings() {
       <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove access?</AlertDialogTitle>
+            <AlertDialogTitle>{t("ta.removeQ")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {removing?.staff?.name ?? "This person"} will no longer be able to sign in to the studio. Their staff card and history stay.
+              {t("ta.removeText", { name: removing?.staff?.name ?? t("ta.thisPerson") })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Remove</AlertDialogAction>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{t("ta.remove")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

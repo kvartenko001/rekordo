@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
@@ -11,6 +12,7 @@ interface PinEntryScreenProps {
 }
 
 export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
+  const { t } = useTranslation();
   const [pin, setPin] = useState("");
   const [isShaking, setIsShaking] = useState(false);
   const { toast } = useToast();
@@ -36,7 +38,7 @@ export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
       sessionStorage.setItem("pinVerified", "true");
       onSuccess();
     } else {
-      toast({ title: "Not recognised", description: "Use your PIN instead." });
+      toast({ title: t("pin.notRecognised"), description: t("pin.usePin") });
     }
   };
   // Offer Face ID / fingerprint straight away when it's set up on this device.
@@ -59,8 +61,8 @@ export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
         setPin("");
       }, 500);
       toast({
-        title: "Incorrect PIN",
-        description: "Please try again",
+        title: t("pin.wrong"),
+        description: t("pin.tryAgain"),
         variant: "destructive",
       });
     }
@@ -79,8 +81,8 @@ export default function PinEntryScreen({ onSuccess }: PinEntryScreenProps) {
         </div>
 
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold text-foreground">Enter PIN</h1>
-          <p className="text-muted-foreground">Enter your {pinType}-digit PIN to continue</p>
+          <h1 className="rk-keep text-3xl font-bold text-foreground">{t("pin.enter")}</h1>
+          <p className="text-muted-foreground">{t("pin.enterHint", { n: pinType })}</p>
         </div>
 
         <div className={`transition-transform ${isShaking ? "animate-[shake_0.5s_ease-in-out]" : ""}`}>

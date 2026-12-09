@@ -199,7 +199,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
                   <FormControl>
                     <Input placeholder={t("cf.customerIdPh")} {...field} />
                   </FormControl>
-                  <FormDescription>Leave empty to auto-generate</FormDescription>
+                  <FormDescription>{t("cl.idAuto")}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

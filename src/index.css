@@ -252,6 +252,7 @@ All colors MUST be HSL.
   .rk-kpis:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
   .rk-kpis:has(> :nth-child(5):last-child) > :nth-child(-n+2) { grid-column: span 3; }
   .rk-kpis:has(> :nth-child(5):last-child) > :nth-child(n+3) { grid-column: span 2; }
+  .rk-kpis:has(> :nth-child(3):last-child) > :first-child { grid-column: span 2; }
   .rk-kpis > * { min-width: 0; border-radius: 14px !important; }
   .rk-kpis > .p-4, .rk-kpis > * > .p-4, .rk-kpis > .p-3, .rk-kpis > * > .p-3 { padding: 0.6rem 0.7rem !important; }
   .rk-kpis .text-2xl, .rk-kpis .text-3xl, .rk-kpis .text-xl { font-size: 1.15rem !important; line-height: 1.5rem !important; }

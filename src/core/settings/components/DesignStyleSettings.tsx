@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
@@ -168,6 +169,7 @@ const predefinedSchemes: ColorScheme[] = [
 ];
 
 export default function DesignStyleSettings() {
+  const { t } = useTranslation();
   const [currentScheme, setCurrentScheme] = useState<string>("green-tech");
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem("themeMode") !== "light";
@@ -198,20 +200,20 @@ export default function DesignStyleSettings() {
         <CardHeader className="p-4 md:p-6">
           <CardTitle className="flex items-center gap-2 text-base md:text-lg">
             {isDarkMode ? <Moon className="h-4 w-4 md:h-5 md:w-5" /> : <Sun className="h-4 w-4 md:h-5 md:w-5" />}
-            Theme Mode
+            {t("ds.mode")}
           </CardTitle>
           <CardDescription className="text-xs md:text-sm">
-            Switch between light and dark interface
+            {t("ds.modeHint")}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
           <div className="flex items-center justify-between p-3 md:p-4 rounded-lg border border-border gap-3">
             <div className="space-y-0.5 min-w-0">
               <Label htmlFor="theme-mode" className="text-sm md:text-base font-medium cursor-pointer">
-                {isDarkMode ? 'Dark Mode' : 'Light Mode'}
+                {isDarkMode ? t("ds.dark") : t("ds.light")}
               </Label>
               <p className="text-xs md:text-sm text-muted-foreground">
-                {isDarkMode ? 'Dark theme for low light' : 'Light theme for clarity'}
+                {isDarkMode ? t("ds.darkHint") : t("ds.lightHint")}
               </p>
             </div>
             <Switch
@@ -228,10 +230,10 @@ export default function DesignStyleSettings() {
         <CardHeader className="p-4 md:p-6">
           <CardTitle className="flex items-center gap-2 text-base md:text-lg">
             <Palette className="h-4 w-4 md:h-5 md:w-5" />
-            Color Schemes
+            {t("ds.schemes")}
           </CardTitle>
           <CardDescription className="text-xs md:text-sm">
-            Choose a color scheme
+            {t("ds.schemesHint")}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
@@ -254,10 +256,10 @@ export default function DesignStyleSettings() {
                 
                 <div className="space-y-1.5 md:space-y-3">
                   <div className="flex items-center justify-between pr-4">
-                    <h3 className="font-semibold text-foreground text-xs md:text-base truncate">{scheme.name}</h3>
+                    <h3 className="font-semibold text-foreground text-xs md:text-base truncate">{t(`ds.s.${scheme.id}`, { defaultValue: scheme.name })}</h3>
                   </div>
                   
-                  <p className="text-xs text-muted-foreground hidden md:block">{scheme.description}</p>
+                  <p className="text-xs text-muted-foreground hidden md:block">{t(`ds.sd.${scheme.id}`, { defaultValue: scheme.description })}</p>
                   
                   <div className="flex gap-1.5 md:gap-2">
                     <div
@@ -279,22 +281,22 @@ export default function DesignStyleSettings() {
           </div>
 
           <div className="mt-4 md:mt-6 p-3 md:p-4 rounded-lg bg-muted/20 border border-border">
-            <h4 className="font-medium text-foreground mb-2 text-sm md:text-base">Preview</h4>
+            <h4 className="font-medium text-foreground mb-2 text-sm md:text-base">{t("ds.preview")}</h4>
             <p className="text-xs md:text-sm text-muted-foreground mb-3">
               Sample elements with your color scheme:
             </p>
             
             <div className="space-y-2 md:space-y-3">
               <div className="flex flex-wrap gap-1.5 md:gap-2">
-                <Button variant="default" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Primary</Button>
-                <Button variant="secondary" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Secondary</Button>
-                <Button variant="outline" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">Outline</Button>
+                <Button variant="default" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">{t("ds.primary")}</Button>
+                <Button variant="secondary" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">{t("ds.secondary")}</Button>
+                <Button variant="outline" size="sm" tabIndex={-1} aria-hidden className="text-xs h-7 md:h-8 pointer-events-none">{t("ds.outline")}</Button>
               </div>
               
               <div className="flex flex-wrap gap-1.5 md:gap-2">
-                <Badge variant="default" className="text-xs">Primary</Badge>
-                <Badge variant="secondary" className="text-xs">Secondary</Badge>
-                <Badge variant="outline" className="text-xs">Outline</Badge>
+                <Badge variant="default" className="text-xs">{t("ds.primary")}</Badge>
+                <Badge variant="secondary" className="text-xs">{t("ds.secondary")}</Badge>
+                <Badge variant="outline" className="text-xs">{t("ds.outline")}</Badge>
               </div>
             </div>
           </div>

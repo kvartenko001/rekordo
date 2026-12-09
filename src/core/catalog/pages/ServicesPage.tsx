@@ -150,7 +150,7 @@ function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => v
   return (
     <button type="button" onClick={onClick}
       className={cn("group flex flex-col overflow-hidden rounded-[22px] border bg-card text-left transition-all hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-xl", hidden && "opacity-70")}>
-      <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+      <div className="relative aspect-[2/1] overflow-hidden bg-muted sm:aspect-[16/9]">
         {cover
           ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
           : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-muted to-muted/40"><span className="font-mono text-5xl font-bold text-foreground/10">{lo.name.slice(0, 2).toUpperCase()}</span></div>}
@@ -161,12 +161,12 @@ function Tile({ s, done, onClick }: { s: Service; done: number; onClick: () => v
         </div>
         <span className="absolute bottom-3 right-3 rounded-full bg-background/95 px-3 py-1 font-mono text-sm font-bold">{s.price != null ? formatMoney(Number(s.price), undefined, 0) : "—"}</span>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
         <div>
-          <p className="line-clamp-2 font-semibold leading-snug">{lo.name}</p>
-          {lo.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{lo.description}</p>}
+          <p className="line-clamp-1 font-semibold leading-snug sm:line-clamp-2">{lo.name}</p>
+          {lo.description && <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground sm:mt-1 sm:line-clamp-2 sm:text-sm">{lo.description}</p>}
         </div>
-        <div className="mt-auto flex flex-wrap gap-1.5 text-xs">
+        <div className="mt-auto flex flex-nowrap gap-1.5 overflow-x-auto text-xs [scrollbar-width:none] sm:flex-wrap [&>*]:shrink-0">
           <Chip><Clock className="h-3 w-3" />{s.duration_minutes ?? 0} {t("svc.min")}</Chip>
           <Chip className={steps.length ? "" : "text-amber-600 dark:text-amber-400"}><ListOrdered className="h-3 w-3" />{steps.length ? t("svc.stepsCount", { count: steps.length }) : t("svc.noStepsShort")}</Chip>
           {videos > 0 && <Chip><Video className="h-3 w-3" />{videos}</Chip>}

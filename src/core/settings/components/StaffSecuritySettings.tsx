@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
@@ -25,6 +26,7 @@ async function hashPin(pin: string): Promise<string> {
 }
 
 export default function StaffSecuritySettings() {
+  const { t } = useTranslation();
   const [enabled, setEnabled] = useState(true);
   const [pinType, setPinType] = useState<"4" | "6">("4");
   const [pin, setPin] = useState("");
@@ -46,11 +48,11 @@ export default function StaffSecuritySettings() {
   const handleSave = async () => {
     const len = parseInt(pinType);
     if (pin.length !== len) {
-      toast({ title: "Invalid PIN", description: `Enter a ${len}-digit PIN`, variant: "destructive" });
+      toast({ title: t("la.pinInvalid"), description: t("la.pinInvalidHint", { n: len }), variant: "destructive" });
       return;
     }
     if (pin !== confirmPin) {
-      toast({ title: "PINs don't match", variant: "destructive" });
+      toast({ title: t("la.pinMismatch"), variant: "destructive" });
       return;
     }
     const hashed = await hashPin(pin);
@@ -62,7 +64,7 @@ export default function StaffSecuritySettings() {
     setConfirmPin("");
     setHasPin(true);
     setEnabled(true);
-    toast({ title: "Staff documents PIN saved" });
+    toast({ title: t("ss.saved") });
   };
 
   const handleToggle = (val: boolean) => {
@@ -77,9 +79,9 @@ export default function StaffSecuritySettings() {
         <div className="flex items-start gap-3 mb-6">
           <ShieldCheck className="h-6 w-6 text-primary mt-1" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Staff Security</h2>
+            <h2 className="text-2xl font-bold text-foreground">{t("ss.title")}</h2>
             <p className="text-muted-foreground">
-              Set a PIN required to view employee documents (passports, contracts, etc.)
+              {t("ss.sub")}
             </p>
           </div>
         </div>
@@ -87,9 +89,9 @@ export default function StaffSecuritySettings() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="staff-pin-toggle">Require PIN to view documents</Label>
+              <Label htmlFor="staff-pin-toggle">{t("ss.require")}</Label>
               <p className="text-sm text-muted-foreground">
-                Document previews stay blurred until the PIN is entered
+                {t("ss.requireHint")}
               </p>
             </div>
             <Switch
@@ -102,21 +104,21 @@ export default function StaffSecuritySettings() {
           {enabled && (
             <div className="space-y-4 pl-6 border-l-2 border-border animate-fade-in">
               <div className="space-y-3">
-                <Label>PIN Length</Label>
+                <Label>{t("la.pinType")}</Label>
                 <RadioGroup value={pinType} onValueChange={(v) => setPinType(v as "4" | "6")}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="4" id="staff-pin-4" />
-                    <Label htmlFor="staff-pin-4" className="font-normal cursor-pointer">4-digit PIN</Label>
+                    <Label htmlFor="staff-pin-4" className="font-normal cursor-pointer">{t("la.pinDigits", { n: 4 })}</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="6" id="staff-pin-6" />
-                    <Label htmlFor="staff-pin-6" className="font-normal cursor-pointer">6-digit PIN</Label>
+                    <Label htmlFor="staff-pin-6" className="font-normal cursor-pointer">{t("la.pinDigits", { n: 6 })}</Label>
                   </div>
                 </RadioGroup>
               </div>
 
               <div className="space-y-2">
-                <Label>{hasPin ? "New PIN" : "Set PIN"}</Label>
+                <Label>{hasPin ? t("ss.newPin") : t("la.pinSet")}</Label>
                 <InputOTP maxLength={parseInt(pinType)} value={pin} onChange={setPin} pattern={REGEXP_ONLY_DIGITS}>
                   <InputOTPGroup>
                     {Array.from({ length: parseInt(pinType) }).map((_, i) => (
@@ -127,7 +129,7 @@ export default function StaffSecuritySettings() {
               </div>
 
               <div className="space-y-2">
-                <Label>Confirm PIN</Label>
+                <Label>{t("la.pinConfirm")}</Label>
                 <InputOTP maxLength={parseInt(pinType)} value={confirmPin} onChange={setConfirmPin} pattern={REGEXP_ONLY_DIGITS}>
                   <InputOTPGroup>
                     {Array.from({ length: parseInt(pinType) }).map((_, i) => (
@@ -138,7 +140,7 @@ export default function StaffSecuritySettings() {
               </div>
 
               <Button className="w-full" onClick={handleSave}>
-                {hasPin ? "Update PIN" : "Save PIN"}
+                {hasPin ? t("ss.updatePin") : t("la.pinSave")}
               </Button>
 
               {hasPin && (

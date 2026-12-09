@@ -1,3 +1,4 @@
+import { currentLocaleTag } from "@/shared/lib/money";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -100,7 +101,7 @@ export default function OnlineBookingSettings() {
   const upd = (patch: Partial<Settings>) => setS((x) => ({ ...x!, ...patch }));
   const setDay = (d: string, v: [string, string] | null) => upd({ hours: { ...s.hours, [d]: v } });
   const url = bookingUrl(saved.data?.slug ?? slugify(s.slug));
-  const dayName = (d: string) => new Date(Date.UTC(2024, 0, Number(d))).toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
+  const dayName = (d: string) => new Date(Date.UTC(2024, 0, Number(d))).toLocaleDateString(currentLocaleTag(), { weekday: "long", timeZone: "UTC" });
 
   return (
     <div className="space-y-6">

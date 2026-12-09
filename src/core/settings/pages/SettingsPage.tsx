@@ -1,11 +1,8 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarCheck, MessageSquareText, Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
+import { CalendarCheck, MessageSquareText, Settings, Palette, CreditCard, TrendingUp, Users, Download, Lock, Bell, Globe, Building2, Plug, ChevronLeft, ChevronRight, ShieldCheck, UserCircle } from "lucide-react";
 import { Card } from "@/shared/ui/card";
 import { cn } from "@/shared/lib/utils";
-import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
-import { Button } from "@/shared/ui/button";
 import DesignStyleSettings from "@/core/settings/components/DesignStyleSettings";
 import BillingPaymentSettings from "@/core/settings/components/BillingPaymentSettings";
 import SubscriptionPlanSettings from "@/core/settings/components/SubscriptionPlanSettings";
@@ -21,6 +18,14 @@ import AccountDetailsSettings from "@/core/settings/components/AccountDetailsSet
 import OnlineBookingSettings from "@/core/settings/components/OnlineBookingSettings";
 import ClientRemindersSettings from "@/core/settings/components/ClientRemindersSettings";
 
+
+/** Phone list of settings, grouped like an app's settings screen. */
+const GROUPS = [
+  { key: "settings.g.studio", ids: ["business", "booking", "reminders", "integrations"] },
+  { key: "settings.g.team", ids: ["users", "staff-security"] },
+  { key: "settings.g.plan", ids: ["subscription", "billing"] },
+  { key: "settings.g.app", ids: ["account", "login", "notifications", "language", "design", "updates"] },
+];
 
 const settingsSections = [
   {
@@ -115,7 +120,6 @@ export default function SettingsPage() {
   const [params, setParams] = useSearchParams();
   const activeSection = params.get("section") || "account";
   const setActiveSection = (id: string) => setParams({ section: id }, { replace: true });
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const ActiveComponent = settingsSections.find(
     section => section.id === activeSection
@@ -136,7 +140,6 @@ export default function SettingsPage() {
             key={section.id}
             onClick={() => {
               setActiveSection(section.id);
-              setMobileMenuOpen(false);
             }}
             className={cn(
               "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors",
@@ -164,34 +167,41 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Mobile Section Selector */}
+      {/* Phones: settings as an app — a list of sections, each opens on its own screen with a back arrow */}
       <div className="lg:hidden">
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetTrigger asChild>
-            <Button 
-              variant="outline" 
-              className="w-full justify-between h-12"
-            >
-              <div className="flex items-center gap-2">
-                {(() => {
-                  const Icon = settingsSections.find(s => s.id === activeSection)?.icon || Settings;
-                  return <Icon className="h-4 w-4" />;
-                })()}
-                <span>{t(activeLabel)}</span>
-              </div>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-4">
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold mb-4 text-foreground">Settings Menu</h3>
-              <NavigationContent />
-            </div>
-          </SheetContent>
-        </Sheet>
+        {!params.get("section") ? (
+          <div className="space-y-5">
+            {GROUPS.map((g) => (
+              <section key={g.key}>
+                <h3 className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t(g.key)}</h3>
+                <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                  {g.ids.map((id) => {
+                    const sec = settingsSections.find((x) => x.id === id)!;
+                    const Icon = sec.icon;
+                    return (
+                      <button key={id} type="button" onClick={() => setParams({ section: id })}
+                        className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-muted/60">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-accent/15 text-accent"><Icon className="h-[18px] w-[18px]" /></span>
+                        <span className="flex-1 text-[15px] font-medium">{t(sec.labelKey)}</span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <button type="button" onClick={() => setParams({})} className="-ml-1 flex items-center gap-1 text-sm font-medium text-accent">
+              <ChevronLeft className="h-5 w-5" />{t("nav.settings")}
+            </button>
+            <ActiveComponent />
+          </div>
+        )}
       </div>
 
-      <div className="flex gap-6">
+      <div className="hidden gap-6 lg:flex">
         {/* Desktop Vertical Sidebar Navigation */}
         <Card className="hidden lg:block w-64 flex-shrink-0 p-2">
           <NavigationContent />

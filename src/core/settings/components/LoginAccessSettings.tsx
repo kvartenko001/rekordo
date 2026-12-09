@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
@@ -12,19 +13,20 @@ import { biometricAvailable, biometricEnabled, disableBiometric, enableBiometric
 import { useToast } from "@/shared/hooks/use-toast";
 
 export default function LoginAccessSettings() {
+  const { t } = useTranslation();
   const [pinEnabled, setPinEnabled] = useState(false);
   const [pinType, setPinType] = useState<"4" | "6">("4");
   const [faceIdEnabled, setFaceIdEnabled] = useState(biometricEnabled);
   const [bioSupported, setBioSupported] = useState(false);
   useEffect(() => { biometricAvailable().then(setBioSupported); }, []);
   const toggleBiometric = async (on: boolean) => {
-    if (!on) { disableBiometric(); setFaceIdEnabled(false); toast({ title: "Face ID unlock turned off" }); return; }
+    if (!on) { disableBiometric(); setFaceIdEnabled(false); toast({ title: t("la.faceOff") }); return; }
     try {
       await enableBiometric("Rekordo on this device");
       setFaceIdEnabled(true);
-      toast({ title: "Face ID unlock is on", description: "Next time the lock screen asks for it first." });
+      toast({ title: t("la.faceOn"), description: t("la.faceOnHint") });
     } catch {
-      toast({ title: "Not set up", description: "The device didn't confirm. Try again.", variant: "destructive" });
+      toast({ title: t("la.faceFail"), description: t("la.faceFailHint"), variant: "destructive" });
     }
   };
   const [pin, setPin] = useState("");
@@ -57,8 +59,8 @@ export default function LoginAccessSettings() {
   const handleSavePin = async () => {
     if (pin.length !== parseInt(pinType)) {
       toast({
-        title: "Invalid PIN",
-        description: `Please enter a ${pinType}-digit PIN`,
+        title: t("la.pinInvalid"),
+        description: t("la.pinInvalidHint", { n: pinType }),
         variant: "destructive",
       });
       return;
@@ -66,8 +68,8 @@ export default function LoginAccessSettings() {
 
     if (pin !== confirmPin) {
       toast({
-        title: "PINs don't match",
-        description: "Please make sure both PINs are identical",
+        title: t("la.pinMismatch"),
+        description: t("la.pinMismatchHint"),
         variant: "destructive",
       });
       return;
@@ -83,8 +85,8 @@ export default function LoginAccessSettings() {
     setConfirmPin("");
     
     toast({
-      title: "PIN saved successfully",
-      description: "Your database is now protected with a PIN",
+      title: t("la.pinSaved"),
+      description: t("la.pinSavedHint"),
     });
   };
 
@@ -95,8 +97,8 @@ export default function LoginAccessSettings() {
       disableBiometric();
       setFaceIdEnabled(false);
       toast({
-        title: "PIN protection disabled",
-        description: "Your database is no longer protected",
+        title: t("la.pinOff"),
+        description: t("la.pinOffHint"),
       });
     }
     setPinEnabled(enabled);
@@ -108,17 +110,17 @@ export default function LoginAccessSettings() {
         <div className="flex items-start gap-3 mb-6">
           <Lock className="h-6 w-6 text-primary mt-1" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Database Security</h2>
-            <p className="text-muted-foreground">Protect your data with PIN or password</p>
+            <h2 className="text-2xl font-bold text-foreground">{t("la.secTitle")}</h2>
+            <p className="text-muted-foreground">{t("la.secSub")}</p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="pin-protection">PIN Protection</Label>
+              <Label htmlFor="pin-protection">{t("la.pin")}</Label>
               <p className="text-sm text-muted-foreground">
-                Require PIN when opening the app
+                {t("la.pinHint")}
               </p>
             </div>
             <Switch
@@ -131,27 +133,27 @@ export default function LoginAccessSettings() {
           {pinEnabled && (
             <div className="space-y-4 pl-6 border-l-2 border-border animate-fade-in">
               <div className="space-y-3">
-                <Label>PIN Type</Label>
+                <Label>{t("la.pinType")}</Label>
                 <RadioGroup value={pinType} onValueChange={(value) => {
                   setPinType(value as "4" | "6");
                 }}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="4" id="pin-4" />
                     <Label htmlFor="pin-4" className="font-normal cursor-pointer">
-                      4-digit PIN
+                      {t("la.pinDigits", { n: 4 })}
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="6" id="pin-6" />
                     <Label htmlFor="pin-6" className="font-normal cursor-pointer">
-                      6-digit PIN
+                      {t("la.pinDigits", { n: 6 })}
                     </Label>
                   </div>
                 </RadioGroup>
               </div>
 
               <div className="space-y-2">
-                <Label>Set PIN</Label>
+                <Label>{t("la.pinSet")}</Label>
                 <InputOTP
                   maxLength={parseInt(pinType)}
                   value={pin}
@@ -172,7 +174,7 @@ export default function LoginAccessSettings() {
               </div>
 
               <div className="space-y-2">
-                <Label>Confirm PIN</Label>
+                <Label>{t("la.pinConfirm")}</Label>
                 <InputOTP
                   maxLength={parseInt(pinType)}
                   value={confirmPin}
@@ -192,7 +194,7 @@ export default function LoginAccessSettings() {
                 </InputOTP>
               </div>
 
-              <Button className="w-full" onClick={handleSavePin}>Save PIN</Button>
+              <Button className="w-full" onClick={handleSavePin}>{t("la.pinSave")}</Button>
             </div>
           )}
         </div>
@@ -202,21 +204,21 @@ export default function LoginAccessSettings() {
         <div className="flex items-start gap-3 mb-6">
           <Clock className="h-6 w-6 text-primary mt-1" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Automatic Logout</h2>
-            <p className="text-muted-foreground">Sign out after a period of inactivity</p>
+            <h2 className="text-2xl font-bold text-foreground">{t("la.autoTitle")}</h2>
+            <p className="text-muted-foreground">{t("la.autoSub")}</p>
           </div>
         </div>
 
         <div className="space-y-3 max-w-xs">
-          <Label htmlFor="inactivity-timeout">Inactivity timeout</Label>
+          <Label htmlFor="inactivity-timeout">{t("la.timeout")}</Label>
           <Select
             value={inactivityHours}
             onValueChange={(value) => {
               setInactivityHours(value);
               localStorage.setItem("inactivityTimeoutHours", value);
               toast({
-                title: "Auto-logout updated",
-                description: `You'll be signed out after ${value} hour${value === "1" ? "" : "s"} of inactivity.`,
+                title: t("la.autoSaved"),
+                description: t("la.autoSavedHint", { hours: value }),
               });
             }}
           >
@@ -224,18 +226,12 @@ export default function LoginAccessSettings() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1">1 hour</SelectItem>
-              <SelectItem value="4">4 hours</SelectItem>
-              <SelectItem value="8">8 hours</SelectItem>
-              <SelectItem value="12">12 hours</SelectItem>
-              <SelectItem value="24">24 hours (default)</SelectItem>
-              <SelectItem value="48">2 days</SelectItem>
-              <SelectItem value="168">7 days</SelectItem>
-              <SelectItem value="720">30 days</SelectItem>
+              {[1, 4, 8, 12, 24].map((h) => <SelectItem key={h} value={String(h)}>{t("la.hours", { count: h })}{h === 24 ? ` ${t("la.default")}` : ""}</SelectItem>)}
+              {[2, 7, 30].map((d) => <SelectItem key={d} value={String(d * 24)}>{t("la.days", { count: d })}</SelectItem>)}
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Within this window you stay signed in and only need your PIN to unlock the database.
+            {t("la.timeoutHint")}
           </p>
         </div>
       </Card>
@@ -246,20 +242,20 @@ export default function LoginAccessSettings() {
         <div className="flex items-start gap-3 mb-6">
           <Fingerprint className="h-6 w-6 text-primary mt-1" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Face ID and fingerprint</h2>
-            <p className="text-muted-foreground">Unlock Rekordo on this device without typing the PIN</p>
+            <h2 className="text-2xl font-bold text-foreground">{t("la.faceTitle")}</h2>
+            <p className="text-muted-foreground">{t("la.faceSub")}</p>
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="face-id">Unlock with Face ID / fingerprint</Label>
+            <Label htmlFor="face-id">{t("la.faceLabel")}</Label>
             <p className="text-sm text-muted-foreground">
               {!bioSupported
-                ? "This device or browser has no Face ID, Touch ID or fingerprint reader."
+                ? t("la.faceNone")
                 : !pinEnabled
-                  ? "Turn on PIN protection first; Face ID then unlocks instead of the PIN."
-                  : "Uses the device's own Face ID, Touch ID or fingerprint."}
+                  ? t("la.faceNeedPin")
+                  : t("la.faceUses")}
             </p>
           </div>
           <Switch id="face-id" checked={faceIdEnabled} disabled={!bioSupported || !pinEnabled} onCheckedChange={toggleBiometric} />

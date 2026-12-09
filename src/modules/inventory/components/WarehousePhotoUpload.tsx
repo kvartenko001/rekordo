@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Upload, X, ImageIcon, Loader2 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -12,6 +13,7 @@ interface WarehousePhotoUploadProps {
 }
 
 export function WarehousePhotoUpload({ value, onChange }: WarehousePhotoUploadProps) {
+  const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -115,7 +117,7 @@ export function WarehousePhotoUpload({ value, onChange }: WarehousePhotoUploadPr
           ) : (
             <>
               <ImageIcon className="h-6 w-6 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">Add square photo</span>
+              <span className="text-xs text-muted-foreground">{t("inv.addPhoto")}</span>
             </>
           )}
         </button>

@@ -155,9 +155,9 @@ export function ServiceView({ service, open, onOpenChange, onEdit, onChanged, on
 
               {libTodo && (
                 <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/45 bg-accent/[.07] p-3.5">
-                  <BookOpen className="h-5 w-5 text-accent" />
-                  <p className="min-w-0 flex-1 text-sm">{t("svc.lib.one", { count: lib!.steps.length })}</p>
-                  <Button size="sm" className="gap-1.5" disabled={libBusy} onClick={async () => { setLibBusy(true); try { await applyLibrary(service, lib!); toast.success(t("svc.lib.done", { count: 1 })); onChanged(); } catch (e) { toast.error((e as Error).message); } finally { setLibBusy(false); } }}>
+                  <BookOpen className="h-5 w-5 shrink-0 text-accent" />
+                  <p className="min-w-[12rem] flex-1 text-sm">{t("svc.lib.one", { count: lib!.steps.length })}</p>
+                  <Button size="sm" className="w-full gap-1.5 sm:w-auto" disabled={libBusy} onClick={async () => { setLibBusy(true); try { await applyLibrary(service, lib!); toast.success(t("svc.lib.done", { count: 1 })); onChanged(); } catch (e) { toast.error((e as Error).message); } finally { setLibBusy(false); } }}>
                     {libBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}{t("svc.lib.applyOne")}
                   </Button>
                 </div>

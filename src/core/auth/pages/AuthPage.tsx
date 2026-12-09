@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -12,11 +13,12 @@ import { useToast } from "@/shared/hooks/use-toast";
 import { Sparkles } from "lucide-react";
 
 const credentialsSchema = z.object({
-  email: z.string().trim().email("Invalid email").max(255),
-  password: z.string().min(6, "Password must be at least 6 characters").max(72),
+  email: z.string().trim().email("auth.badEmail").max(255),
+  password: z.string().min(6, "auth.shortPassword").max(72),
 });
 
 export default function AuthPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -35,7 +37,7 @@ export default function AuthPage() {
     e.preventDefault();
     const parsed = credentialsSchema.safeParse({ email, password });
     if (!parsed.success) {
-      toast({ title: "Invalid input", description: parsed.error.issues[0].message, variant: "destructive" });
+      toast({ title: t("auth.invalid"), description: t(parsed.error.issues[0].message), variant: "destructive" });
       return;
     }
     setLoading(true);
@@ -52,7 +54,7 @@ export default function AuthPage() {
           },
         });
         if (error) throw error;
-        toast({ title: "Account created", description: "You are now signed in." });
+        toast({ title: t("auth.created"), description: t("auth.createdHint") });
         navigate("/dashboard", { replace: true });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -60,7 +62,7 @@ export default function AuthPage() {
         navigate("/dashboard", { replace: true });
       }
     } catch (err: any) {
-      toast({ title: "Authentication failed", description: err.message, variant: "destructive" });
+      toast({ title: t("auth.failed"), description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -75,31 +77,31 @@ export default function AuthPage() {
             <Sparkles className="h-6 w-6 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Rekordo</h1>
-          <p className="text-sm text-muted-foreground">Sign in to your detailer account</p>
+          <p className="text-sm text-muted-foreground">{t("auth.sub")}</p>
         </div>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as any)}>
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            <TabsTrigger value="signin">{t("auth.signIn")}</TabsTrigger>
+            <TabsTrigger value="signup">{t("auth.signUp")}</TabsTrigger>
           </TabsList>
 
           <form onSubmit={handleSubmit} className="space-y-4 mt-4">
             {mode === "signup" && (
               <div className="space-y-2">
-                <Label htmlFor="full-name">Full Name</Label>
+                <Label htmlFor="full-name">{t("acc.name")}</Label>
                 <Input
                   id="full-name"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="John Doe"
+                  placeholder={t("auth.namePh")}
                   maxLength={100}
                 />
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("biz.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -111,7 +113,7 @@ export default function AuthPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -123,7 +125,7 @@ export default function AuthPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Please wait..." : mode === "signup" ? "Create account" : "Sign In"}
+              {loading ? t("auth.wait") : mode === "signup" ? t("auth.create") : t("auth.signIn")}
             </Button>
           </form>
         </Tabs>

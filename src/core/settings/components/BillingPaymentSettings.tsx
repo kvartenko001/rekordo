@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { formatMoney } from "@/shared/lib/money";
 import { useEffect, useState } from "react";
 import { CreditCard, FileText, Mail, Building2 } from "lucide-react";
 import { useMembership } from "@/shared/api/organization";
@@ -19,6 +21,7 @@ const EMPTY: BillingDetails = { company: "", vat: "", email: "", address: "" };
  * Card payments are not connected yet, so there is no stored card and no invoice until the first one is issued.
  */
 export default function BillingPaymentSettings() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { data: me } = useMembership();
   const isOwner = me?.role === "owner";
@@ -37,8 +40,8 @@ export default function BillingPaymentSettings() {
   const valid = !form.email || /^\S+@\S+\.\S+$/.test(form.email);
   const submit = () =>
     save.mutate({ key: "billing_details", value: form }, {
-      onSuccess: () => toast({ title: "Billing details saved" }),
-      onError: (e) => toast({ title: "Couldn't save", description: (e as Error).message, variant: "destructive" }),
+      onSuccess: () => toast({ title: t("bill.saved") }),
+      onError: (e) => toast({ title: t("acc.saveFailed"), description: (e as Error).message, variant: "destructive" }),
     });
 
   const mail = (subject: string) =>
@@ -49,72 +52,72 @@ export default function BillingPaymentSettings() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" />Payment method</CardTitle>
-          <CardDescription>How the subscription is paid.</CardDescription>
+          <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" />{t("bill.method")}</CardTitle>
+          <CardDescription>{t("bill.methodHint")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-xl border border-dashed p-5">
             {hasCard ? (
-              <p className="text-sm">A card is on file with our payment provider. To change it, write to us and we'll send a secure link.</p>
+              <p className="text-sm">{t("bill.hasCard")}</p>
             ) : (
               <>
-                <p className="font-medium">No card on file</p>
+                <p className="font-medium">{t("bill.noCard")}</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   {org.data?.subscription_status === "trialing"
-                    ? "You're on the free trial, so nothing is charged. When you pick a plan we send a secure payment link to your email."
-                    : "We send a secure payment link to your billing email for each period."}
+                    ? t("bill.trialHint")
+                    : t("bill.linkHint")}
                 </p>
               </>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="gap-2" asChild>
-              <a href={mail(hasCard ? "Change payment method" : "Payment link")}><Mail className="h-4 w-4" />{hasCard ? "Change card" : "Ask for a payment link"}</a>
+              <a href={mail(hasCard ? "Change payment method" : "Payment link")}><Mail className="h-4 w-4" />{hasCard ? t("bill.changeCard") : t("bill.askLink")}</a>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Billing questions: {BILLING_EMAIL}</p>
+          <p className="text-xs text-muted-foreground">{t("bill.questions")}: {BILLING_EMAIL}</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" />Billing details</CardTitle>
-          <CardDescription>Printed on every invoice.</CardDescription>
+          <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" />{t("bill.details")}</CardTitle>
+          <CardDescription>{t("bill.detailsHint")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1"><Label htmlFor="b-company">Company name</Label><Input id="b-company" value={form.company} onChange={set("company")} disabled={!isOwner} /></div>
-            <div className="space-y-1"><Label htmlFor="b-vat">VAT / UID number</Label><Input id="b-vat" value={form.vat} onChange={set("vat")} placeholder="ATU12345678" disabled={!isOwner} /></div>
-            <div className="space-y-1 sm:col-span-2"><Label htmlFor="b-email">Invoice email</Label><Input id="b-email" type="email" value={form.email} onChange={set("email")} placeholder="office@studio.com" disabled={!isOwner} /></div>
-            <div className="space-y-1 sm:col-span-2"><Label htmlFor="b-addr">Billing address</Label><Textarea id="b-addr" rows={3} value={form.address} onChange={set("address")} disabled={!isOwner} /></div>
+            <div className="space-y-1"><Label htmlFor="b-company">{t("bill.company")}</Label><Input id="b-company" value={form.company} onChange={set("company")} disabled={!isOwner} /></div>
+            <div className="space-y-1"><Label htmlFor="b-vat">{t("bill.vat")}</Label><Input id="b-vat" value={form.vat} onChange={set("vat")} placeholder="ATU12345678" disabled={!isOwner} /></div>
+            <div className="space-y-1 sm:col-span-2"><Label htmlFor="b-email">{t("bill.email")}</Label><Input id="b-email" type="email" value={form.email} onChange={set("email")} placeholder="office@studio.com" disabled={!isOwner} /></div>
+            <div className="space-y-1 sm:col-span-2"><Label htmlFor="b-addr">{t("bill.address")}</Label><Textarea id="b-addr" rows={3} value={form.address} onChange={set("address")} disabled={!isOwner} /></div>
           </div>
           {isOwner
-            ? <Button onClick={submit} disabled={!valid || save.isPending}>{save.isPending ? "Saving…" : "Save billing details"}</Button>
-            : <p className="text-sm text-muted-foreground">Only the studio owner can change billing details.</p>}
+            ? <Button onClick={submit} disabled={!valid || save.isPending}>{save.isPending ? t("acc.saving") : t("bill.save")}</Button>
+            : <p className="text-sm text-muted-foreground">{t("bill.ownerOnly")}</p>}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" />Invoices</CardTitle>
-          <CardDescription>Every invoice for {me?.org.name ?? "your studio"}.</CardDescription>
+          <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" />{t("bill.invoices")}</CardTitle>
+          <CardDescription>{t("bill.invoicesHint", { studio: me?.org.name ?? "" })}</CardDescription>
         </CardHeader>
         <CardContent>
           {invoices.items.length === 0 ? (
             <div className="text-sm text-muted-foreground space-y-3">
-              <p>No invoices yet. The first one appears here after your trial, when you pick a plan.</p>
-              <Button variant="outline" size="sm" className="gap-2" asChild><a href={mail("Invoice question")}><Mail className="h-4 w-4" />Ask about an invoice</a></Button>
+              <p>{t("bill.noInvoices")}</p>
+              <Button variant="outline" size="sm" className="gap-2" asChild><a href={mail("Invoice question")}><Mail className="h-4 w-4" />{t("bill.askInvoice")}</a></Button>
             </div>
           ) : (
             <div className="space-y-2">
               {invoices.items.map((inv) => (
                 <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
                   <span className="font-medium">{inv.period}</span>
-                  <span>€{inv.amount.toFixed(2)}</span>
+                  <span>{formatMoney(inv.amount)}</span>
                   <span className="text-muted-foreground">{inv.status}</span>
                   {inv.url
-                    ? <Button variant="outline" size="sm" asChild><a href={inv.url} target="_blank" rel="noopener noreferrer">Open PDF</a></Button>
-                    : <Button variant="outline" size="sm" asChild><a href={mail(`Invoice ${inv.period}`)}>Request PDF</a></Button>}
+                    ? <Button variant="outline" size="sm" asChild><a href={inv.url} target="_blank" rel="noopener noreferrer">{t("bill.openPdf")}</a></Button>
+                    : <Button variant="outline" size="sm" asChild><a href={mail(`Invoice ${inv.period}`)}>{t("bill.requestPdf")}</a></Button>}
                 </div>
               ))}
             </div>

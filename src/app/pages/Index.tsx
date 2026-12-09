@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getActiveNiche } from "@/niches";
 
 const Index = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -16,7 +18,7 @@ const Index = () => {
         <h1 className="text-4xl font-bold mb-4 text-foreground">
           <span className="text-accent">Rekordo</span> {getActiveNiche().productSuffix}
         </h1>
-        <p className="text-xl text-muted-foreground">Loading your dashboard...</p>
+        <p className="text-xl text-muted-foreground">{t("common.loading")}</p>
       </div>
     </div>
   );
