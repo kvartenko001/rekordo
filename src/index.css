@@ -198,3 +198,10 @@ All colors MUST be HSL.
 @keyframes rk-wiggle { 0%, 100% { transform: rotate(-0.45deg); } 50% { transform: rotate(0.45deg); } }
 .rk-wiggle { animation: rk-wiggle 0.32s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .rk-wiggle { animation: none; } }
+
+/* Bars that grow from the bottom one after another (client card: visits by month). */
+@keyframes rk-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.rk-bar-grow { transform-origin: bottom; animation: rk-bar-grow 900ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes rk-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.rk-fade-up { animation: rk-fade-up 500ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rk-bar-grow, .rk-fade-up { animation: none; } }

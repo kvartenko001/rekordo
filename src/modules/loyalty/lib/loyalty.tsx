@@ -1,3 +1,4 @@
+import { Gift } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/shared/api/supabase/client";
@@ -45,7 +46,10 @@ export interface CertRow {
 }
 export interface CertUse { at: string; amount: number; appointment_id?: number | null; note?: string }
 /** What the certificate table has no columns for yet lives in organizations.settings.certificates. */
-export interface CertExtra { balance?: number; expires?: string; from?: string; note?: string; used?: CertUse[] }
+export interface CertExtra { balance?: number; expires?: string; from?: string; note?: string; used?: CertUse[]; gift?: boolean }
+
+/** A certificate the studio gave away (birthday, apology, promotion) rather than sold to a client. */
+export const isStudioGift = (x: CertExtra | undefined) => !!x?.gift;
 
 export function useCertExtras() {
   return useOrgSection<Record<string, CertExtra>>("certificates", {}).data;
@@ -119,7 +123,10 @@ export function GiftCert({ c, x, compact, className, onClick }: { c: CertRow; x?
         compact ? "aspect-[1.75]" : "aspect-[1.6]", s.status === "redeemed" || s.status === "expired" ? "opacity-60" : "", className)}>
       <div className="flex items-start justify-between text-[10.5px] font-semibold uppercase leading-snug tracking-[.14em] text-[#a8b88a]">
         <span>{t("cert.title")}</span>
-        <span className={cn("rounded-full border px-2 py-0.5 text-[10px] normal-case tracking-normal", CERT_PILL[s.status])}>{t(`cert.st.${s.status}`)}</span>
+        <span className="flex shrink-0 items-center gap-1">
+          {x?.gift && <span title={t("cert.studioGift")} className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Gift className="h-3 w-3" />{!compact && t("cert.giftShort")}</span>}
+          <span className={cn("rounded-full border px-2 py-0.5 text-[10px] normal-case tracking-normal", CERT_PILL[s.status])}>{t(`cert.st.${s.status}`)}</span>
+        </span>
       </div>
       <div>
         <div className={cn("font-mono font-semibold leading-none tracking-tight text-accent", compact ? "text-3xl" : "text-5xl")}>{formatMoney(s.balance, undefined, 0)}</div>

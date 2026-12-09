@@ -222,7 +222,7 @@ export function BirthdayDialog({ clientId, onClose }: { clientId: number; onClos
         )}
         {cert && c && (
           <IssueCertificateDialog open={cert} onOpenChange={setCert} clientId={c.id} defaultAmount={Number(value) || 50}
-            defaultFrom={studio} defaultNote={t("bday.certNote")} onIssued={() => setCert(false)} />
+            defaultFrom={studio} defaultNote={t("bday.certNote")} defaultGift onIssued={() => setCert(false)} />
         )}
         {rulesOpen && <GiftRules onClose={() => setRulesOpen(false)} />}
       </DialogContent>

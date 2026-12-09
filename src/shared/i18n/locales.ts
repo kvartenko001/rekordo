@@ -965,7 +965,17 @@ const ru = {
     "amount": "Сумма",
     "fill": "Выберите клиента и сумму",
     "issued": "Сертификат {{n}} выдан",
-    "byHand": "списано вручную"
+    "byHand": "списано вручную",
+    "gifted": "Подарено на",
+    "fromStudio": "от студии",
+    "studioGift": "Подарок от студии",
+    "kind": "Тип",
+    "kindSoldOne": "Продан",
+    "kindAll": "Все",
+    "kindSold": "Проданные",
+    "kindGift": "Подарки студии",
+    "giftHint": "Студия дарит его сама — в «Продано» не входит, считается в «Подарено».",
+    "giftShort": "Подарок"
   },
   "cl": {
     "new": "Новый клиент",
@@ -1072,7 +1082,9 @@ const ru = {
     "certPaidFor": "Чем оплачивали сертификатами",
     "certSoon": "Скоро истекают",
     "certSoonNone": "В ближайшие 2 месяца ничего не истекает",
-    "allCerts": "Все сертификаты"
+    "allCerts": "Все сертификаты",
+    "certGifted": "Подарено студией за {{year}}",
+    "certGiftedSub": "ещё подарено на {{amount}}"
   },
   "ai": {
     "subtitle": "Спросите что угодно о студии — текстом, голосом или фото",
@@ -2903,7 +2915,17 @@ const de = {
     "amount": "Betrag",
     "fill": "Kunde und Betrag wählen",
     "issued": "Gutschein {{n}} ausgestellt",
-    "byHand": "manuell"
+    "byHand": "manuell",
+    "gifted": "Verschenkt",
+    "fromStudio": "vom Studio",
+    "studioGift": "Geschenk vom Studio",
+    "kind": "Art",
+    "kindSoldOne": "Verkauft",
+    "kindAll": "Alle",
+    "kindSold": "Verkaufte",
+    "kindGift": "Geschenke",
+    "giftHint": "Das Studio verschenkt ihn — zählt nicht als Verkauf, sondern unter „Verschenkt“.",
+    "giftShort": "Geschenk"
   },
   "cl": {
     "new": "Neuer Kunde",
@@ -3010,7 +3032,9 @@ const de = {
     "certPaidFor": "Wofür eingelöst",
     "certSoon": "Laufen bald ab",
     "certSoonNone": "Nichts läuft in 2 Monaten ab",
-    "allCerts": "Alle Gutscheine"
+    "allCerts": "Alle Gutscheine",
+    "certGifted": "Vom Studio verschenkt {{year}}",
+    "certGiftedSub": "dazu verschenkt {{amount}}"
   },
   "ai": {
     "subtitle": "Fragen Sie alles zum Studio – per Text, Stimme oder Foto",
@@ -4841,7 +4865,17 @@ const en = {
     "amount": "Amount",
     "fill": "Choose a client and an amount",
     "issued": "Certificate {{n}} issued",
-    "byHand": "by hand"
+    "byHand": "by hand",
+    "gifted": "Gifted",
+    "fromStudio": "by the studio",
+    "studioGift": "Gift from the studio",
+    "kind": "Type",
+    "kindSoldOne": "Sold",
+    "kindAll": "All",
+    "kindSold": "Sold",
+    "kindGift": "Studio gifts",
+    "giftHint": "The studio gives it away — not counted as sold, counted under Gifted.",
+    "giftShort": "Gift"
   },
   "cl": {
     "new": "New client",
@@ -4948,7 +4982,9 @@ const en = {
     "certPaidFor": "What they paid for",
     "certSoon": "Expiring soon",
     "certSoonNone": "Nothing expires in the next 2 months",
-    "allCerts": "All certificates"
+    "allCerts": "All certificates",
+    "certGifted": "Gifted by the studio in {{year}}",
+    "certGiftedSub": "plus {{amount}} gifted"
   },
   "ai": {
     "subtitle": "Ask anything about the studio — by text, voice or photo",
@@ -6779,7 +6815,17 @@ const uk = {
     "amount": "Сума",
     "fill": "Оберіть клієнта і суму",
     "issued": "Сертифікат {{n}} видано",
-    "byHand": "вручну"
+    "byHand": "вручну",
+    "gifted": "Подаровано на",
+    "fromStudio": "від студії",
+    "studioGift": "Подарунок від студії",
+    "kind": "Тип",
+    "kindSoldOne": "Продано",
+    "kindAll": "Усі",
+    "kindSold": "Продані",
+    "kindGift": "Подарунки студії",
+    "giftHint": "Студія дарує його сама — у «Продано» не входить, рахується в «Подаровано».",
+    "giftShort": "Подарунок"
   },
   "cl": {
     "new": "Новий клієнт",
@@ -6886,7 +6932,9 @@ const uk = {
     "certPaidFor": "Чим оплачували сертифікатами",
     "certSoon": "Скоро закінчуються",
     "certSoonNone": "Найближчі 2 місяці нічого не закінчується",
-    "allCerts": "Усі сертифікати"
+    "allCerts": "Усі сертифікати",
+    "certGifted": "Подаровано студією за {{year}}",
+    "certGiftedSub": "ще подаровано на {{amount}}"
   },
   "ai": {
     "subtitle": "Запитайте будь-що про студію — текстом, голосом або фото",

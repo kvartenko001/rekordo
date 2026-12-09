@@ -9,7 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
 import { CountUp, useAppeared } from "@/shared/ui/count-up";
-import { CERT_PILL, certState, certUses, useCertExtras, useCertificates } from "@/modules/loyalty/lib/loyalty";
+import { CERT_PILL, certState, certUses, isStudioGift, useCertExtras, useCertificates } from "@/modules/loyalty/lib/loyalty";
 import { ExportButtons } from "@/core/reports/components/ExportButtons";
 import { exportToCSV, exportToPDF } from "@/core/reports/lib/reportExport";
 
@@ -28,10 +28,12 @@ export function CertificatesReport() {
   const s = useMemo(() => {
     const all = (certs.data ?? []).map((c) => {
       const x = extras[String(c.id)];
-      return { c, st: certState(c, x), uses: certUses(c, x) };
+      return { c, st: certState(c, x), uses: certUses(c, x), gift: isStudioGift(x) };
     });
     const inYear = (iso: string) => new Date(iso).getFullYear() === year;
-    const sold = all.filter((r) => inYear(r.c.created_at));
+    const issued = all.filter((r) => inYear(r.c.created_at));
+    const sold = issued.filter((r) => !r.gift);
+    const gifts = issued.filter((r) => r.gift);
     const uses = all.flatMap((r) => r.uses.filter((u) => inYear(u.at)).map((u) => ({ ...u, cert: r.c })));
     const months = Array.from({ length: 12 }, (_, i) => ({
       label: new Date(year, i, 1).toLocaleDateString(currentLocaleTag(), { month: "short" }).replace(".", ""),
@@ -45,7 +47,7 @@ export function CertificatesReport() {
     const status = (["active", "partly", "redeemed", "expired"] as const).map((k) => [k, all.filter((r) => r.st.status === k).length] as const);
     const soon = all.filter((r) => (r.st.status === "active" || r.st.status === "partly") && new Date(r.st.expires).getTime() - Date.now() < 60 * 864e5)
       .sort((a, b) => a.st.expires.localeCompare(b.st.expires));
-    return { all, sold, uses, months, byService, owed, allSold, allSpent, status, soon };
+    return { all, sold, gifts, uses, months, byService, owed, allSold, allSpent, status, soon };
   }, [certs.data, extras, year, t]);
 
   const doExport = (kind: "csv" | "pdf") => {
@@ -54,6 +56,7 @@ export function CertificatesReport() {
       title: `Rekordo · ${tt("nav.certificates")}`, subtitle: String(year),
       metrics: [
         { label: tt("rep.certSold", { year }), value: money0(sum(s.sold.map((r) => r.st.amount))) },
+        { label: tt("rep.certGifted", { year }), value: money0(sum(s.gifts.map((r) => r.st.amount))) },
         { label: tt("rep.certSpent", { year }), value: money0(sum(s.uses.map((u) => u.amount))) },
         { label: tt("rep.certOwed"), value: money0(s.owed) },
         { label: tt("rep.certUsage"), value: `${s.allSold ? Math.round((s.allSpent / s.allSold) * 100) : 0}%` },
@@ -80,7 +83,7 @@ export function CertificatesReport() {
       {certs.isLoading ? <p className="py-16 text-center text-muted-foreground">{t("common.loading")}</p> : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label={t("rep.certSold", { year })} value={sum(s.sold.map((r) => r.st.amount))} sub={t("rep.certCount", { count: s.sold.length })} />
+            <Stat label={t("rep.certSold", { year })} value={sum(s.sold.map((r) => r.st.amount))} sub={`${t("rep.certCount", { count: s.sold.length })}${s.gifts.length ? ` · ${t("rep.certGiftedSub", { amount: money0(sum(s.gifts.map((r) => r.st.amount))), count: s.gifts.length })}` : ""}`} />
             <Stat label={t("rep.certSpent", { year })} value={sum(s.uses.map((u) => u.amount))} sub={t("rep.visitsWord", { count: s.uses.length })} />
             <Stat label={t("rep.certOwed")} value={s.owed} sub={t("rep.certOwedHint")} accent />
             <div className="rounded-2xl border bg-card p-4">

@@ -52,6 +52,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
   const [card, setCard] = useState<CardRow | null>(null);
   const [cars, setCars] = useState<CarRow[]>([]);
   const [visits, setVisits] = useState<ClientVisit[]>([]);
+  const [loaded, setLoaded] = useState(0);
   const [archive, setArchive] = useState<{ id: number; visit_date: string | null; service_type: string | null; cost: number | null }[]>([]);
   const [reload, setReload] = useState(0);
   const [openVisit, setOpenVisit] = useState<number | null>(null);
@@ -81,6 +82,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
       setCard((cardRes.data as CardRow | null) ?? null);
       setCars((carRes.data ?? []) as unknown as CarRow[]);
       setVisits((visitRes.data ?? []) as unknown as ClientVisit[]);
+      setLoaded((n) => n + 1);
       setArchive((archRes.data ?? []) as typeof archive);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -186,11 +188,12 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
               {/* visits by month */}
               <section className="rounded-2xl border bg-card p-4">
                 <h4 className="text-sm font-semibold">{t("cl.byMonth")}</h4>
-                <div className="mt-3 grid h-28 grid-cols-12 items-end gap-1.5">
+                <div key={`bars-${loaded}`} className="mt-3 grid h-28 grid-cols-12 items-end gap-1.5">
                   {months.map((m, i) => (
                     <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
-                      <i className="block w-full origin-bottom rounded-t-[5px] rounded-b-[2px] bg-gradient-to-t from-accent/30 to-accent transition-transform duration-700"
-                        style={{ height: `${m.n ? Math.max(8, (m.n / maxM) * 100) : 3}%`, transform: `scaleY(${shown ? 1 : 0})`, transitionDelay: `${i * 40}ms`, opacity: m.n ? 1 : 0.25 }} title={String(m.n)} />
+                      {m.n > 0 && <span className="rk-fade-up font-mono text-[10px] font-semibold tabular-nums text-accent" style={{ animationDelay: `${450 + i * 70}ms` }}>{m.n}</span>}
+                      <i className="rk-bar-grow block w-full rounded-t-[5px] rounded-b-[2px] bg-gradient-to-t from-accent/30 to-accent"
+                        style={{ height: `${m.n ? Math.max(8, (m.n / maxM) * 78) : 3}%`, animationDelay: `${250 + i * 70}ms`, opacity: m.n ? 1 : 0.25 }} title={String(m.n)} />
                       <span className="font-mono text-[9px] uppercase text-muted-foreground">{m.d.toLocaleDateString(currentLocaleTag(), { month: "narrow" })}</span>
                     </div>
                   ))}

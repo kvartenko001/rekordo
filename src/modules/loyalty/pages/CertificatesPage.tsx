@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, ExternalLink, Gift, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Check, ChevronsUpDown, ExternalLink, Gift, Minus, Plus, Search, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -16,7 +16,8 @@ import { useSaveOrgSection } from "@/shared/api/orgSettings";
 import { cn } from "@/shared/lib/utils";
 import { formatMoney, currentLocaleTag } from "@/shared/lib/money";
 import { CountUp } from "@/shared/ui/count-up";
-import { CERT_PILL, GiftCert, certState, certUses, useCertExtras, useCertificates, type CertExtra } from "@/modules/loyalty/lib/loyalty";
+import { CERT_PILL, GiftCert, certState, certUses, isStudioGift, useCertExtras, useCertificates, type CertExtra } from "@/modules/loyalty/lib/loyalty";
+import { useMembership } from "@/shared/api/organization";
 import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 
 const FILTERS = ["all", "active", "partly", "redeemed", "expired"] as const;
@@ -27,6 +28,7 @@ export default function CertificatesPage() {
   const certs = useCertificates();
   const extras = useCertExtras();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
+  const [kind, setKind] = useState<"all" | "sold" | "gift">("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
@@ -39,10 +41,13 @@ export default function CertificatesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  const rows = (certs.data ?? []).map((c) => ({ c, s: certState(c, extras[String(c.id)]) }));
-  const sold = rows.reduce((a, r) => a + r.s.amount, 0);
+  const rows = (certs.data ?? []).map((c) => ({ c, s: certState(c, extras[String(c.id)]), gift: isStudioGift(extras[String(c.id)]) }));
+  const sold = rows.filter((r) => !r.gift).reduce((a, r) => a + r.s.amount, 0);
+  const gifted = rows.filter((r) => r.gift).reduce((a, r) => a + r.s.amount, 0);
+  const giftCount = rows.filter((r) => r.gift).length;
   const left = rows.filter((r) => r.s.status !== "expired").reduce((a, r) => a + r.s.balance, 0);
   const shown = rows.filter((r) => (filter === "all" || r.s.status === filter)
+    && (kind === "all" || (kind === "gift") === r.gift)
     && (!q || `${r.c.certificate_number ?? ""} ${r.c.clients?.name ?? ""}`.toLowerCase().includes(q.toLowerCase())));
 
   return (
@@ -55,11 +60,12 @@ export default function CertificatesPage() {
         <Button onClick={() => setCreating(true)} className="gap-2"><Plus className="h-4 w-4" />{t("cert.issue")}</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("cert.sold")} value={<CountUp value={sold} format={(n) => formatMoney(n, undefined, 0)} />} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Stat label={t("cert.sold")} value={<CountUp value={sold} format={(n) => formatMoney(n, undefined, 0)} />} sub={t("rep.certCount", { count: rows.length - giftCount })} />
+        <Stat label={t("cert.gifted")} value={<CountUp value={gifted} format={(n) => formatMoney(n, undefined, 0)} />} sub={`${t("cert.fromStudio")} · ${t("rep.certCount", { count: giftCount })}`} />
         <Stat label={t("cert.left")} value={<CountUp value={left} format={(n) => formatMoney(n, undefined, 0)} />} accent />
         <Stat label={t("cert.count")} value={<CountUp value={rows.length} />} />
-        <Stat label={t("cert.activeCount")} value={<CountUp value={rows.filter((r) => r.s.status === "active" || r.s.status === "partly").length} />} />
+        <Stat className="col-span-2 lg:col-span-1" label={t("cert.activeCount")} value={<CountUp value={rows.filter((r) => r.s.status === "active" || r.s.status === "partly").length} />} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -73,6 +79,14 @@ export default function CertificatesPage() {
             {f === "all" ? t("cert.all") : t(`cert.st.${f}`)}
           </button>
         ))}
+        <div className="ml-auto inline-flex rounded-full border p-0.5">
+          {(["all", "sold", "gift"] as const).map((k) => (
+            <button key={k} type="button" onClick={() => setKind(k)}
+              className={cn("rounded-full px-3 py-1 text-sm", kind === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+              {k === "all" ? t("cert.kindAll") : k === "sold" ? t("cert.kindSold") : t("cert.kindGift")}
+            </button>
+          ))}
+        </div>
       </div>
 
       {certs.isLoading ? <p className="py-10 text-center text-muted-foreground">{t("common.loading")}</p>
@@ -92,11 +106,12 @@ export default function CertificatesPage() {
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: React.ReactNode; accent?: boolean }) {
+function Stat({ label, value, accent, sub, className }: { label: string; value: React.ReactNode; accent?: boolean; sub?: string; className?: string }) {
   return (
-    <Card className="p-4">
+    <Card className={cn("p-4", className)}>
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={cn("mt-2 font-mono text-2xl font-semibold tabular-nums", accent && "text-accent")}>{value}</p>
+      {sub && <p className="mt-1 text-[11px] text-muted-foreground">{sub}</p>}
     </Card>
   );
 }
@@ -172,6 +187,7 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
                 </div>
                 {edit ? (
                   <div className="space-y-2 rounded-[14px] border bg-card p-3.5">
+                    <KindSwitch gift={!!edit.gift} onChange={(g) => setEdit({ ...edit, gift: g })} />
                     <label className="block space-y-1"><span className="text-xs text-muted-foreground">{t("cert.validTo")}</span><Input type="date" value={edit.expires ?? s.expires} onChange={(e) => setEdit({ ...edit, expires: e.target.value })} /></label>
                     <label className="block space-y-1"><span className="text-xs text-muted-foreground">{t("cert.from")}</span><Input value={edit.from ?? ""} onChange={(e) => setEdit({ ...edit, from: e.target.value })} placeholder="Lucas" /></label>
                     <label className="block space-y-1"><span className="text-xs text-muted-foreground">{t("cert.note")}</span><Input value={edit.note ?? ""} onChange={(e) => setEdit({ ...edit, note: e.target.value })} placeholder={t("cert.notePh")} /></label>
@@ -182,12 +198,13 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
                   </div>
                 ) : (
                   <dl className="space-y-1.5 rounded-[14px] border bg-card p-3.5 text-sm">
+                    <Row k={t("cert.kind")} v={x.gift ? t("cert.studioGift") : t("cert.kindSoldOne")} />
                     <Row k={t("cert.validTo")} v={new Date(`${s.expires}T12:00:00`).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "long", year: "numeric" })} />
                     <Row k={t("cert.from")} v={x.from || "—"} />
                     <Row k={t("cert.note")} v={x.note || "—"} />
                     <div className="flex justify-between pt-1.5">
                       <button type="button" onClick={() => setDel(true)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="h-3.5 w-3.5" />{t("docs.delete")}</button>
-                      <button type="button" onClick={() => setEdit({ expires: s.expires, from: x.from, note: x.note })} className="text-xs font-medium text-accent hover:underline">{t("common.edit")}</button>
+                      <button type="button" onClick={() => setEdit({ expires: s.expires, from: x.from, note: x.note, gift: x.gift })} className="text-xs font-medium text-accent hover:underline">{t("common.edit")}</button>
                     </div>
                   </dl>
                 )}
@@ -221,12 +238,31 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
   );
 }
 
+/** Sold to a client or given by the studio. */
+function KindSwitch({ gift, onChange }: { gift: boolean; onChange: (gift: boolean) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-1.5">
+      <span className="block text-xs text-muted-foreground">{t("cert.kind")}</span>
+      <div className="grid grid-cols-2 gap-1 rounded-[12px] border p-1">
+        {[false, true].map((g) => (
+          <button key={String(g)} type="button" onClick={() => onChange(g)}
+            className={cn("flex items-center justify-center gap-1.5 rounded-[9px] px-2 py-2 text-sm", gift === g ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
+            {g ? <Gift className="h-3.5 w-3.5" /> : <Wallet className="h-3.5 w-3.5" />}{g ? t("cert.studioGift") : t("cert.kindSoldOne")}
+          </button>
+        ))}
+      </div>
+      {gift && <p className="text-[11px] text-muted-foreground">{t("cert.giftHint")}</p>}
+    </div>
+  );
+}
+
 const Row = ({ k, v }: { k: string; v: string }) => <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className="truncate text-right">{v}</dd></div>;
 
 /** Issue a certificate: who it's for, the amount, how long it's valid, from whom and a wish. */
-export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId, defaultAmount, defaultFrom, defaultNote }: {
+export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId, defaultAmount, defaultFrom, defaultNote, defaultGift }: {
   open: boolean; onOpenChange: (o: boolean) => void; onIssued?: (id: number) => void; clientId?: number;
-  defaultAmount?: number; defaultFrom?: string; defaultNote?: string;
+  defaultAmount?: number; defaultFrom?: string; defaultNote?: string; defaultGift?: boolean;
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -239,7 +275,15 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId,
   const [expires, setExpires] = useState("");
   const [from, setFrom] = useState("");
   const [note, setNote] = useState("");
+  const [gift, setGift] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { data: me } = useMembership();
+  const studio = me?.org.name ?? "";
+  const pickGift = (g: boolean) => {
+    setGift(g);
+    if (g && !from.trim()) setFrom(studio);
+    if (!g && from === studio) setFrom("");
+  };
   const nextNo = useMemo(() => {
     const max = Math.max(0, ...(certs.data ?? []).map((c) => Number((c.certificate_number ?? "").replace(/[^\d]/g, "")) || 0));
     return `GC-${String(max + 1).padStart(4, "0")}`;
@@ -247,7 +291,7 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId,
 
   useEffect(() => {
     if (!open) return;
-    setWho(clientId ?? null); setAmount(defaultAmount ? String(defaultAmount) : ""); setFrom(defaultFrom ?? ""); setNote(defaultNote ?? "");
+    setWho(clientId ?? null); setAmount(defaultAmount ? String(defaultAmount) : ""); setFrom(defaultFrom ?? ""); setNote(defaultNote ?? ""); setGift(!!defaultGift);
     setExpires(new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10));
     supabase.from("clients").select("id, name, phone").order("name").then(({ data }) => setClients((data ?? []) as typeof clients));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -260,7 +304,7 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId,
     const { data, error } = await supabase.from("client_certificates").insert({ client_id: who, certificate_number: nextNo, amount: n } as never).select("id").single();
     if (error) { setBusy(false); toast.error(error.message); return; }
     const id = (data as { id: number }).id;
-    await save.mutateAsync({ key: "certificates", value: { [String(id)]: { expires, from: from.trim() || undefined, note: note.trim() || undefined } } }).catch(() => undefined);
+    await save.mutateAsync({ key: "certificates", value: { [String(id)]: { expires, from: from.trim() || undefined, note: note.trim() || undefined, gift: gift || undefined } } }).catch(() => undefined);
     qc.invalidateQueries({ queryKey: ["certificates"] });
     setBusy(false);
     toast.success(t("cert.issued", { n: nextNo }));
@@ -277,6 +321,7 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId,
           <DialogDescription>№ {nextNo}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
+          <KindSwitch gift={gift} onChange={pickGift} />
           <label className="block space-y-1.5"><span className="text-xs text-muted-foreground">{t("cert.forWhom")}</span>
             <Popover open={pick} onOpenChange={setPick}>
               <PopoverTrigger asChild>

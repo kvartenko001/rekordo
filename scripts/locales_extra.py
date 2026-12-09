@@ -1310,3 +1310,17 @@ EXTRA.update(_pl("inv.countDiffs", ("{{count}} расхождение","{{count}
 EXTRA.update(_pl("inv.restocked", ("Принят {{count}} товар","Принято {{count}} товара","Принято {{count}} товаров"), ("{{count}} Artikel eingelagert","{{count}} Artikel eingelagert"), ("{{count}} item put on the shelf","{{count}} items put on the shelf"), ("Прийнято {{count}} товар","Прийнято {{count}} товари","Прийнято {{count}} товарів")))
 EXTRA.update(_pl("inv.checkedN", ("{{count}} позиция","{{count}} позиции","{{count}} позиций"), ("{{count}} Artikel","{{count}} Artikel"), ("{{count}} item","{{count}} items"), ("{{count}} позиція","{{count}} позиції","{{count}} позицій")))
 EXTRA.update({"sf.checkField": ("Проверьте поле","Feld prüfen","Check this field","Перевірте поле")})
+EXTRA.update({
+"cert.gifted": ("Подарено на","Verschenkt","Gifted","Подаровано на"),
+"cert.fromStudio": ("от студии","vom Studio","by the studio","від студії"),
+"cert.studioGift": ("Подарок от студии","Geschenk vom Studio","Gift from the studio","Подарунок від студії"),
+"cert.kind": ("Тип","Art","Type","Тип"),
+"cert.kindSoldOne": ("Продан","Verkauft","Sold","Продано"),
+"cert.kindAll": ("Все","Alle","All","Усі"),
+"cert.kindSold": ("Проданные","Verkaufte","Sold","Продані"),
+"cert.kindGift": ("Подарки студии","Geschenke","Studio gifts","Подарунки студії"),
+"cert.giftHint": ("Студия дарит его сама — в «Продано» не входит, считается в «Подарено».","Das Studio verschenkt ihn — zählt nicht als Verkauf, sondern unter „Verschenkt“.","The studio gives it away — not counted as sold, counted under Gifted.","Студія дарує його сама — у «Продано» не входить, рахується в «Подаровано»."),
+"rep.certGifted": ("Подарено студией за {{year}}","Vom Studio verschenkt {{year}}","Gifted by the studio in {{year}}","Подаровано студією за {{year}}"),
+"rep.certGiftedSub": ("ещё подарено на {{amount}}","dazu verschenkt {{amount}}","plus {{amount}} gifted","ще подаровано на {{amount}}"),
+})
+EXTRA.update({"cert.giftShort": ("Подарок","Geschenk","Gift","Подарунок")})
