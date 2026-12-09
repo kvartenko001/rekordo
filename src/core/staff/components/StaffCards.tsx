@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { absentOn, useAbsences, ymd } from "@/modules/payroll/lib/absence";
+import { KIND_TONE, KindIcon, spanText } from "@/modules/payroll/components/AbsenceBadge";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -47,6 +49,9 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
     },
   });
 
+  const todayKey = ymd(new Date());
+  const absQ = useAbsences(todayKey, todayKey);
+  const outToday = absentOn(absQ.data?.rows, todayKey);
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
 
@@ -78,7 +83,8 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
           const history = last6.map((x) => payroll.pay(p, x.y, x.m).total);
           const maxH = Math.max(1, ...history);
           const shiftToday = (payroll.data?.shifts ?? []).find((s) => s.staff_id === p.id && s.shift_date === today);
-          const onShift = !!shiftToday && shiftToday.start_time.slice(0, 5) <= hhmm && hhmm <= shiftToday.end_time.slice(0, 5);
+          const away = outToday.get(p.id);
+          const onShift = !away && !!shiftToday && shiftToday.start_time.slice(0, 5) <= hhmm && hhmm <= shiftToday.end_time.slice(0, 5);
           const next = (upcoming.data ?? []).find((j) => jobTeam(j).includes(p.id));
           const digits = (p.phone ?? "").replace(/[^\d]/g, "");
           const initials = p.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -98,7 +104,7 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
                     <AvatarFallback className="text-sm font-semibold">{initials}</AvatarFallback>
                   </Avatar>
                   <span title={onShift ? t("staffList.onShift") : t("staffList.offShift")}
-                    className={cn("absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card", onShift ? "bg-accent" : "bg-muted-foreground/40")} />
+                    className={cn("absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card", onShift ? "bg-accent" : away ? "bg-rose-500" : "bg-muted-foreground/40")} />
                 </div>
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-lg font-extrabold leading-tight">
@@ -138,7 +144,12 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
                 {skills.length > 2 && <span className="rounded-full border px-2.5 py-1 text-[11.5px] text-muted-foreground">+{skills.length - 2}</span>}
               </div>
 
-              {onShift || next ? (
+              {away ? (
+                <div className={cn("flex items-center gap-2.5 rounded-[14px] border px-3.5 py-3 text-xs", KIND_TONE[away.kind])} title={away.reason ?? undefined}>
+                  <KindIcon kind={away.kind} className="h-4 w-4" />
+                  <span className="font-semibold">{t(`abs.kind.${away.kind}`)}</span><span>· {spanText(away)}</span>
+                </div>
+              ) : onShift || next ? (
                 <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[14px] border border-accent/45 bg-gradient-to-r from-[#17200b] to-transparent px-3.5 py-3">
                   <i className="grid h-8 w-8 place-items-center rounded-[10px] bg-accent text-accent-foreground">
                     {next ? <CarFront className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}

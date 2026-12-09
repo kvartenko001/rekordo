@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { absentOn, useAbsences, ymd } from "@/modules/payroll/lib/absence";
+import { KIND_TONE, KindIcon } from "@/modules/payroll/components/AbsenceBadge";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -167,6 +169,8 @@ function Timeline({ data, openBooking }: WidgetProps) {
   const staff = useStaffList();
   const list = live(data.todayBookings);
   const ids = Array.from(new Set(list.flatMap(teamOf)));
+  const todayKey = ymd(new Date());
+  const out = absentOn(useAbsences(todayKey, todayKey).data?.rows, todayKey);
   const lanes = [...ids.map((id) => ({ id, name: staff.data?.find((s) => s.id === id)?.name ?? "?", items: list.filter((b) => teamOf(b).includes(id)) })),
     ...(list.some((b) => !teamOf(b).length) ? [{ id: 0, name: t("cal.unassigned"), items: list.filter((b) => !teamOf(b).length) }] : [])];
   // Hours shown: opening hours, widened to fit every booking of the day.
@@ -208,7 +212,8 @@ function Timeline({ data, openBooking }: WidgetProps) {
                 <div key={l.id} className="flex min-h-[52px] flex-1 items-stretch border-t border-border/60 first:border-t-0" style={{ flexGrow: rows.length }}>
                   <div className="flex w-28 shrink-0 items-center gap-2 pr-2">
                     <Initials name={l.name} />
-                    <span className="min-w-0"><span className="block truncate text-xs font-medium">{l.name.split(" ")[0]}</span><span className="block text-[10px] text-muted-foreground">{t("cal.cars", { count: l.items.length })}</span></span>
+                    <span className="min-w-0"><span className={cn("block truncate text-xs font-medium", out.has(l.id) && "text-rose-500 line-through")}>{l.name.split(" ")[0]}</span>
+                      <span className={cn("block text-[10px]", out.has(l.id) ? "text-rose-500" : "text-muted-foreground")}>{out.has(l.id) ? t(`abs.kind.${out.get(l.id)!.kind}`) : t("cal.cars", { count: l.items.length })}</span></span>
                   </div>
                   <div className="relative flex flex-1 flex-col gap-1 py-1.5">
                     {rows.map((row, ri) => (
@@ -376,10 +381,23 @@ function Methods({ data, size }: WidgetProps) {
 function OnShift({ data, size }: WidgetProps) {
   const { t } = useTranslation();
   const staff = useStaffList();
-  const people = data.shifts.map((s) => ({ ...s, name: staff.data?.find((x) => x.id === s.staff_id)?.name ?? "?" }));
+  const todayKey = ymd(new Date());
+  const abs = useAbsences(todayKey, todayKey);
+  const out = absentOn(abs.data?.rows, todayKey);
+  // people who reported sick or are off today don't count as on shift, even if their shift is in the schedule
+  const people = data.shifts.filter((s) => !out.has(Number(s.staff_id))).map((s) => ({ ...s, name: staff.data?.find((x) => x.id === s.staff_id)?.name ?? "?" }));
   return (
     <div className="flex h-full flex-col">
       <Head icon={Users} title={t("dash.w.onShift")} to="/work-shifts" right={`${people.length}/${staff.data?.length ?? 0}`} />
+      {out.size > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {[...out.values()].map((a) => (
+            <span key={a.id} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]", KIND_TONE[a.kind])} title={a.reason ?? undefined}>
+              <KindIcon kind={a.kind} className="h-3 w-3" />{a.staff?.name} · {t(`abs.kind.${a.kind}`)}
+            </span>
+          ))}
+        </div>
+      )}
       {people.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">{t("dash.nobodyOnShift")}</p>
         : size === "s" ? (
           <div className="mt-3 flex -space-x-2">{people.slice(0, 5).map((p) => <span key={p.staff_id} className="ring-2 ring-card rounded-full"><Initials name={p.name} on /></span>)}</div>

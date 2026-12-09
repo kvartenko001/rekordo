@@ -1029,3 +1029,28 @@ EXTRA.update(_pl("abs.hasJobs", ("На эти дни у вас {{count}} зап�
 EXTRA.update(_pl("abs.applyAll", ("Применить подсказку ({{count}})","Применить подсказки ({{count}})","Применить подсказки ({{count}})"), ("Vorschlag übernehmen ({{count}})","Vorschläge übernehmen ({{count}})"), ("Apply suggestion ({{count}})","Apply suggestions ({{count}})"), ("Застосувати підказку ({{count}})","Застосувати підказки ({{count}})","Застосувати підказки ({{count}})")))
 EXTRA.update(_pl("abs.applied", ("Готово: {{count}} запись перераспределена","Готово: {{count}} записи перераспределены","Готово: {{count}} записей перераспределено"), ("Erledigt: {{count}} Termin neu verteilt","Erledigt: {{count}} Termine neu verteilt"), ("Done: {{count}} booking reassigned","Done: {{count}} bookings reassigned"), ("Готово: {{count}} запис перерозподілено","Готово: {{count}} записи перерозподілено","Готово: {{count}} записів перерозподілено")))
 EXTRA.update(_pl("abs.why.experienced", ("Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раз.","Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раза.","Ассистент: передать {{name}} — свободен и уже делал эту услугу {{count}} раз."), ("Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht.","Assistent: an {{name}} übergeben – frei und hat diese Leistung schon {{count}}-mal gemacht."), ("Assistant: hand it to {{name}} — free and has done this service {{count}} time.","Assistant: hand it to {{name}} — free and has done this service {{count}} times."), ("Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} раз.","Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} рази.","Асистент: передати {{name}} — вільний і вже робив цю послугу {{count}} разів.")))
+
+# ---------- shifts screen ----------
+EXTRA.update({
+"sh.add": ("Добавить смену","Schicht hinzufügen","Add shift","Додати зміну"),
+"sh.addShort": ("Смена","Schicht","Shift","Зміна"),
+"sh.remove": ("Удалить смену","Schicht löschen","Delete shift","Видалити зміну"),
+"sh.removed": ("Смена удалена","Schicht gelöscht","Shift deleted","Зміну видалено"),
+"sh.people": ("Кто работает","Wer arbeitet","Who works","Хто працює"),
+"sh.noShift": ("Нет смены","Keine Schicht","No shift","Немає зміни"),
+"sh.hours": ("{{h}} ч","{{h}} Std.","{{h}} h","{{h}} год"),
+"sh.weekHours": ("Часов","Stunden","Hours","Годин"),
+"sh.clash": ("В этот день не выйдет: {{names}}. Смену всё равно можно поставить, но в графике она будет зачёркнута.","An diesem Tag fehlt: {{names}}. Die Schicht kann trotzdem eingetragen werden, wird aber durchgestrichen angezeigt.","Out on that day: {{names}}. You can still add the shift, but it will show as crossed out.","У цей день не вийде: {{names}}. Зміну все одно можна поставити, але в графіку вона буде закреслена."),
+"sh.k.workingNow": ("На смене сейчас","Gerade im Dienst","On shift now","На зміні зараз"),
+"sh.k.worked": ("Отработали","Gearbeitet","Worked","Відпрацювали"),
+"sh.k.scheduled": ("По графику","Laut Plan","Scheduled","За графіком"),
+"sh.k.out": ("Не выйдут","Fallen aus","Out","Не вийдуть"),
+"sh.k.late": ("Не отметились","Nicht eingecheckt","Not checked in","Не відмітилися"),
+"sh.st.working": ("На смене с {{time}}","Im Dienst seit {{time}}","On shift since {{time}}","На зміні з {{time}}"),
+"sh.st.done": ("Отработал","Erledigt","Done","Відпрацював"),
+"sh.st.late": ("Не отметился","Nicht eingecheckt","Not checked in","Не відмітився"),
+"sh.st.planned": ("По графику","Geplant","Scheduled","За графіком"),
+"sh.st.noMark": ("Без отметки","Ohne Check-in","No check-in","Без відмітки"),
+"sh.st.off": ("Выходной по графику","Frei laut Plan","Off","Вихідний за графіком"),
+})
+EXTRA.update(_pl("sh.added", ("Смена добавлена","Смены добавлены: {{count}}","Смены добавлены: {{count}}"), ("Schicht hinzugefügt","{{count}} Schichten hinzugefügt"), ("Shift added","{{count}} shifts added"), ("Зміну додано","Зміни додано: {{count}}","Зміни додано: {{count}}")))

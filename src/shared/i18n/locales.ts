@@ -1569,6 +1569,36 @@ const ru = {
     "applied_few": "Готово: {{count}} записи перераспределены",
     "applied_many": "Готово: {{count}} записей перераспределено",
     "applied_other": "Готово: {{count}} записи перераспределены"
+  },
+  "sh": {
+    "add": "Добавить смену",
+    "addShort": "Смена",
+    "remove": "Удалить смену",
+    "removed": "Смена удалена",
+    "people": "Кто работает",
+    "noShift": "Нет смены",
+    "hours": "{{h}} ч",
+    "weekHours": "Часов",
+    "clash": "В этот день не выйдет: {{names}}. Смену всё равно можно поставить, но в графике она будет зачёркнута.",
+    "k": {
+      "workingNow": "На смене сейчас",
+      "worked": "Отработали",
+      "scheduled": "По графику",
+      "out": "Не выйдут",
+      "late": "Не отметились"
+    },
+    "st": {
+      "working": "На смене с {{time}}",
+      "done": "Отработал",
+      "late": "Не отметился",
+      "planned": "По графику",
+      "noMark": "Без отметки",
+      "off": "Выходной по графику"
+    },
+    "added_one": "Смена добавлена",
+    "added_few": "Смены добавлены: {{count}}",
+    "added_many": "Смены добавлены: {{count}}",
+    "added_other": "Смены добавлены: {{count}}"
   }
 };
 
@@ -3141,6 +3171,36 @@ const de = {
     "applied_few": "Erledigt: {{count}} Termine neu verteilt",
     "applied_many": "Erledigt: {{count}} Termine neu verteilt",
     "applied_other": "Erledigt: {{count}} Termine neu verteilt"
+  },
+  "sh": {
+    "add": "Schicht hinzufügen",
+    "addShort": "Schicht",
+    "remove": "Schicht löschen",
+    "removed": "Schicht gelöscht",
+    "people": "Wer arbeitet",
+    "noShift": "Keine Schicht",
+    "hours": "{{h}} Std.",
+    "weekHours": "Stunden",
+    "clash": "An diesem Tag fehlt: {{names}}. Die Schicht kann trotzdem eingetragen werden, wird aber durchgestrichen angezeigt.",
+    "k": {
+      "workingNow": "Gerade im Dienst",
+      "worked": "Gearbeitet",
+      "scheduled": "Laut Plan",
+      "out": "Fallen aus",
+      "late": "Nicht eingecheckt"
+    },
+    "st": {
+      "working": "Im Dienst seit {{time}}",
+      "done": "Erledigt",
+      "late": "Nicht eingecheckt",
+      "planned": "Geplant",
+      "noMark": "Ohne Check-in",
+      "off": "Frei laut Plan"
+    },
+    "added_one": "Schicht hinzugefügt",
+    "added_few": "{{count}} Schichten hinzugefügt",
+    "added_many": "{{count}} Schichten hinzugefügt",
+    "added_other": "{{count}} Schichten hinzugefügt"
   }
 };
 
@@ -4713,6 +4773,36 @@ const en = {
     "applied_few": "Done: {{count}} bookings reassigned",
     "applied_many": "Done: {{count}} bookings reassigned",
     "applied_other": "Done: {{count}} bookings reassigned"
+  },
+  "sh": {
+    "add": "Add shift",
+    "addShort": "Shift",
+    "remove": "Delete shift",
+    "removed": "Shift deleted",
+    "people": "Who works",
+    "noShift": "No shift",
+    "hours": "{{h}} h",
+    "weekHours": "Hours",
+    "clash": "Out on that day: {{names}}. You can still add the shift, but it will show as crossed out.",
+    "k": {
+      "workingNow": "On shift now",
+      "worked": "Worked",
+      "scheduled": "Scheduled",
+      "out": "Out",
+      "late": "Not checked in"
+    },
+    "st": {
+      "working": "On shift since {{time}}",
+      "done": "Done",
+      "late": "Not checked in",
+      "planned": "Scheduled",
+      "noMark": "No check-in",
+      "off": "Off"
+    },
+    "added_one": "Shift added",
+    "added_few": "{{count}} shifts added",
+    "added_many": "{{count}} shifts added",
+    "added_other": "{{count}} shifts added"
   }
 };
 
@@ -6285,6 +6375,36 @@ const uk = {
     "applied_few": "Готово: {{count}} записи перерозподілено",
     "applied_many": "Готово: {{count}} записів перерозподілено",
     "applied_other": "Готово: {{count}} записи перерозподілено"
+  },
+  "sh": {
+    "add": "Додати зміну",
+    "addShort": "Зміна",
+    "remove": "Видалити зміну",
+    "removed": "Зміну видалено",
+    "people": "Хто працює",
+    "noShift": "Немає зміни",
+    "hours": "{{h}} год",
+    "weekHours": "Годин",
+    "clash": "У цей день не вийде: {{names}}. Зміну все одно можна поставити, але в графіку вона буде закреслена.",
+    "k": {
+      "workingNow": "На зміні зараз",
+      "worked": "Відпрацювали",
+      "scheduled": "За графіком",
+      "out": "Не вийдуть",
+      "late": "Не відмітилися"
+    },
+    "st": {
+      "working": "На зміні з {{time}}",
+      "done": "Відпрацював",
+      "late": "Не відмітився",
+      "planned": "За графіком",
+      "noMark": "Без відмітки",
+      "off": "Вихідний за графіком"
+    },
+    "added_one": "Зміну додано",
+    "added_few": "Зміни додано: {{count}}",
+    "added_many": "Зміни додано: {{count}}",
+    "added_other": "Зміни додано: {{count}}"
   }
 };
 
