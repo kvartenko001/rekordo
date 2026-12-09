@@ -356,8 +356,12 @@ Deno.serve(async (req) => {
     const API_KEY = Deno.env.get("AI_API_KEY");
     // An Anthropic key (sk-ant-…) talks to Claude directly; anything else to an OpenAI-compatible endpoint (OpenRouter by default).
     const CLAUDE = (API_KEY ?? "").startsWith("sk-ant-") || Deno.env.get("AI_PROVIDER") === "anthropic";
-    const API_URL = Deno.env.get("AI_API_URL") ?? (CLAUDE ? "https://api.anthropic.com/v1/messages" : "https://openrouter.ai/api/v1/chat/completions");
-    const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : "google/gemini-2.5-flash");
+    // A Google AI Studio key (AIza…) talks to Gemini directly; its free tier is enough to try the assistant.
+    const GOOGLE = !CLAUDE && ((API_KEY ?? "").startsWith("AIza") || Deno.env.get("AI_PROVIDER") === "google");
+    const API_URL = Deno.env.get("AI_API_URL") ?? (CLAUDE ? "https://api.anthropic.com/v1/messages"
+      : GOOGLE ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions");
+    const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : GOOGLE ? "gemini-3.5-flash" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
     if (!messages.length) return json({ error: "No messages" }, 400);
 

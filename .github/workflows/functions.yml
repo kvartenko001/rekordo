@@ -2,6 +2,7 @@
 # One-time setup in GitHub → Settings → Secrets and variables → Actions → New repository secret:
 #   SUPABASE_ACCESS_TOKEN  – supabase.com → Account → Access Tokens → Generate new token
 #   AI_API_KEY             – the model's key: an Anthropic key (sk-ant-…, console.anthropic.com → API keys) runs Claude Haiku 5.5;
+#                            a free Google AI Studio key (AIza…, aistudio.google.com → Get API key) runs Gemini 3.5 Flash on Google's free tier;
 #                            an OpenRouter key (openrouter.ai → Keys) runs Gemini 2.5 Flash. Optional AI_MODEL secret overrides the model.
 # Without these secrets the job explains what is missing and stops; the site deploy is not affected.
 name: Deploy Supabase functions
