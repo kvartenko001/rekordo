@@ -16,7 +16,8 @@ import { useSaveOrgSection } from "@/shared/api/orgSettings";
 import { cn } from "@/shared/lib/utils";
 import { formatMoney, currentLocaleTag } from "@/shared/lib/money";
 import { CountUp } from "@/shared/ui/count-up";
-import { CERT_PILL, GiftCert, certState, useCertExtras, useCertificates, type CertExtra, type CertRow } from "@/modules/loyalty/lib/loyalty";
+import { CERT_PILL, GiftCert, certState, certUses, useCertExtras, useCertificates, type CertExtra } from "@/modules/loyalty/lib/loyalty";
+import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 
 const FILTERS = ["all", "active", "partly", "redeemed", "expired"] as const;
 
@@ -114,6 +115,8 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
   const [spend, setSpend] = useState("");
   const [edit, setEdit] = useState<CertExtra | null>(null);
   const [del, setDel] = useState(false);
+  const [visit, setVisit] = useState<number | null>(null);
+  const uses = c ? certUses(c, x) : [];
   useEffect(() => { setSpend(""); setEdit(null); }, [id]);
 
   const put = (value: CertExtra, ok: string) => c && save.mutate({ key: "certificates", value: { [String(c.id)]: value } }, {
@@ -123,7 +126,7 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
     if (!c || !s) return;
     const n = Math.min(s.balance, Math.max(0, Number(spend.replace(",", ".")) || 0));
     if (!n) return;
-    put({ ...x, balance: Math.round((s.balance - n) * 100) / 100, used: [...(x.used ?? []), { at: new Date().toISOString(), amount: n }] }, t("cert.spent", { amount: formatMoney(n, undefined, 0) }));
+    put({ ...x, used: [...(x.used ?? []), { at: new Date().toISOString(), amount: n }] }, t("cert.spent", { amount: formatMoney(n, undefined, 0) }));
     setSpend("");
   };
   const remove = async () => {
@@ -192,16 +195,18 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
             </div>
             <section>
               <h4 className="mb-2 text-sm font-semibold">{t("cert.history")}</h4>
-              {(x.used ?? []).length === 0 ? <p className="rounded-[14px] border border-dashed p-4 text-center text-sm text-muted-foreground">{t("cert.notUsed")}</p> : (
+              {uses.length === 0 ? <p className="rounded-[14px] border border-dashed p-4 text-center text-sm text-muted-foreground">{t("cert.notUsed")}</p> : (
                 <div className="grid gap-1.5">
-                  {[...(x.used ?? [])].reverse().map((u, i) => (
-                    <div key={i} className="flex items-center justify-between rounded-[12px] border bg-card px-3.5 py-2.5 text-sm">
-                      <span>{new Date(u.at).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short", year: "numeric" })}{u.note ? ` · ${u.note}` : ""}</span>
+                  {[...uses].reverse().map((u, i) => (
+                    <button key={i} type="button" disabled={!u.appointment_id} onClick={() => setVisit(u.appointment_id ?? null)}
+                      className="flex items-center justify-between rounded-[12px] border bg-card px-3.5 py-2.5 text-left text-sm enabled:hover:border-foreground/35">
+                      <span>{new Date(u.at).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short", year: "numeric" })}{u.note ? ` · ${u.note}` : ""}{!u.appointment_id ? ` · ${t("cert.byHand")}` : ""}</span>
                       <b className="font-mono">−{formatMoney(u.amount, undefined, 0)}</b>
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}
+              <BookingSheet open={visit != null} appointmentId={visit} onOpenChange={(o) => !o && setVisit(null)} onSaved={() => qc.invalidateQueries({ queryKey: ["certificates"] })} />
             </section>
             <AlertDialog open={del} onOpenChange={setDel}>
               <AlertDialogContent>
@@ -251,7 +256,7 @@ export function IssueCertificateDialog({ open, onOpenChange, onIssued, clientId 
     const { data, error } = await supabase.from("client_certificates").insert({ client_id: who, certificate_number: nextNo, amount: n } as never).select("id").single();
     if (error) { setBusy(false); toast.error(error.message); return; }
     const id = (data as { id: number }).id;
-    await save.mutateAsync({ key: "certificates", value: { [String(id)]: { balance: n, expires, from: from.trim() || undefined, note: note.trim() || undefined } } }).catch(() => undefined);
+    await save.mutateAsync({ key: "certificates", value: { [String(id)]: { expires, from: from.trim() || undefined, note: note.trim() || undefined } } }).catch(() => undefined);
     qc.invalidateQueries({ queryKey: ["certificates"] });
     setBusy(false);
     toast.success(t("cert.issued", { n: nextNo }));

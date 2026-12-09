@@ -476,3 +476,12 @@ EXTRA.update({
 EXTRA.update({
 "cl.lastShort": ("Был","Zuletzt","Last","Був"),
 })
+EXTRA.update({
+"bk.certPickClient": ("Сначала выберите клиента — покажу его сертификаты","Erst Kunde wählen – dann zeige ich seine Gutscheine","Pick the client first to see their certificates","Спершу оберіть клієнта"),
+"bk.certNone": ("У клиента нет действующих сертификатов","Keine gültigen Gutscheine","No valid certificates for this client","У клієнта немає дійсних сертифікатів"),
+"bk.certLeft": ("после оплаты останется {{left}}","danach bleiben {{left}}","{{left}} left after this","після оплати залишиться {{left}}"),
+"bk.certShort": ("не хватает {{extra}} — доплата другим способом","es fehlen {{extra}} – Rest anders zahlen","{{extra}} short — pay the rest another way","бракує {{extra}} — доплата іншим способом"),
+"bk.certEnterPrice": ("укажите цену, чтобы посчитать остаток","Preis eingeben, um den Rest zu sehen","enter the price to see what's left","вкажіть ціну"),
+"bk.certWillTake": ("Когда сохраните, с сертификата № {{n}} спишется {{amount}}","Beim Speichern werden {{amount}} vom Gutschein Nr. {{n}} abgebucht","On save, {{amount}} comes off certificate № {{n}}","Під час збереження з сертифіката № {{n}} спишеться {{amount}}"),
+"bk.certOwnerOnly": ("Запись сохранена, но списать с сертификата может только владелец","Gespeichert, aber nur der Inhaber kann Gutscheine abbuchen","Saved, but only the owner can take money off a certificate","Збережено, але списати з сертифіката може лише власник"),
+})

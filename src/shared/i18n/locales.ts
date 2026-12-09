@@ -535,7 +535,14 @@ const ru = {
     "openCar": "Открыть карточку машины",
     "openStaff": "Открыть карточку сотрудника",
     "odometer": "Пробег при приёмке",
-    "contactTeam": "Связаться:"
+    "contactTeam": "Связаться:",
+    "certPickClient": "Сначала выберите клиента — покажу его сертификаты",
+    "certNone": "У клиента нет действующих сертификатов",
+    "certLeft": "после оплаты останется {{left}}",
+    "certShort": "не хватает {{extra}} — доплата другим способом",
+    "certEnterPrice": "укажите цену, чтобы посчитать остаток",
+    "certWillTake": "Когда сохраните, с сертификата № {{n}} спишется {{amount}}",
+    "certOwnerOnly": "Запись сохранена, но списать с сертификата может только владелец"
   },
   "dash": {
     "morning": "Доброе утро",
@@ -1473,7 +1480,14 @@ const de = {
     "openCar": "Fahrzeugkarte öffnen",
     "openStaff": "Mitarbeiterkarte öffnen",
     "odometer": "Kilometerstand bei Annahme",
-    "contactTeam": "Kontakt:"
+    "contactTeam": "Kontakt:",
+    "certPickClient": "Erst Kunde wählen – dann zeige ich seine Gutscheine",
+    "certNone": "Keine gültigen Gutscheine",
+    "certLeft": "danach bleiben {{left}}",
+    "certShort": "es fehlen {{extra}} – Rest anders zahlen",
+    "certEnterPrice": "Preis eingeben, um den Rest zu sehen",
+    "certWillTake": "Beim Speichern werden {{amount}} vom Gutschein Nr. {{n}} abgebucht",
+    "certOwnerOnly": "Gespeichert, aber nur der Inhaber kann Gutscheine abbuchen"
   },
   "dash": {
     "morning": "Guten Morgen",
@@ -2411,7 +2425,14 @@ const en = {
     "openCar": "Open car card",
     "openStaff": "Open staff card",
     "odometer": "Odometer at check-in",
-    "contactTeam": "Contact:"
+    "contactTeam": "Contact:",
+    "certPickClient": "Pick the client first to see their certificates",
+    "certNone": "No valid certificates for this client",
+    "certLeft": "{{left}} left after this",
+    "certShort": "{{extra}} short — pay the rest another way",
+    "certEnterPrice": "enter the price to see what's left",
+    "certWillTake": "On save, {{amount}} comes off certificate № {{n}}",
+    "certOwnerOnly": "Saved, but only the owner can take money off a certificate"
   },
   "dash": {
     "morning": "Good morning",
@@ -3349,7 +3370,14 @@ const uk = {
     "openCar": "Відкрити картку авто",
     "openStaff": "Відкрити картку співробітника",
     "odometer": "Пробіг при прийманні",
-    "contactTeam": "Зв'язатися:"
+    "contactTeam": "Зв'язатися:",
+    "certPickClient": "Спершу оберіть клієнта",
+    "certNone": "У клієнта немає дійсних сертифікатів",
+    "certLeft": "після оплати залишиться {{left}}",
+    "certShort": "бракує {{extra}} — доплата іншим способом",
+    "certEnterPrice": "вкажіть ціну",
+    "certWillTake": "Під час збереження з сертифіката № {{n}} спишеться {{amount}}",
+    "certOwnerOnly": "Збережено, але списати з сертифіката може лише власник"
   },
   "dash": {
     "morning": "Доброго ранку",

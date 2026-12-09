@@ -1,7 +1,9 @@
+import { certState, certUses, useCertExtras, useCertificates } from "@/modules/loyalty/lib/loyalty";
+import { IssueCertificateDialog } from "@/modules/loyalty/pages/CertificatesPage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Plus, Trash2, ChevronDown, Camera, X, Clock, CalendarDays, Car as CarIcon, User, Wrench, CreditCard, Phone, MessageCircle, MessageSquare, ExternalLink } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, Trash2, ChevronDown, Camera, X, Clock, CalendarDays, Car as CarIcon, User, Wrench, CreditCard, Phone, MessageCircle, MessageSquare, ExternalLink, Gift } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/shared/api/supabase/client";
 import { orgFilePath } from "@/shared/api/org";
@@ -93,6 +95,8 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
   const [notes, setNotes] = useState("");
   const [odometer, setOdometer] = useState("");
   const [custom, setCustom] = useState<Record<string, unknown>>({});
+  const [certId, setCertId] = useState<number | null>(null);
+  const [issueCert, setIssueCert] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [discount, setDiscount] = useState<{ pct: number; card: string | null }>({ pct: 0, card: null });
@@ -111,6 +115,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
       setTeam(defaults?.staffId ? [defaults.staffId] : []);
       setStatus("scheduled"); setReadiness("not_started"); setPrice(""); setMethod("none"); setProtection("none");
       setNotes(""); setPhotos([]); setDiscount({ pct: 0, card: null }); setOdometer(""); setCustom({});
+      setCertId(null);
       if (defaults?.clientId) loadDiscount(defaults.clientId);
       return;
     }
@@ -126,7 +131,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
       setPrice(a.estimated_cost != null ? String(a.estimated_cost) : a.price != null ? String(a.price) : "");
       setMethod(a.payment_method ?? "none"); setProtection(a.car_protection ?? "none");
       setNotes(a.special_instructions ?? ""); setPhotos(a.service_photos ?? []);
-      setCustom(a.custom_fields ?? {}); setOdometer(a.custom_fields?.odometer != null ? String(a.custom_fields.odometer) : "");
+      setCustom(a.custom_fields ?? {}); setCertId(a.custom_fields?.certificate_id ?? null); setOdometer(a.custom_fields?.odometer != null ? String(a.custom_fields.odometer) : "");
       setMore(!!(a.special_instructions || (a.service_photos ?? []).length || (a.car_protection && a.car_protection !== "none")));
       loadTeam(a.id).then(setTeam).catch(() => setTeam(a.staff_id ? [a.staff_id] : []));
       if (a.client_id) loadDiscount(a.client_id);
@@ -147,6 +152,23 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
   const cars = vehicles.filter((v) => v.owner_id === clientId);
   const car = vehicles.find((v) => v.id === vehicleId);
   const service = services.find((s) => s.id === serviceId);
+
+  // Paying by gift certificate: the client's certificates, what is left on each and after this job.
+  const certs = useCertificates(clientId ?? -1);
+  const certExtras = useCertExtras();
+  const certOptions = (certs.data ?? []).map((c) => {
+    const x = certExtras[String(c.id)] ?? {};
+    const st = certState(c, x);
+    // On an existing booking, what it already took from the certificate counts as still there.
+    const mine = certUses(c, x).filter((u) => appointmentId != null && u.appointment_id === appointmentId).reduce((a, u) => a + Number(u.amount || 0), 0);
+    const available = Math.round((st.balance + mine) * 100) / 100;
+    return { c, x, st, available };
+  }).filter((o) => o.available > 0 && o.st.status !== "expired");
+  useEffect(() => {
+    if (method === "gift" && !certId && certOptions.length === 1) setCertId(certOptions[0].c.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [method, certOptions.length]);
+  const chosenCert = certOptions.find((o) => o.c.id === certId) ?? null;
 
   // From a client card with one car, that car is picked too; with several, the person picks.
   useEffect(() => {
@@ -230,7 +252,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         payment_method: method === "none" ? null : method,
         car_protection: protection, special_instructions: notes.trim() || null,
         service_photos: allPhotos,
-        custom_fields: { ...custom, odometer: odoNum },
+        custom_fields: { ...custom, odometer: odoNum, certificate_id: method === "gift" ? certId : null },
       };
       let id = appointmentId ?? null;
       if (editing) {
@@ -249,12 +271,20 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
         if (odoNum > cur) await supabase.from("vehicles").update({ mileage: odoNum } as never).eq("id", vehicleId);
       }
 
-      // A finished, paid job records its payment once (updated if the amount changes).
-      if (status === "completed" && method !== "none" && priceNum > 0) {
-        const { data: existing } = await supabase.from("payments").select("id").eq("appointment_id", id!).maybeSingle();
-        if (existing) await supabase.from("payments").update({ amount: priceNum, payment_method: method } as never).eq("id", (existing as { id: number }).id);
-        else await supabase.from("payments").insert({ appointment_id: id, amount: priceNum, payment_method: method, payment_date: new Date().toISOString() } as never);
+      // Paid by certificate: take this job off the certificate once (re-saving replaces the earlier amount).
+      let payAmount = priceNum;
+      if (status === "completed" && method === "gift" && chosenCert && priceNum > 0) {
+        const take = Math.min(priceNum, chosenCert.available);
+        // The payment (method gift, certificate named on the booking) is what lowers the balance.
+        payAmount = take;
       }
+      // A finished, paid job records its payment once (updated if the amount changes).
+      if (status === "completed" && method !== "none" && payAmount > 0) {
+        const { data: existing } = await supabase.from("payments").select("id").eq("appointment_id", id!).maybeSingle();
+        if (existing) await supabase.from("payments").update({ amount: payAmount, payment_method: method } as never).eq("id", (existing as { id: number }).id);
+        else await supabase.from("payments").insert({ appointment_id: id, amount: payAmount, payment_method: method, payment_date: new Date().toISOString() } as never);
+      }
+      qc.invalidateQueries({ queryKey: ["certificates"] });
       toast.success(editing ? t("bk.saved") : t("bk.created"));
       onSaved();
       onOpenChange(false);
@@ -474,8 +504,47 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
             <div className="flex flex-wrap gap-1.5">
               {METHODS.map((m) => <Chip key={m} small on={method === m} onClick={() => setMethod(m)}>{m === "none" ? t("bk.notPaid") : t(`payments.method.${m}`)}</Chip>)}
             </div>
+            {method === "gift" && (
+              !clientId ? <p className="text-xs text-muted-foreground">{t("bk.certPickClient")}</p>
+              : certOptions.length === 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-dashed px-3.5 py-3 text-sm">
+                  <span className="text-muted-foreground">{certs.isLoading ? t("common.loading") : t("bk.certNone")}</span>
+                  <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setIssueCert(true)}><Plus className="h-3.5 w-3.5" />{t("cert.issue")}</Button>
+                </div>
+              ) : (
+                <div className="grid gap-1.5">
+                  {certOptions.map((o) => {
+                    const on = o.c.id === certId;
+                    const covers = Math.min(priceNum, o.available);
+                    const left = Math.round((o.available - covers) * 100) / 100;
+                    const extra = Math.round((priceNum - covers) * 100) / 100;
+                    return (
+                      <button key={o.c.id} type="button" onClick={() => setCertId(on ? null : o.c.id)}
+                        className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[12px] border px-3.5 py-2.5 text-left transition-colors",
+                          on ? "border-accent bg-accent/10" : "hover:border-foreground/40")}>
+                        <span className={cn("grid h-8 w-8 place-items-center rounded-[9px]", on ? "bg-accent text-accent-foreground" : "bg-muted")}><Gift className="h-4 w-4" /></span>
+                        <span className="min-w-0">
+                          <b className="block font-mono text-sm">№ {o.c.certificate_number ?? o.c.id}</b>
+                          <small className="block text-xs text-muted-foreground">
+                            {priceNum > 0
+                              ? extra > 0 ? t("bk.certShort", { extra: formatMoney(extra, undefined, 0) }) : t("bk.certLeft", { left: formatMoney(left, undefined, 0) })
+                              : t("bk.certEnterPrice")}
+                          </small>
+                        </span>
+                        <span className="text-right">
+                          <b className="block font-mono text-sm text-accent">{formatMoney(o.available, undefined, 0)}</b>
+                          {priceNum > 0 && <small className="block font-mono text-[11px] text-muted-foreground">→ {formatMoney(left, undefined, 0)}</small>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            )}
             {status === "completed" && method !== "none" && priceNum > 0 && (
-              <p className="text-xs text-muted-foreground">{t("bk.willRecord", { amount: formatMoney(priceNum) })}</p>
+              <p className="text-xs text-muted-foreground">{method === "gift" && chosenCert
+                ? t("bk.certWillTake", { amount: formatMoney(Math.min(priceNum, chosenCert.available)), n: chosenCert.c.certificate_number ?? chosenCert.c.id })
+                : t("bk.willRecord", { amount: formatMoney(priceNum) })}</p>
             )}
           </Block>
 
@@ -534,6 +603,7 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
             <Button onClick={save} disabled={!ready || saving}>{saving ? t("bk.saving") : editing ? t("bk.save") : t("bk.create")}</Button>
           </div>
         </div>
+        <IssueCertificateDialog open={issueCert} onOpenChange={setIssueCert} clientId={clientId ?? undefined} onIssued={(id) => setCertId(id)} />
       </SheetContent>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>

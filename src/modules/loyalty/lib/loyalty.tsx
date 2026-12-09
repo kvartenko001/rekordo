@@ -40,9 +40,12 @@ export function LoyaltyPass({ type, member, discount, since, visits, compact, cl
 export interface CertRow {
   id: number; client_id: number | null; certificate_number: string | null; amount: number | null; appointments: number | null; created_at: string;
   clients?: { id: number; name: string; phone: string | null } | null;
+  /** Visits paid by this certificate, from the payments (method gift / certificate). */
+  paid?: CertUse[];
 }
+export interface CertUse { at: string; amount: number; appointment_id?: number | null; note?: string }
 /** What the certificate table has no columns for yet lives in organizations.settings.certificates. */
-export interface CertExtra { balance?: number; expires?: string; from?: string; note?: string; used?: { at: string; amount: number; appointment_id?: number | null; note?: string }[] }
+export interface CertExtra { balance?: number; expires?: string; from?: string; note?: string; used?: CertUse[] }
 
 export function useCertExtras() {
   return useOrgSection<Record<string, CertExtra>>("certificates", {}).data;
@@ -52,19 +55,45 @@ export function useCertificates(clientId?: number) {
   return useQuery({
     queryKey: ["certificates", clientId ?? "all"],
     queryFn: async () => {
-      let q = supabase.from("client_certificates").select("*, clients(id, name, phone)").order("created_at", { ascending: false });
+      let q = supabase.from("client_certificates").select("*, clients(id, name, phone)").order("created_at", { ascending: true });
       if (clientId) q = q.eq("client_id", clientId);
-      const { data, error } = await q;
+      let p = supabase.from("payments")
+        .select("amount, payment_method, payment_date, appointment_id, appointments!inner(id, client_id, service_type, start_time, custom_fields)")
+        .in("payment_method", ["gift", "certificate", "gift_certificate"]).order("payment_date", { ascending: true });
+      if (clientId) p = p.eq("appointments.client_id", clientId);
+      const [{ data, error }, pays] = await Promise.all([q, p]);
       if (error) throw error;
-      return (data ?? []) as unknown as CertRow[];
+      const certs = (data ?? []) as unknown as CertRow[];
+      // Each payment by certificate goes to the certificate named on the booking,
+      // otherwise to the client's oldest certificate that still has money on it.
+      const left = new Map(certs.map((c) => [c.id, Number(c.amount ?? 0)]));
+      for (const c of certs) c.paid = [];
+      for (const r of (pays.data ?? []) as any[]) {
+        const a = r.appointments; if (!a) continue;
+        const amount = Number(r.amount ?? 0); if (!amount) continue;
+        const named = certs.find((c) => c.id === Number(a.custom_fields?.certificate_id));
+        const own = certs.filter((c) => c.client_id === a.client_id && new Date(c.created_at) <= new Date(r.payment_date ?? a.start_time ?? Date.now()));
+        const target = named ?? own.find((c) => (left.get(c.id) ?? 0) > 0) ?? own[own.length - 1];
+        if (!target) continue;
+        target.paid!.push({ at: r.payment_date ?? a.start_time, amount, appointment_id: a.id, note: a.service_type ?? undefined });
+        left.set(target.id, (left.get(target.id) ?? 0) - amount);
+      }
+      return certs.reverse();
     },
   });
 }
 
+/** Everything spent from a certificate: payments by certificate plus spending entered by hand, each booking once. */
+export function certUses(c: CertRow, x: CertExtra | undefined): CertUse[] {
+  const manual = x?.used ?? [];
+  const fromPayments = (c.paid ?? []).filter((p) => !manual.some((m) => m.appointment_id != null && m.appointment_id === p.appointment_id));
+  return [...fromPayments, ...manual].sort((a, b) => a.at.localeCompare(b.at));
+}
+
 export function certState(c: CertRow, x: CertExtra | undefined) {
   const amount = Number(c.amount ?? 0);
-  const used = (x?.used ?? []).reduce((a, u) => a + Number(u.amount || 0), 0);
-  const balance = x?.balance != null ? Number(x.balance) : Math.max(0, amount - used);
+  const used = certUses(c, x).reduce((a, u) => a + Number(u.amount || 0), 0);
+  const balance = Math.max(0, Math.round((amount - used) * 100) / 100);
   const expires = x?.expires ?? new Date(new Date(c.created_at).getTime() + 365 * 864e5).toISOString().slice(0, 10);
   const expired = new Date(`${expires}T23:59:59`).getTime() < Date.now();
   const status: "active" | "partly" | "redeemed" | "expired" = balance <= 0 ? "redeemed" : expired ? "expired" : balance < amount ? "partly" : "active";
