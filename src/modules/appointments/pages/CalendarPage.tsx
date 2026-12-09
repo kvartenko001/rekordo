@@ -31,6 +31,14 @@ const CLOSED = ["canceled", "cancelled", "no_show"];
 /** 24-hour clock in the interface language. */
 const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "");
 const HOUR = 56; // px per hour in the time grids
+/** "13:00–16:30", or "13:00 → Wed 13:00" when the job runs into another day. */
+const span = (b: { start_time: string | null; end_time: string | null }) => {
+  if (!b.start_time) return "";
+  const s = new Date(b.start_time), e = b.end_time ? new Date(b.end_time) : null;
+  if (!e) return hm(b.start_time);
+  return s.toDateString() === e.toDateString() ? `${hm(b.start_time)}–${hm(b.end_time)}`
+    : `${hm(b.start_time)} → ${e.toLocaleDateString(currentLocaleTag(), { weekday: "short", day: "numeric" })} ${hm(b.end_time)}`;
+};
 const VIEW_KEY = "rk.calendarView";
 
 /** Bookings that overlap share the width of the column, side by side. */
@@ -237,7 +245,7 @@ function HourRail({ hours }: { hours: { lo: number; hi: number } }) {
   );
 }
 
-function Block({ b, top, height, left, width, onClick }: { b: Booking; top: number; height: number; left: string; width: string; onClick: () => void }) {
+function Block({ b, top, height, left, width, onClick, team, wide }: { b: Booking; top: number; height: number; left: string; width: string; onClick: () => void; team?: string[]; wide?: boolean }) {
   const { t } = useTranslation();
   const st = bookingState(b);
   const tone = st.key === "work" ? "border-l-accent bg-accent/10" : st.key === "ready" ? "border-l-accent bg-accent/25"
@@ -246,9 +254,14 @@ function Block({ b, top, height, left, width, onClick }: { b: Booking; top: numb
   return (
     <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }}
       className={cn("absolute flex flex-col items-stretch justify-start rounded-lg border border-l-[3px] px-2 py-1 text-left overflow-hidden shadow-sm hover:shadow-md hover:z-10 transition-shadow", tone)}
-      style={{ top, height: Math.max(height, 26), left, width }}>
-      <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">{hm(b.start_time)}–{hm(b.end_time)}
-        {st.key === "work" && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />}
+      style={{ top, height: Math.max(height, 26), left, width, zIndex: wide ? 5 : undefined }}>
+      <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground"><span className="truncate">{span(b)}</span>
+        {team && team.length > 1 && (
+          <span className="ml-auto flex shrink-0 -space-x-1.5">
+            {team.map((n) => <span key={n} title={n} className="grid h-5 w-5 place-items-center rounded-full border border-background bg-muted font-sans text-[9px] font-semibold text-foreground">{n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</span>)}
+          </span>
+        )}
+        {st.key === "work" && <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-accent animate-pulse", !(team && team.length > 1) && "ml-auto")} />}
       </div>
       <div className="text-[13px] font-semibold leading-tight truncate">{b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : b.clients?.name}</div>
       {height > 52 && <div className="text-[11px] text-muted-foreground truncate">{b.services?.name ?? b.service_type}</div>}
@@ -361,7 +374,15 @@ function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffNam
 }) {
   const { t } = useTranslation();
   const busy = new Set(items.flatMap(teamOf));
-  const people = lanes.filter((p) => busy.has(p.id));
+  // People who share a car sit next to each other, so the job can be drawn once across their columns.
+  const people: { id: number; name: string }[] = [];
+  for (const p of lanes.filter((x) => busy.has(x.id))) {
+    if (!people.some((x) => x.id === p.id)) people.push(p);
+    for (const b of items) {
+      const tm = teamOf(b);
+      if (tm.length > 1 && tm.includes(p.id)) for (const q of lanes) if (tm.includes(q.id) && !people.some((x) => x.id === q.id)) people.push(q);
+    }
+  }
   const cols: { id: number | null; name: string; list: Booking[] }[] = [
     ...people.map((p) => ({ id: p.id, name: p.name, list: items.filter((a) => teamOf(a).includes(p.id)) })),
     ...(items.some((a) => !teamOf(a).length) || !people.length ? [{ id: null, name: t("cal.unassigned"), list: items.filter((a) => !teamOf(a).length) }] : []),
@@ -382,21 +403,37 @@ function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffNam
         </div>
         <div className="flex max-h-[72vh] overflow-auto">
           <HourRail hours={hours} />
-          {cols.map((c) => {
-            const geo = layoutDay(c.list.filter((a) => a.start_time));
+          {(() => {
+            const geos = cols.map((c) => layoutDay(c.list.filter((a) => a.start_time)));
+            // For a shared job: the columns it covers, if they are side by side and it has them to itself.
+            const merged = new Map<number, { first: number; n: number }>();
+            for (const b of items) {
+              const idx = cols.map((c, i) => (c.id != null && teamOf(b).includes(c.id) ? i : -1)).filter((i) => i >= 0);
+              if (idx.length < 2 || idx[idx.length - 1] - idx[0] !== idx.length - 1) continue;
+              if (idx.every((i) => (geos[i].get(b.id)?.cols ?? 1) === 1)) merged.set(b.id, { first: idx[0], n: idx.length });
+            }
+            return cols.map((c, ci) => {
+            const geo = geos[ci];
             return (
               <div key={c.id ?? "none"} className="relative flex-1 min-w-[150px] border-l cursor-copy"
                 style={{ height: (hours.hi - hours.lo) * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px ${HOUR}px)` }}
                 onClick={(e) => create({ date: day, time: slotTime(e, hours.lo), staffId: c.id })}>
                 {c.list.map((b) => {
+                  const m = merged.get(b.id);
+                  if (m && m.first !== ci) return null;
                   const g = blockGeom(b, day, hours.lo, hours.hi), l = geo.get(b.id) ?? { col: 0, cols: 1 };
-                  return <Block key={b.id} b={b} top={g.top} height={g.height} onClick={() => open(b.id)}
-                    left={`calc(${(l.col / l.cols) * 100}% + 4px)`} width={`calc(${100 / l.cols}% - 8px)`} />;
+                  const names = teamOf(b).map(staffName);
+                  return m
+                    ? <Block key={b.id} b={b} top={g.top} height={g.height} onClick={() => open(b.id)} team={names} wide
+                        left="4px" width={`calc(${m.n * 100}% + ${m.n - 1}px - 8px)`} />
+                    : <Block key={b.id} b={b} top={g.top} height={g.height} onClick={() => open(b.id)} team={names}
+                        left={`calc(${(l.col / l.cols) * 100}% + 4px)`} width={`calc(${100 / l.cols}% - 8px)`} />;
                 })}
                 <NowLine day={day} hours={hours} now={now} />
               </div>
             );
-          })}
+          });
+          })()}
         </div>
       </Card>
     </>
