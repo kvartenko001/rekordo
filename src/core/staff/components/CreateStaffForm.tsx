@@ -92,7 +92,7 @@ const availableSkills = [
   "Headlight Restoration"
 ];
 
-const userRoles = ["Owner", "Manager", "Staff"];
+const userRoles = ["owner", "manager", "staff"];
 
 export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFormProps) {
   const { t } = useTranslation();
@@ -165,7 +165,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
         name: data.name,
         email: data.email || null,
         phone: data.phone,
-        role: data.role as any,
+        role: (data.role || "staff").toLowerCase() as any,
         id_number: data.id_number,
         job_position: data.job_position,
         skills: selectedSkills.length > 0 ? selectedSkills : null,
@@ -296,7 +296,7 @@ export function CreateStaffForm({ open, onOpenChange, onSuccess }: CreateStaffFo
                       <SelectContent>
                         {userRoles.map((role) => (
                           <SelectItem key={role} value={role}>
-                            {t(`role.${role.toLowerCase()}`, { defaultValue: role })}
+                            {t(`role.${role}`, { defaultValue: role })}
                           </SelectItem>
                         ))}
                       </SelectContent>

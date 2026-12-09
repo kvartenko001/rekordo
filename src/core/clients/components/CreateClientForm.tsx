@@ -165,7 +165,10 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit, (errs) => {
+        const first = Object.entries(errs)[0];
+        toast({ title: t("sf.checkField"), description: first ? String((first[1] as { message?: string })?.message ?? first[0]) : undefined, variant: "destructive" });
+      })} className="space-y-6">
         {/* Basic Information */}
         <Card>
           <CardHeader>

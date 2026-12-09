@@ -10,7 +10,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent } from "@/shared/ui/card";
-import { Clock, Car, Crown, Timer, Wallet } from "lucide-react";
+import { Clock, Car, Crown, Pencil, Timer, Wallet } from "lucide-react";
+import { EditStaffDialog } from "@/core/staff/components/EditStaffDialog";
+import { Button } from "@/shared/ui/button";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { cn } from "@/shared/lib/utils";
@@ -78,6 +80,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<any | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const uniqueCarCount = useMemo(() => {
     const ids = new Set<number>();
@@ -233,6 +236,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                 </p>
               </div>
               <InviteAccessButton staffId={staff.id} defaultEmail={staff.email} />
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" />{t("common.edit")}</Button>
               <DeleteRecord kind="staff" id={staff.id} name={staff.name} onDeleted={() => { onOpenChange(false); onStaffUpdated?.(); }} />
             </div>
           </DialogTitle>
@@ -350,6 +354,10 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
           onOpenChange={(o) => !o && setEditingAppointment(null)}
           onSaved={() => { setEditingAppointment(null); fetchAppointments(); }}
         />
+        {editOpen && (
+          <EditStaffDialog staff={staff as never} open={editOpen} onOpenChange={setEditOpen}
+            onSuccess={() => { setEditOpen(false); onStaffUpdated?.(); }} />
+        )}
       </DialogContent>
     </Dialog>
   );

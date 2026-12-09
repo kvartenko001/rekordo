@@ -831,7 +831,8 @@ const ru = {
     "save": "Сохранить",
     "saving": "Сохраняем…",
     "saved": "Сохранено",
-    "birthday": "День рождения"
+    "birthday": "День рождения",
+    "checkField": "Проверьте поле"
   },
   "pos": {
     "Detailer": "Детейлер",
@@ -2768,7 +2769,8 @@ const de = {
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Gespeichert",
-    "birthday": "Geburtstag"
+    "birthday": "Geburtstag",
+    "checkField": "Feld prüfen"
   },
   "pos": {
     "Detailer": "Detailer",
@@ -4705,7 +4707,8 @@ const en = {
     "save": "Save",
     "saving": "Saving…",
     "saved": "Saved",
-    "birthday": "Birthday"
+    "birthday": "Birthday",
+    "checkField": "Check this field"
   },
   "pos": {
     "Detailer": "Detailer",
@@ -6642,7 +6645,8 @@ const uk = {
     "save": "Зберегти",
     "saving": "Зберігаємо…",
     "saved": "Збережено",
-    "birthday": "День народження"
+    "birthday": "День народження",
+    "checkField": "Перевірте поле"
   },
   "pos": {
     "Detailer": "Детейлер",

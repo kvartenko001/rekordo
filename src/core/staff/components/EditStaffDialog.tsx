@@ -47,14 +47,12 @@ import { StaffPhotoUpload } from "@/core/staff/components/StaffPhotoUpload";
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email").optional().or(z.literal("")),
-  phone: z.string().min(1, "Phone is required"),
-  role: z.string().min(1, "Role is required"),
+  phone: z.string().optional(),
+  role: z.string().optional(),
   id_number: z.string().optional().default(""),
   staff_code: z.string().regex(/^\d{1,6}$/, "Digits only").optional().or(z.literal("")),
-  job_position: z.string().min(1, "Job position is required"),
-  date_of_employment: z.date({
-    required_error: "Employment date is required",
-  }),
+  job_position: z.string().optional(),
+  date_of_employment: z.date().optional(),
   date_of_birth: z.string().optional(),
   address: z.string().optional(),
   ambitions: z.string().optional(),
@@ -119,7 +117,7 @@ const availableSkills = [
   "Headlight Restoration"
 ];
 
-const userRoles = ["Owner", "Manager", "Staff"];
+const userRoles = ["owner", "manager", "staff"];
 
 export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditStaffDialogProps) {
   const { t } = useTranslation();
@@ -167,7 +165,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         name: staff.name || "",
         email: staff.email || "",
         phone: staff.phone || "",
-        role: staff.role || "",
+        role: (staff.role || "").toLowerCase(),
         id_number: staff.id_number || "",
         staff_code: staff.staff_code || "",
         job_position: staff.job_position || "",
@@ -229,13 +227,13 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         .update({
           name: data.name,
           email: data.email || null,
-          phone: data.phone,
-          role: data.role as any,
+          phone: data.phone?.trim() || null,
+          role: (data.role || staff.role || "staff").toLowerCase() as never,
           id_number: data.id_number,
           staff_code: data.staff_code ? data.staff_code.padStart(4, "0") : undefined,
-          job_position: data.job_position,
+          job_position: data.job_position?.trim() || null,
           skills: selectedSkills.length > 0 ? selectedSkills : null,
-          date_of_employment: data.date_of_employment.toISOString().split('T')[0],
+          date_of_employment: data.date_of_employment ? format(data.date_of_employment, "yyyy-MM-dd") : null,
           date_of_birth: data.date_of_birth || null,
           address: data.address || null,
           personality_traits_positive: positiveTraits.length > 0 ? positiveTraits : null,
@@ -282,7 +280,10 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit, (errs) => {
+            const first = Object.entries(errs)[0];
+            toast({ title: t("sf.checkField"), description: first ? `${first[0]}: ${String((first[1] as { message?: string })?.message ?? "")}` : undefined, variant: "destructive" });
+          })} className="space-y-6">
             {/* Profile Photo Upload */}
             <div className="flex justify-center py-4">
               <StaffPhotoUpload
@@ -349,7 +350,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {jobPositions.map((position) => (
+                        {(field.value && !jobPositions.includes(field.value) ? [field.value, ...jobPositions] : jobPositions).map((position) => (
                           <SelectItem key={position} value={position}>
                             {t(`pos.${position}`, { defaultValue: position })}
                           </SelectItem>
@@ -376,7 +377,7 @@ export function EditStaffDialog({ staff, open, onOpenChange, onSuccess }: EditSt
                       <SelectContent>
                         {userRoles.map((role) => (
                           <SelectItem key={role} value={role}>
-                            {t(`role.${role.toLowerCase()}`, { defaultValue: role })}
+                            {t(`role.${role}`, { defaultValue: role })}
                           </SelectItem>
                         ))}
                       </SelectContent>
