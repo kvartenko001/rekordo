@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -62,6 +63,16 @@ export default function CalendarPage() {
   const [cursor, setCursor] = useState(() => startOfDay(new Date()));
   const [selected, setSelected] = useState(() => startOfDay(new Date()));
   const [onlyMine, setOnlyMine] = useState(false);
+  // Links from other screens: ?date=YYYY-MM-DD opens that day.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const d = params.get("date");
+    if (!d) return;
+    const day = startOfDay(new Date(`${d}T12:00:00`));
+    if (!isNaN(day.getTime())) { setCursor(day); setSelected(day); setViewState("day"); }
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
   const [sheet, setSheet] = useState<{ id?: number | null; defaults?: BookingDefaults } | null>(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(i); }, []);

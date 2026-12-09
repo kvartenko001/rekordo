@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -89,32 +90,38 @@ function RevenueToday({ data, size }: WidgetProps) {
 function DayLoad({ data, size }: WidgetProps) {
   const { t } = useTranslation();
   const list = live(data.todayBookings);
-  const dow = String(((data.today.getDay() + 6) % 7) + 1);
-  const open = data.hours?.hours?.[dow];
-  const openH = open ? (Number(open[1].slice(0, 2)) + Number(open[1].slice(3)) / 60) - (Number(open[0].slice(0, 2)) + Number(open[0].slice(3)) / 60) : 10;
-  const cap = Math.max(1, openH * (data.hours?.capacity ?? 2));
-  const tomorrow = data.today.getTime() + 864e5;
-  const booked = sum(list.map((b) => {
-    const s = Math.max(new Date(b.start_time!).getTime(), data.today.getTime());
-    const e = Math.min(b.end_time ? new Date(b.end_time).getTime() : s + 3600e3, tomorrow);
-    return Math.max(0, e - s) / 36e5;
-  }));
-  const done = list.filter((b) => ["done", "ready"].includes(bookingState(b).key)).length;
-  const working = list.filter((b) => bookingState(b).key === "work").length;
+  const st = list.map((b) => bookingState(b).key);
+  const n = (k: string) => st.filter((x) => x === k).length;
+  const finished = n("done") + n("ready");
+  const bays = data.hours?.capacity ?? 0;
+  const busy = n("work");
+  const rows: [string, number, string][] = [
+    [t("dash.st.planned"), n("planned"), "bg-muted-foreground/40"],
+    [t("dash.st.work"), busy, "bg-accent/60"],
+    [t("dash.st.ready"), n("ready"), "bg-accent"],
+    [t("dash.st.done"), n("done"), "bg-muted"],
+  ];
   return (
     <div className="flex h-full flex-col">
       <Head icon={Gauge} title={t("dash.w.dayLoad")} to="/calendar" />
       <div className={cn("mt-2 flex items-center gap-4", size === "s" && "justify-center")}>
-        <Ring value={booked / cap} label={`${Math.round((booked / cap) * 100)}%`} sub={t("dash.booked")} />
+        <Ring value={list.length ? finished / list.length : 0} label={`${finished}/${list.length}`} sub={t("dash.finished")} />
         {size !== "s" && (
-          <div className="space-y-1.5 text-sm">
-            <p><b className="tabular-nums">{list.length}</b> <span className="text-muted-foreground">{t("dash.carsToday")}</span></p>
-            <p><b className="tabular-nums text-accent">{working}</b> <span className="text-muted-foreground">{t("cal.state.work").toLowerCase()}</span></p>
-            <p><b className="tabular-nums">{done}</b> <span className="text-muted-foreground">{t("dash.doneReady")}</span></p>
-            <p className="text-xs text-muted-foreground">{Math.round(booked * 10) / 10} / {Math.round(cap)} {t("dash.hours")}</p>
-          </div>
+          <ul className="min-w-0 flex-1 space-y-1 text-sm">
+            {rows.map(([label, v, dot]) => (
+              <li key={label} className="flex items-center gap-2"><i className={cn("h-2 w-2 rounded-full", dot)} /><span className="text-muted-foreground">{label}</span><b className="ml-auto tabular-nums">{v}</b></li>
+            ))}
+          </ul>
         )}
       </div>
+      {bays > 0 && (
+        <div className="mt-auto pt-2">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{t("dash.baysNow")}</span><span className="tabular-nums"><b className="text-foreground">{Math.min(busy, bays)}</b> / {bays}</span>
+          </div>
+          <div className="mt-1 flex gap-1">{Array.from({ length: bays }, (_, i) => <i key={i} className={cn("h-1.5 flex-1 rounded-full", i < busy ? "bg-accent" : "bg-muted")} />)}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -162,38 +169,74 @@ function Timeline({ data, openBooking }: WidgetProps) {
   const ids = Array.from(new Set(list.flatMap(teamOf)));
   const lanes = [...ids.map((id) => ({ id, name: staff.data?.find((s) => s.id === id)?.name ?? "?", items: list.filter((b) => teamOf(b).includes(id)) })),
     ...(list.some((b) => !teamOf(b).length) ? [{ id: 0, name: t("cal.unassigned"), items: list.filter((b) => !teamOf(b).length) }] : [])];
-  const lo = 7, hi = 20, span = (hi - lo) * 60;
-  const pos = (iso: string) => { const d = new Date(iso); return Math.max(0, Math.min(1, ((d.getHours() - lo) * 60 + d.getMinutes()) / span)); };
+  // Hours shown: opening hours, widened to fit every booking of the day.
+  const dow = String(((data.today.getDay() + 6) % 7) + 1);
+  const open = data.hours?.hours?.[dow];
+  const hourOf = (iso: string, end = false) => { const d = new Date(iso); return sameDay(d, data.today) ? d.getHours() + (end && d.getMinutes() ? 1 : 0) : end ? 24 : 0; };
+  let lo = open ? Number(open[0].slice(0, 2)) : 8, hi = open ? Math.ceil(Number(open[1].slice(0, 2)) + Number(open[1].slice(3)) / 60) : 19;
+  for (const b of list) { lo = Math.min(lo, hourOf(b.start_time!)); hi = Math.max(hi, b.end_time ? hourOf(b.end_time, true) : hourOf(b.start_time!) + 1); }
+  lo = Math.max(0, lo); hi = Math.min(24, Math.max(hi, lo + 4));
+  const span = (hi - lo) * 60;
+  const pos = (iso: string) => { const d = new Date(iso); const m = sameDay(d, data.today) ? (d.getHours() - lo) * 60 + d.getMinutes() : d < data.today ? 0 : span; return Math.max(0, Math.min(1, m / span)); };
   const now = new Date(), nowP = ((now.getHours() - lo) * 60 + now.getMinutes()) / span;
+  const step = hi - lo > 10 ? 2 : 1;
+  // Bookings that overlap within one person's lane go on separate rows.
+  const rowsOf = (items: DashBooking[]) => {
+    const rows: DashBooking[][] = [];
+    for (const b of [...items].sort((a, c) => a.start_time!.localeCompare(c.start_time!))) {
+      const r = rows.find((row) => new Date(row[row.length - 1].end_time ?? row[row.length - 1].start_time!).getTime() <= new Date(b.start_time!).getTime());
+      if (r) r.push(b); else rows.push([b]);
+    }
+    return rows;
+  };
   return (
     <div className="flex h-full flex-col">
-      <Head icon={CalendarDays} title={t("dash.w.timeline")} to="/calendar" />
-      <div className="mt-3 flex-1 overflow-y-auto">
-        <div className="relative pl-24">
-          <div className="flex justify-between text-[10px] font-mono text-muted-foreground mb-1">
-            {Array.from({ length: (hi - lo) / 2 + 1 }, (_, i) => <span key={i}>{String(lo + i * 2).padStart(2, "0")}</span>)}
+      <Head icon={CalendarDays} title={t("dash.w.timeline")} to="/calendar" right={t("cal.cars", { count: list.length })} />
+      {lanes.length === 0 ? <p className="m-auto text-sm text-muted-foreground">{t("dash.noCarsToday")}</p> : (
+        <div className="mt-3 flex min-h-0 flex-1 flex-col">
+          <div className="relative ml-28 h-4 font-mono text-[10px] text-muted-foreground">
+            {Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => {
+              const x = (i * step * 60) / span;
+              return <span key={i} className="absolute top-0 whitespace-nowrap" style={{ left: `${x * 100}%`, transform: `translateX(${x === 0 ? "0" : x >= 1 ? "-100%" : "-50%"})` }}>{String(lo + i * step).padStart(2, "0")}:00</span>;
+            })}
           </div>
-          {nowP > 0 && nowP < 1 && <div className="absolute top-5 bottom-0 w-0.5 bg-accent z-10 shadow-[0_0_8px_hsl(var(--accent))]" style={{ left: `calc(6rem + (100% - 6rem) * ${nowP})` }} />}
-          {lanes.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center -ml-24">{t("dash.noCarsToday")}</p>}
-          {lanes.map((l) => (
-            <div key={l.id} className="relative h-10 border-t border-border/60">
-              <span className="absolute -left-24 top-1/2 -translate-y-1/2 w-[5.5rem] truncate text-xs">{l.name}</span>
-              {l.items.map((b) => {
-                const s = pos(b.start_time!), e = b.end_time ? pos(b.end_time) : s + 60 / span;
-                const k = bookingState(b).key;
-                return (
-                  <button key={b.id} type="button" onClick={() => openBooking(b.id)}
-                    className={cn("absolute top-1 bottom-1 rounded-md px-2 text-left text-[11px] font-medium truncate border",
-                      k === "work" ? "bg-accent/25 border-accent" : k === "ready" ? "bg-accent text-accent-foreground border-accent" : k === "done" ? "bg-muted text-muted-foreground border-transparent" : "bg-card border-border")}
-                    style={{ left: `${s * 100}%`, width: `${Math.max(3, (e - s) * 100)}%` }}>
-                    {b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : b.clients?.name}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+            {nowP > 0 && nowP < 1 && <div className="pointer-events-none absolute bottom-0 top-0 z-10 w-0.5 bg-accent shadow-[0_0_8px_hsl(var(--accent))]" style={{ left: `calc(7rem + (100% - 7rem) * ${nowP})` }} />}
+            {lanes.map((l) => {
+              const rows = rowsOf(l.items);
+              return (
+                <div key={l.id} className="flex min-h-[52px] flex-1 items-stretch border-t border-border/60 first:border-t-0" style={{ flexGrow: rows.length }}>
+                  <div className="flex w-28 shrink-0 items-center gap-2 pr-2">
+                    <Initials name={l.name} />
+                    <span className="min-w-0"><span className="block truncate text-xs font-medium">{l.name.split(" ")[0]}</span><span className="block text-[10px] text-muted-foreground">{t("cal.cars", { count: l.items.length })}</span></span>
+                  </div>
+                  <div className="relative flex flex-1 flex-col gap-1 py-1.5">
+                    {rows.map((row, ri) => (
+                      <div key={ri} className="relative min-h-[36px] flex-1">
+                        {row.map((b) => {
+                          const sp = pos(b.start_time!), ep = b.end_time ? pos(b.end_time) : sp + 60 / span;
+                          const k = bookingState(b).key;
+                          const label = b.vehicles ? b.vehicles.model : b.clients?.name ?? "";
+                          return (
+                            <button key={b.id} type="button" onClick={() => openBooking(b.id)}
+                              title={`${hm(new Date(b.start_time!))}–${b.end_time ? hm(new Date(b.end_time)) : ""} · ${b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : ""} · ${b.services?.name ?? b.service_type ?? ""}`}
+                              className={cn("absolute inset-y-0 flex min-w-0 flex-col justify-center overflow-hidden rounded-lg border px-2 text-left leading-tight",
+                                k === "work" ? "border-accent bg-accent/20" : k === "ready" ? "border-accent bg-accent text-accent-foreground" : k === "done" ? "border-transparent bg-muted text-muted-foreground" : "border-border bg-card")}
+                              style={{ left: `${sp * 100}%`, width: `max(${Math.max(0, (ep - sp) * 100)}%, 26px)` }}>
+                              <span className="truncate text-[11px] font-semibold">{label}</span>
+                              <span className={cn("truncate font-mono text-[10px]", k === "ready" ? "text-accent-foreground/70" : "text-muted-foreground")}>{hm(new Date(b.start_time!))}{b.end_time ? `–${hm(new Date(b.end_time))}` : ""}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -202,22 +245,39 @@ function Week({ data, size }: WidgetProps) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const days = Array.from({ length: size === "l" ? 7 : 5 }, (_, i) => new Date(data.monday.getTime() + i * 864e5));
-  const counts = days.map((d) => live(data.weekBookings).filter((b) => sameDay(new Date(b.start_time!), d)));
-  const max = Math.max(1, ...counts.map((c) => c.length));
+  const per = days.map((d) => live(data.weekBookings).filter((b) => sameDay(new Date(b.start_time!), d)));
+  const bays = Math.max(1, data.hours?.capacity ?? 2);
+  const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   return (
     <div className="flex h-full flex-col">
-      <Head icon={CalendarDays} title={t("dash.w.week")} to="/calendar" right={t("cal.cars", { count: sum(counts.map((c) => c.length)) })} />
-      <div className="mt-3 grid flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+      <Head icon={CalendarDays} title={t("dash.w.week")} to="/calendar" right={t("cal.cars", { count: sum(per.map((c) => c.length)) })} />
+      <div className="mt-3 grid min-h-0 flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
         {days.map((d, i) => {
-          const isToday = sameDay(d, data.today);
+          const isToday = sameDay(d, data.today), past = d < data.today && !isToday;
+          const dow = String(((d.getDay() + 6) % 7) + 1);
+          const open = data.hours?.hours?.[dow];
+          const openH = open ? Number(open[1].slice(0, 2)) + Number(open[1].slice(3)) / 60 - Number(open[0].slice(0, 2)) - Number(open[0].slice(3)) / 60 : 10;
+          const hrs = sum(per[i].map((b) => Math.max(0.5, ((b.end_time ? new Date(b.end_time).getTime() : new Date(b.start_time!).getTime() + 36e5) - new Date(b.start_time!).getTime()) / 36e5)));
+          const load = Math.min(1, hrs / Math.max(1, openH * bays));
+          const money = sum(per[i].map((b) => Number(b.price ?? 0)));
           return (
-            <button key={i} type="button" onClick={() => nav("/calendar")}
-              className={cn("rounded-xl border p-1.5 flex flex-col items-center text-center hover:border-foreground/30", isToday && "border-accent bg-accent/10")}>
-              <span className="text-[10px] uppercase text-muted-foreground">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</span>
-              <span className={cn("text-lg font-bold leading-tight", isToday && "text-accent")}>{d.getDate()}</span>
-              <div className="mt-auto w-full h-8 flex items-end"><div className="w-full rounded-sm bg-accent/70" style={{ height: `${(counts[i].length / max) * 100}%`, minHeight: counts[i].length ? 4 : 0 }} /></div>
-              <span className="text-[11px] tabular-nums mt-1">{counts[i].length}</span>
-              {size === "l" && counts[i][0]?.vehicles && <span className="text-[10px] text-muted-foreground truncate w-full">{counts[i][0].vehicles!.model}</span>}
+            <button key={i} type="button" onClick={() => nav(`/calendar?date=${ymd(d)}`)}
+              className={cn("flex min-w-0 flex-col rounded-xl border p-2 text-left transition-colors hover:border-foreground/30", isToday && "border-accent bg-accent/10", past && "opacity-55")}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="text-[10px] uppercase text-muted-foreground">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</span>
+                <span className={cn("text-sm font-bold", isToday && "text-accent")}>{d.getDate()}</span>
+              </span>
+              <span className="mt-1.5 font-mono text-2xl font-semibold leading-none tabular-nums">{per[i].length}</span>
+              <span className="text-[10px] text-muted-foreground">{t("dash.carsShort")}</span>
+              {size === "l" && (
+                <span className="mt-1 space-y-0.5">{per[i].slice(0, 2).map((b) => <span key={b.id} className="block truncate text-[10px]">{b.vehicles?.model ?? b.clients?.name}</span>)}</span>
+              )}
+              <span className="mt-auto pt-1.5">
+                <span className="block truncate font-mono text-[10px] text-muted-foreground">{money ? money0(money) : "—"}</span>
+                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted" title={`${Math.round(load * 100)}%`}>
+                  <i className={cn("block h-full rounded-full", load > 0.85 ? "bg-amber-400" : "bg-accent")} style={{ width: `${load * 100}%` }} />
+                </span>
+              </span>
             </button>
           );
         })}
@@ -258,26 +318,56 @@ function Methods({ data, size }: WidgetProps) {
   const month = data.payments.filter((p) => { const d = new Date(p.payment_date); return d.getMonth() === data.today.getMonth() && d.getFullYear() === data.today.getFullYear(); });
   const by = Object.entries(month.reduce<Record<string, number>>((a, p) => { const k = (p.payment_method ?? "other").toLowerCase(); a[k] = (a[k] ?? 0) + Number(p.amount ?? 0); return a; }, {}))
     .sort((a, b) => b[1] - a[1]);
-  const total = Math.max(1, sum(by.map((x) => x[1])));
-  const shades = [1, 0.65, 0.42, 0.26, 0.16];
+  const total = sum(by.map((x) => x[1]));
+  const shades = [1, 0.62, 0.4, 0.24, 0.14];
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const id = requestAnimationFrame(() => setShown(true)); return () => cancelAnimationFrame(id); }, []);
+  const [hover, setHover] = useState<number | null>(null);
+  const big = size !== "s";
+  const R = 15.915, GAP = by.length > 1 ? 1.2 : 0;
   let acc = 0;
-  const stops = by.map(([, v], i) => { const s = acc; acc += v / total; return `hsl(var(--accent) / ${shades[Math.min(i, 4)]}) ${s * 360}deg ${acc * 360}deg`; }).join(", ");
+  const segs = by.map(([k, v], i) => { const pct = total ? (v / total) * 100 : 0; const s = { k, v, pct, start: acc }; acc += pct; return { ...s, i }; });
+  const focus = hover != null ? segs[hover] : segs[0];
   return (
     <div className="flex h-full flex-col">
-      <Head icon={PieChart} title={t("dash.w.methods")} to="/payments" />
-      <div className="mt-3 flex items-center gap-4">
-        <div className="relative h-[84px] w-[84px] shrink-0 rounded-full" style={{ background: by.length ? `conic-gradient(${stops})` : "hsl(var(--muted))" }}>
-          <div className="absolute inset-[14px] rounded-full bg-card grid place-items-center text-[11px] font-semibold">{by[0] ? `${Math.round((by[0][1] / total) * 100)}%` : "—"}</div>
-        </div>
-        {size !== "s" ? (
-          <ul className="space-y-1 text-xs min-w-0 flex-1">
-            {by.slice(0, 4).map(([k, v], i) => (
-              <li key={k} className="flex items-center gap-2"><i className="h-2 w-2 rounded-sm" style={{ background: `hsl(var(--accent) / ${shades[Math.min(i, 4)]})` }} />
-                <span className="truncate">{t(`payments.method.${k}`, { defaultValue: k })}</span><span className="ml-auto tabular-nums text-muted-foreground">{money0(v)}</span></li>
+      <Head icon={PieChart} title={t("dash.w.methods")} to="/payments" right={total ? money0(total) : null} />
+      <div className={cn("mt-2 flex min-h-0 flex-1 items-center", big ? "gap-5" : "justify-center")}>
+        <div className={cn("relative shrink-0", big ? "h-[124px] w-[124px]" : "h-[96px] w-[96px]")}>
+          <svg viewBox="0 0 42 42" className="h-full w-full -rotate-90">
+            <circle cx="21" cy="21" r={R} fill="none" stroke="hsl(var(--muted))" strokeWidth="5.5" />
+            {segs.map((sg) => (
+              <circle key={sg.k} cx="21" cy="21" r={R} fill="none" pathLength={100}
+                stroke={`hsl(var(--accent) / ${shades[Math.min(sg.i, 4)]})`} strokeWidth={hover === sg.i ? 7 : 5.5}
+                strokeDasharray={`${shown ? Math.max(0, sg.pct - GAP) : 0} ${100}`} strokeDashoffset={-sg.start}
+                onMouseEnter={() => setHover(sg.i)} onMouseLeave={() => setHover(null)}
+                style={{ transition: `stroke-dasharray 0.9s cubic-bezier(.2,.8,.2,1) ${sg.i * 0.15}s, stroke-width .2s`, cursor: "pointer" }} />
             ))}
-            {!by.length && <li className="text-muted-foreground">{t("dash.noPayments")}</li>}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+            {focus ? (
+              <div>
+                <div className={cn("font-mono font-semibold leading-none tabular-nums", big ? "text-xl" : "text-base")}>{Math.round(focus.pct)}%</div>
+                <div className="mt-1 max-w-[70px] truncate text-[10px] text-muted-foreground">{t(`payments.method.${focus.k}`, { defaultValue: focus.k })}</div>
+              </div>
+            ) : <span className="text-xs text-muted-foreground">—</span>}
+          </div>
+        </div>
+        {big && (
+          <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
+            {segs.slice(0, 5).map((sg) => (
+              <li key={sg.k} onMouseEnter={() => setHover(sg.i)} onMouseLeave={() => setHover(null)}
+                className={cn("rounded-lg px-2 py-1 transition-colors", hover === sg.i && "bg-muted/60")}>
+                <div className="flex items-center gap-2">
+                  <i className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: `hsl(var(--accent) / ${shades[Math.min(sg.i, 4)]})` }} />
+                  <span className="truncate">{t(`payments.method.${sg.k}`, { defaultValue: sg.k })}</span>
+                  <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground">{Math.round(sg.pct)}%</span>
+                  <span className="w-20 text-right font-mono text-xs tabular-nums">{money0(sg.v)}</span>
+                </div>
+              </li>
+            ))}
+            {!segs.length && <li className="text-muted-foreground">{t("dash.noPayments")}</li>}
           </ul>
-        ) : <p className="text-xs text-muted-foreground">{by[0] ? t(`payments.method.${by[0][0]}`, { defaultValue: by[0][0] }) : t("dash.noPayments")}</p>}
+        )}
       </div>
     </div>
   );
@@ -328,7 +418,7 @@ function LowStock({ data, size }: WidgetProps) {
             const min = Math.max(i.min_stock_level ?? 0, i.low_stock_at ?? 0) || 1;
             return (
               <li key={i.id} className="text-xs">
-                <div className="flex justify-between gap-2"><span className="truncate">{i.name}</span><span className="tabular-nums text-amber-500 whitespace-nowrap">{i.quantity ?? 0} {i.unit ?? ""}</span></div>
+                <div className="flex justify-between gap-2"><span className="truncate">{i.name}</span><span className="tabular-nums text-amber-500 whitespace-nowrap">{t("dash.leftOf", { n: i.quantity ?? 0, min, unit: i.unit ?? "" })}</span></div>
                 <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden"><div className="h-full bg-amber-500 rounded-full" style={{ width: `${Math.min(100, ((i.quantity ?? 0) / min) * 100)}%` }} /></div>
               </li>
             );

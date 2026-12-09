@@ -556,7 +556,7 @@ const ru = {
     },
     "w": {
       "revenueToday": "Выручка сегодня",
-      "dayLoad": "Загрузка дня",
+      "dayLoad": "Машины сегодня",
       "floor": "В студии сейчас",
       "timeline": "День по мастерам",
       "week": "Эта неделя",
@@ -564,7 +564,7 @@ const ru = {
       "methods": "Как платят",
       "onShift": "На смене",
       "unpaid": "Ждут оплаты",
-      "lowStock": "Заканчивается",
+      "lowStock": "Заканчиваются материалы",
       "birthdays": "Дни рождения",
       "clients": "Клиенты",
       "quick": "Быстрые действия",
@@ -611,7 +611,17 @@ const ru = {
     "today": "сегодня",
     "newThisMonth": "+{{count}} за месяц",
     "carsTotal": "{{count}} машин",
-    "noneThisWeek": "На этой неделе больше записей нет"
+    "noneThisWeek": "На этой неделе больше записей нет",
+    "st": {
+      "planned": "Ждут",
+      "work": "В работе",
+      "ready": "Готово к выдаче",
+      "done": "Выдано"
+    },
+    "finished": "готово",
+    "baysNow": "Посты заняты сейчас",
+    "carsShort": "машин",
+    "leftOf": "осталось {{n}} {{unit}} · мин. {{min}}"
   },
   "cars": {
     "add": "Добавить машину",
@@ -1397,7 +1407,7 @@ const de = {
     },
     "w": {
       "revenueToday": "Umsatz heute",
-      "dayLoad": "Auslastung heute",
+      "dayLoad": "Autos heute",
       "floor": "Jetzt im Studio",
       "timeline": "Tag nach Mitarbeitern",
       "week": "Diese Woche",
@@ -1405,7 +1415,7 @@ const de = {
       "methods": "Zahlungsarten",
       "onShift": "Im Dienst",
       "unpaid": "Offene Zahlungen",
-      "lowStock": "Wird knapp",
+      "lowStock": "Material wird knapp",
       "birthdays": "Geburtstage",
       "clients": "Kunden",
       "quick": "Schnellzugriff",
@@ -1452,7 +1462,17 @@ const de = {
     "today": "heute",
     "newThisMonth": "+{{count}} diesen Monat",
     "carsTotal": "{{count}} Autos",
-    "noneThisWeek": "Diese Woche keine weiteren Termine"
+    "noneThisWeek": "Diese Woche keine weiteren Termine",
+    "st": {
+      "planned": "Geplant",
+      "work": "In Arbeit",
+      "ready": "Abholbereit",
+      "done": "Übergeben"
+    },
+    "finished": "fertig",
+    "baysNow": "Plätze gerade belegt",
+    "carsShort": "Autos",
+    "leftOf": "noch {{n}} {{unit}} · min. {{min}}"
   },
   "cars": {
     "add": "Auto hinzufügen",
@@ -2238,7 +2258,7 @@ const en = {
     },
     "w": {
       "revenueToday": "Revenue today",
-      "dayLoad": "Today's load",
+      "dayLoad": "Cars today",
       "floor": "In the studio now",
       "timeline": "Today by person",
       "week": "This week",
@@ -2246,7 +2266,7 @@ const en = {
       "methods": "How clients pay",
       "onShift": "On shift",
       "unpaid": "Waiting for payment",
-      "lowStock": "Running low",
+      "lowStock": "Materials running low",
       "birthdays": "Birthdays",
       "clients": "Clients",
       "quick": "Quick actions",
@@ -2293,7 +2313,17 @@ const en = {
     "today": "today",
     "newThisMonth": "+{{count}} this month",
     "carsTotal": "{{count}} cars",
-    "noneThisWeek": "No more bookings this week"
+    "noneThisWeek": "No more bookings this week",
+    "st": {
+      "planned": "Waiting",
+      "work": "In work",
+      "ready": "Ready for pick-up",
+      "done": "Handed over"
+    },
+    "finished": "done",
+    "baysNow": "Bays in use now",
+    "carsShort": "cars",
+    "leftOf": "{{n}} {{unit}} left · min {{min}}"
   },
   "cars": {
     "add": "Add car",
@@ -3079,7 +3109,7 @@ const uk = {
     },
     "w": {
       "revenueToday": "Виторг сьогодні",
-      "dayLoad": "Завантаження дня",
+      "dayLoad": "Авто сьогодні",
       "floor": "У студії зараз",
       "timeline": "День за майстрами",
       "week": "Цей тиждень",
@@ -3087,7 +3117,7 @@ const uk = {
       "methods": "Як платять",
       "onShift": "На зміні",
       "unpaid": "Чекають оплати",
-      "lowStock": "Закінчується",
+      "lowStock": "Закінчуються матеріали",
       "birthdays": "Дні народження",
       "clients": "Клієнти",
       "quick": "Швидкі дії",
@@ -3134,7 +3164,17 @@ const uk = {
     "today": "сьогодні",
     "newThisMonth": "+{{count}} за місяць",
     "carsTotal": "{{count}} авто",
-    "noneThisWeek": "Цього тижня більше записів немає"
+    "noneThisWeek": "Цього тижня більше записів немає",
+    "st": {
+      "planned": "Чекають",
+      "work": "У роботі",
+      "ready": "Готово до видачі",
+      "done": "Видано"
+    },
+    "finished": "готово",
+    "baysNow": "Пости зайняті зараз",
+    "carsShort": "авто",
+    "leftOf": "лишилось {{n}} {{unit}} · мін. {{min}}"
   },
   "cars": {
     "add": "Додати авто",

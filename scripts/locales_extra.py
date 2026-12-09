@@ -97,7 +97,7 @@ EXTRA.update({
 "dash.size.m": ("M","M","M","M"),
 "dash.size.l": ("L","L","L","L"),
 "dash.w.revenueToday": ("Выручка сегодня","Umsatz heute","Revenue today","Виторг сьогодні"),
-"dash.w.dayLoad": ("Загрузка дня","Auslastung heute","Today's load","Завантаження дня"),
+"dash.w.dayLoad": ("Машины сегодня","Autos heute","Cars today","Авто сьогодні"),
 "dash.w.floor": ("В студии сейчас","Jetzt im Studio","In the studio now","У студії зараз"),
 "dash.w.timeline": ("День по мастерам","Tag nach Mitarbeitern","Today by person","День за майстрами"),
 "dash.w.week": ("Эта неделя","Diese Woche","This week","Цей тиждень"),
@@ -105,7 +105,7 @@ EXTRA.update({
 "dash.w.methods": ("Как платят","Zahlungsarten","How clients pay","Як платять"),
 "dash.w.onShift": ("На смене","Im Dienst","On shift","На зміні"),
 "dash.w.unpaid": ("Ждут оплаты","Offene Zahlungen","Waiting for payment","Чекають оплати"),
-"dash.w.lowStock": ("Заканчивается","Wird knapp","Running low","Закінчується"),
+"dash.w.lowStock": ("Заканчиваются материалы","Material wird knapp","Materials running low","Закінчуються матеріали"),
 "dash.w.birthdays": ("Дни рождения","Geburtstage","Birthdays","Дні народження"),
 "dash.w.clients": ("Клиенты","Kunden","Clients","Клієнти"),
 "dash.w.quick": ("Быстрые действия","Schnellzugriff","Quick actions","Швидкі дії"),
@@ -376,4 +376,15 @@ EXTRA.update({
 "vf.fillRequired": ("Заполните марку, модель и номер","Marke, Modell und Kennzeichen ausfüllen","Fill in brand, model and plate","Заповніть марку, модель і номер"),
 "vf.saved": ("Машина сохранена","Fahrzeug gespeichert","Car saved","Авто збережено"),
 "vf.created": ("Машина добавлена","Fahrzeug angelegt","Car added","Авто додано"),
+})
+
+EXTRA.update({
+"dash.st.planned": ("Ждут","Geplant","Waiting","Чекають"),
+"dash.st.work": ("В работе","In Arbeit","In work","У роботі"),
+"dash.st.ready": ("Готово к выдаче","Abholbereit","Ready for pick-up","Готово до видачі"),
+"dash.st.done": ("Выдано","Übergeben","Handed over","Видано"),
+"dash.finished": ("готово","fertig","done","готово"),
+"dash.baysNow": ("Посты заняты сейчас","Plätze gerade belegt","Bays in use now","Пости зайняті зараз"),
+"dash.carsShort": ("машин","Autos","cars","авто"),
+"dash.leftOf": ("осталось {{n}} {{unit}} · мин. {{min}}","noch {{n}} {{unit}} · min. {{min}}","{{n}} {{unit}} left · min {{min}}","лишилось {{n}} {{unit}} · мін. {{min}}"),
 })
