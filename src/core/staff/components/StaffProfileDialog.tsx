@@ -17,7 +17,7 @@ import { formatMoney, currentLocaleTag } from "@/shared/lib/money";
 import { supabase } from "@/shared/api/supabase/client";
 import { InviteAccessButton } from "@/core/staff/components/InviteAccessButton";
 import { StaffDocumentsSection } from "@/core/staff/components/StaffDocumentsSection";
-import { EditAppointmentDialog } from "@/modules/appointments/components/EditAppointmentDialog";
+import { BookingSheet } from "@/modules/appointments/components/BookingSheet";
 
 interface StaffMember {
   id: number;
@@ -335,17 +335,12 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
           </TabsContent>
         </Tabs>
 
-        {editingAppointment && (
-          <EditAppointmentDialog
-            appointment={editingAppointment}
-            open={!!editingAppointment}
-            onOpenChange={(o) => !o && setEditingAppointment(null)}
-            onSuccess={() => {
-              setEditingAppointment(null);
-              fetchAppointments();
-            }}
-          />
-        )}
+        <BookingSheet
+          open={!!editingAppointment}
+          appointmentId={editingAppointment?.id ?? null}
+          onOpenChange={(o) => !o && setEditingAppointment(null)}
+          onSaved={() => { setEditingAppointment(null); fetchAppointments(); }}
+        />
       </DialogContent>
     </Dialog>
   );

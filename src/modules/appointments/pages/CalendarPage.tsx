@@ -1,316 +1,168 @@
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import React, { useState, useEffect } from 'react';
-import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns';
-import { ChevronLeft, ChevronRight, Plus, Clock, User, Car, Wrench, Users, Check, X, Globe, Phone } from 'lucide-react';
-import { Switch } from '@/shared/ui/switch';
-import { useMembership, isManager } from '@/shared/api/organization';
-import { useStaffList } from '@/modules/appointments/components/TeamPicker';
-import { currentLocaleTag } from '@/shared/lib/money';
-import { Button } from '@/shared/ui/button';
-import { Card, CardContent } from '@/shared/ui/card';
-import { Badge } from '@/shared/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog';
-import { supabase } from '@/shared/api/supabase/client';
-import { toast } from 'sonner';
-import { CreateAppointmentForm } from '@/modules/appointments/components/CreateAppointmentForm';
-import { EditAppointmentDialog } from '@/modules/appointments/components/EditAppointmentDialog';
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  addDays, addMonths, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfDay, startOfMonth, startOfWeek,
+} from "date-fns";
+import { ChevronLeft, ChevronRight, Plus, Globe, Phone, Check, X, Users } from "lucide-react";
+import { supabase } from "@/shared/api/supabase/client";
+import { useMembership } from "@/shared/api/organization";
+import { currentLocaleTag } from "@/shared/lib/money";
+import { cn } from "@/shared/lib/utils";
+import { readLocal, writeLocal } from "@/shared/api/orgSettings";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Switch } from "@/shared/ui/switch";
+import { useStaffList } from "@/modules/appointments/components/TeamPicker";
+import { BookingCard, Plate, bookingState, type CardBooking } from "@/modules/appointments/components/BookingCard";
+import { BookingSheet, type BookingDefaults } from "@/modules/appointments/components/BookingSheet";
+import { toast } from "sonner";
 
-interface CalendarAppointment {
-  id: number;
-  client_id: number | null;
-  vehicle_id: number | null;
-  service_id: number | null;
+type View = "day" | "workweek" | "week" | "month";
+interface Booking extends CardBooking {
   staff_id: number | null;
-  scheduled_date: string | null;
-  start_time: string | null;
-  end_time: string | null;
-  status: string | null;
-  service_type: string | null;
-  price: number | null;
   special_instructions: string | null;
-  source?: string | null;
   clients: { name: string; phone?: string | null } | null;
-  vehicles: { brand: string; model: string; license_plate: string } | null;
-  services: { name: string; duration_minutes: number | null; price: number | null } | null;
-  staff: { name: string } | null;
   appointment_staff?: { staff_id: number; created_at: string }[];
 }
 
-const CLOSED = ['canceled', 'cancelled', 'no_show'];
-const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
-/** Hours of a booking that fall on this day, counting a working day as 07:00–19:00 (multi-day jobs count per day). */
-const hoursOn = (a: CalendarAppointment, day: Date) => {
-  if (!a.start_time) return 0;
-  const start = parseISO(a.start_time).getTime();
-  const end = a.end_time ? parseISO(a.end_time).getTime() : start + (a.services?.duration_minutes ?? 60) * 60000;
-  const open = new Date(day); open.setHours(7, 0, 0, 0);
-  const close = new Date(day); close.setHours(19, 0, 0, 0);
-  return Math.max(0, Math.min(end, close.getTime()) - Math.max(start, open.getTime())) / 36e5;
-};
+const CLOSED = ["canceled", "cancelled", "no_show"];
+const HOUR = 56; // px per hour in the time grids
+const VIEW_KEY = "rk.calendarView";
 
-interface EditableAppointment {
-  id: number;
-  client_id: number;
-  vehicle_id: number;
-  service_id: number;
-  staff_id: number | null;
-  start_time: string;
-  end_time: string;
-  status: string;
-  readiness_status: string;
-  estimated_cost: number;
-  actual_cost: number | null;
-  car_protection: string;
-  payment_method: string | null;
-  special_instructions: string | null;
-  notes: string | null;
-  service_photos: string[];
-  clients: { name: string };
-  vehicles: { brand: string; model: string; license_plate: string };
-  services: { name: string; price: number; duration_minutes: number };
-  staff: { name: string; position: string } | null;
+/** Bookings that overlap share the width of the column, side by side. */
+function layoutDay(items: Booking[]) {
+  const sorted = [...items].sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+  const out = new Map<number, { col: number; cols: number }>();
+  let cluster: Booking[] = [], clusterEnd = 0, colEnds: number[] = [];
+  const flush = () => { const n = colEnds.length; cluster.forEach((b) => (out.get(b.id)!.cols = n)); cluster = []; colEnds = []; };
+  for (const b of sorted) {
+    const s = new Date(b.start_time!).getTime(), e = b.end_time ? new Date(b.end_time).getTime() : s + 3600e3;
+    if (cluster.length && s >= clusterEnd) flush();
+    let col = colEnds.findIndex((end) => end <= s);
+    if (col === -1) { col = colEnds.length; colEnds.push(e); } else colEnds[col] = e;
+    out.set(b.id, { col, cols: 1 });
+    cluster.push(b); clusterEnd = Math.max(clusterEnd, e);
+  }
+  flush();
+  return out;
 }
 
 export default function CalendarPage() {
   const { t } = useTranslation();
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [appointments, setAppointments] = useState<CalendarAppointment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [selectedAppointment, setSelectedAppointment] = useState<EditableAppointment | null>(null);
-  const [mobileSelectedDay, setMobileSelectedDay] = useState<Date>(new Date());
+  const qc = useQueryClient();
   const { data: me } = useMembership();
   const staffList = useStaffList();
-  const staffName = (id: number) => staffList.data?.find((s) => s.id === Number(id))?.name ?? '?';
+  const staffName = (id: number) => staffList.data?.find((s) => s.id === Number(id))?.name ?? "?";
+
+  const [view, setViewState] = useState<View>(() => readLocal<{ v: View }>(VIEW_KEY, { v: "workweek" }).v);
+  const setView = (v: View) => { setViewState(v); writeLocal(VIEW_KEY, { v }); };
+  const [cursor, setCursor] = useState(() => startOfDay(new Date()));
+  const [selected, setSelected] = useState(() => startOfDay(new Date()));
   const [onlyMine, setOnlyMine] = useState(false);
-  const teamOf = (a: CalendarAppointment) =>
-    [...(a.appointment_staff ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((r) => Number(r.staff_id));
-  const visible = appointments.filter((a) => !onlyMine || (me?.staffId != null && teamOf(a).includes(Number(me.staffId))));
-  const requests = appointments
-    .filter((a) => a.status === 'requested')
-    .sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''));
+  const [sheet, setSheet] = useState<{ id?: number | null; defaults?: BookingDefaults } | null>(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(i); }, []);
 
-  const decide = async (apt: CalendarAppointment, accept: boolean) => {
-    const { error } = await supabase.from('appointments').update({ status: accept ? 'scheduled' : 'canceled' } as never).eq('id', apt.id);
-    if (error) { toast.error(t('requests.error')); return; }
-    toast.success(accept ? t('requests.accepted', { name: apt.clients?.name ?? '' }) : t('requests.declined'));
-    fetchAppointments();
-  };
+  // visible range for the current view
+  const range = useMemo(() => {
+    if (view === "day") return { from: cursor, to: addDays(cursor, 1) };
+    if (view === "month") return { from: startOfWeek(startOfMonth(cursor), { weekStartsOn: 1 }), to: addDays(endOfWeek(endOfMonth(cursor), { weekStartsOn: 1 }), 1) };
+    const ws = startOfWeek(cursor, { weekStartsOn: 1 });
+    return { from: ws, to: addDays(ws, view === "workweek" ? 5 : 7) };
+  }, [view, cursor]);
 
-  const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-
-  const fetchAppointments = async () => {
-    setIsLoading(true);
-    try {
+  const q = useQuery({
+    queryKey: ["calendar", range.from.toISOString(), range.to.toISOString()],
+    queryFn: async () => {
       const { data, error } = await supabase
-        .from('appointments')
-        .select(`
-          *,
-          clients (id, name, phone),
-          vehicles (id, brand, model, license_plate),
-          services (id, name, duration_minutes, price),
-          staff!appointments_staff_id_fkey (id, name),
-          appointment_staff (staff_id, created_at)
-        `)
-        .order('scheduled_date', { ascending: true });
-
+        .from("appointments")
+        .select("id, start_time, end_time, status, readiness_status, service_type, price, staff_id, special_instructions, clients(name, phone), vehicles(brand, model, license_plate), services(name, duration_minutes), appointment_staff(staff_id, created_at)")
+        .gte("start_time", range.from.toISOString())
+        .lt("start_time", range.to.toISOString())
+        .order("start_time");
       if (error) throw error;
-      setAppointments((data || []) as unknown as CalendarAppointment[]);
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-      toast.error('Failed to load appointments');
-    } finally {
-      setIsLoading(false);
+      return (data ?? []) as unknown as Booking[];
+    },
+  });
+  const reqQ = useQuery({
+    queryKey: ["calendar-requests"],
+    queryFn: async () => {
+      const { data } = await supabase.from("appointments")
+        .select("id, start_time, end_time, status, service_type, price, special_instructions, clients(name, phone), vehicles(brand, model, license_plate), services(name, duration_minutes)")
+        .eq("status", "requested").order("start_time");
+      return (data ?? []) as unknown as Booking[];
+    },
+  });
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["calendar"] }); qc.invalidateQueries({ queryKey: ["calendar-requests"] }); };
+
+  const teamOf = (a: Booking) => {
+    const ids = [...(a.appointment_staff ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((r) => Number(r.staff_id));
+    return ids.length ? ids : a.staff_id ? [a.staff_id] : [];
+  };
+  const all = (q.data ?? []).filter((a) => !onlyMine || (me?.staffId != null && teamOf(a).includes(Number(me.staffId))));
+  const onDay = (d: Date) => all.filter((a) => a.start_time && isSameDay(new Date(a.start_time), d));
+  const active = (list: Booking[]) => list.filter((a) => !CLOSED.includes(a.status ?? ""));
+
+  const decide = async (a: Booking, accept: boolean) => {
+    const { error } = await supabase.from("appointments").update({ status: accept ? "scheduled" : "canceled" } as never).eq("id", a.id);
+    if (error) { toast.error(t("requests.error")); return; }
+    toast.success(accept ? t("requests.accepted", { name: a.clients?.name ?? "" }) : t("requests.declined"));
+    refresh();
+  };
+
+  // working hours shown in the grids: 07–20, stretched to fit early or late jobs
+  const hours = useMemo(() => {
+    let lo = 7, hi = 20;
+    for (const a of all) {
+      if (!a.start_time) continue;
+      const s = new Date(a.start_time), e = a.end_time ? new Date(a.end_time) : s;
+      lo = Math.min(lo, s.getHours());
+      if (isSameDay(s, e)) hi = Math.max(hi, e.getHours() + (e.getMinutes() ? 1 : 0));
     }
+    return { lo, hi };
+  }, [all]);
+
+  const move = (dir: number) => {
+    const next = view === "day" ? addDays(cursor, dir) : view === "month" ? addMonths(cursor, dir) : addDays(cursor, 7 * dir);
+    setCursor(next);
+    if (view === "day" || view === "month") setSelected(view === "day" ? next : startOfMonth(next));
   };
+  const today = () => { const d = startOfDay(new Date()); setCursor(d); setSelected(d); };
+  const open = (id: number) => setSheet({ id });
+  const create = (defaults?: BookingDefaults) => setSheet({ defaults });
 
-  useEffect(() => {
-    fetchAppointments();
-  }, []);
+  const title = view === "day"
+    ? cursor.toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })
+    : view === "month"
+      ? cursor.toLocaleDateString(currentLocaleTag(), { month: "long", year: "numeric" })
+      : `${range.from.toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" })} – ${addDays(range.to, -1).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short", year: "numeric" })}`;
 
-  const getAppointmentsForDay = (date: Date) => {
-    return visible.filter((apt) => {
-      if (!apt.scheduled_date) return false;
-      const aptDate = parseISO(apt.scheduled_date);
-      return isSameDay(aptDate, date);
-    });
-  };
-
-  const getStatusColor = (status: string | null) => {
-    switch (status) {
-      case 'requested':
-        return 'bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-300';
-      case 'scheduled':
-      case 'confirmed':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
-      case 'in_progress':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
-      case 'completed':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
-      case 'cancelled':
-      case 'canceled':
-      case 'no_show':
-        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
-      default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
-    }
-  };
-
-  const formatTime = (dateStr: string | null) => {
-    if (!dateStr) return '--:--';
-    try {
-      return format(parseISO(dateStr), 'HH:mm');
-    } catch {
-      return '--:--';
-    }
-  };
-
-  const goToPreviousWeek = () => setCurrentDate(addDays(currentDate, -7));
-  const goToNextWeek = () => setCurrentDate(addDays(currentDate, 7));
-  const goToToday = () => {
-    setCurrentDate(new Date());
-    setMobileSelectedDay(new Date());
-  };
-
-  const handleAppointmentClick = async (apt: CalendarAppointment) => {
-    const { data, error } = await supabase
-      .from('appointments')
-      .select(`*, clients(name), vehicles(brand, model, license_plate), services(name, price, duration_minutes), staff!appointments_staff_id_fkey(name, position)`)
-      .eq('id', apt.id)
-      .single();
-    
-    if (error) {
-      console.error('Error fetching appointment:', error);
-      toast.error('Failed to load appointment details');
-      return;
-    }
-    
-    if (data) {
-      if (!data.client_id || !data.vehicle_id) {
-        toast.error('This appointment is missing client or vehicle data.');
-        return;
-      }
-      
-      setSelectedAppointment({
-        ...data,
-        client_id: data.client_id,
-        vehicle_id: data.vehicle_id,
-        service_id: data.service_id || 1,
-        start_time: data.start_time || new Date().toISOString(),
-        end_time: data.end_time || new Date().toISOString(),
-        status: data.status || 'scheduled',
-        readiness_status: data.readiness_status || 'not_started',
-        estimated_cost: data.estimated_cost || 0,
-        actual_cost: data.actual_cost,
-        car_protection: data.car_protection || 'none',
-        payment_method: data.payment_method,
-        special_instructions: data.special_instructions,
-        notes: null,
-        service_photos: data.service_photos || [],
-        clients: data.clients || { name: 'Unknown' },
-        vehicles: data.vehicles || { brand: 'Unknown', model: '', license_plate: '' },
-        services: data.services ? { ...data.services, price: data.services.price || 0, duration_minutes: data.services.duration_minutes || 0 } : { name: data.service_type || 'Unknown', price: 0, duration_minutes: 0 },
-        staff: data.staff,
-      } as EditableAppointment);
-    }
-  };
-
-  const AppointmentCard = ({ apt }: { apt: CalendarAppointment }) => (
-    <div
-      className={`p-2 rounded-lg bg-card border cursor-pointer hover:shadow-md transition-shadow ${apt.status === 'requested' ? 'border-dashed border-violet-400' : ''} ${CLOSED.includes(apt.status ?? '') ? 'opacity-50' : ''}`}
-      onClick={() => handleAppointmentClick(apt)}
-    >
-      <div className="flex items-center justify-between mb-1 gap-1">
-        <Badge className={`${getStatusColor(apt.status)} text-xs px-1.5 truncate`} variant="secondary">
-          {t(`status.appointment.${apt.status}`, { defaultValue: apt.status || '—' })}
-        </Badge>
-        <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-          <Clock className="h-2.5 w-2.5" />
-          {formatTime(apt.start_time)}
-        </span>
-      </div>
-      <div className="space-y-0.5">
-        <div className="flex items-center gap-1 text-xs font-medium text-foreground">
-          <Wrench className="h-2.5 w-2.5 text-muted-foreground flex-shrink-0" />
-          <span className="truncate">
-            {apt.services?.name || apt.service_type || 'No service'}
-          </span>
-        </div>
-        {apt.clients && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <User className="h-2.5 w-2.5 flex-shrink-0" />
-            <span className="truncate">{apt.clients.name}</span>
-          </div>
-        )}
-        {apt.vehicles && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Car className="h-2.5 w-2.5 flex-shrink-0" />
-            <span className="truncate">
-              {apt.vehicles.brand} {apt.vehicles.model}
-            </span>
-          </div>
-        )}
-        {teamOf(apt).length > 0 && (
-          <div className="flex items-center gap-1 pt-0.5">
-            {teamOf(apt).map((id) => (
-              <span key={id} title={staffName(id)}
-                className={`h-5 min-w-5 px-1 rounded-full text-[10px] font-semibold grid place-items-center ${Number(id) === Number(me?.staffId) ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                {initials(staffName(id))}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const mobileSelectedDayAppointments = getAppointmentsForDay(mobileSelectedDay);
+  const requests = reqQ.data ?? [];
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("pages.calendar.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("pages.calendar.subtitle")}</p>
         </div>
-        <Button onClick={() => setShowCreateForm(true)} className="gap-2 w-full sm:w-auto" size="sm">
-          <Plus className="h-4 w-4" />
-          New Appointment
-        </Button>
+        <Button onClick={() => create({ date: selected })} className="gap-2 w-full sm:w-auto"><Plus className="h-4 w-4" />{t("cal.newBooking")}</Button>
       </div>
 
-      {/* Online booking requests */}
       {requests.length > 0 && (
-        <Card className="border-violet-300 dark:border-violet-800">
+        <Card className="border-violet-400/60">
           <CardContent className="p-3 md:p-4 space-y-3">
-            <div className="flex items-center gap-2 font-semibold">
-              <Globe className="h-4 w-4 text-violet-500" />
-              {t('requests.title', { count: requests.length })}
-            </div>
-            <div className="space-y-2">
+            <div className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-violet-500" />{t("requests.title", { count: requests.length })}</div>
+            <div className="grid gap-2 lg:grid-cols-2">
               {requests.map((r) => (
-                <div key={r.id} className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 rounded-lg border p-3 bg-card">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium truncate">
-                      {r.start_time ? new Date(r.start_time).toLocaleString(currentLocaleTag(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
-                      {' · '}{r.services?.name || r.service_type}
-                    </div>
-                    <div className="text-sm text-muted-foreground truncate">
-                      {r.clients?.name}{r.vehicles ? ` · ${r.vehicles.brand} ${r.vehicles.model}${r.vehicles.license_plate ? ` · ${r.vehicles.license_plate}` : ''}` : ''}
-                    </div>
-                    {r.special_instructions && <div className="text-sm text-muted-foreground italic truncate">“{r.special_instructions}”</div>}
-                  </div>
-                  <div className="flex gap-2 shrink-0">
-                    {r.clients?.phone && (
-                      <Button size="sm" variant="ghost" className="gap-1.5" asChild>
-                        <a href={`tel:${r.clients.phone.replace(/\s/g, '')}`}><Phone className="h-4 w-4" />{r.clients.phone}</a>
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" className="gap-1.5" onClick={() => handleAppointmentClick(r)}>{t('requests.open')}</Button>
-                    <Button size="sm" variant="outline" className="gap-1.5" onClick={() => decide(r, false)}><X className="h-4 w-4" />{t('requests.decline')}</Button>
-                    <Button size="sm" className="gap-1.5" onClick={() => decide(r, true)}><Check className="h-4 w-4" />{t('requests.accept')}</Button>
+                <div key={r.id} className="rounded-xl border p-3 space-y-2">
+                  <BookingCard b={r} onClick={() => open(r.id)} className="border-0 p-0 hover:border-0" />
+                  {r.special_instructions && <p className="text-sm text-muted-foreground italic">“{r.special_instructions}”</p>}
+                  <div className="flex flex-wrap gap-2">
+                    {r.clients?.phone && <Button size="sm" variant="ghost" className="gap-1.5" asChild><a href={`tel:${r.clients.phone.replace(/\s/g, "")}`}><Phone className="h-4 w-4" />{r.clients.phone}</a></Button>}
+                    <Button size="sm" variant="outline" className="gap-1.5 ml-auto" onClick={() => decide(r, false)}><X className="h-4 w-4" />{t("requests.decline")}</Button>
+                    <Button size="sm" className="gap-1.5" onClick={() => decide(r, true)}><Check className="h-4 w-4" />{t("requests.accept")}</Button>
                   </div>
                 </div>
               ))}
@@ -319,179 +171,286 @@ export default function CalendarPage() {
         </Card>
       )}
 
-      {me?.staffId != null && (
-        <label className="flex items-center gap-2 text-sm cursor-pointer w-fit">
-          <Switch checked={onlyMine} onCheckedChange={setOnlyMine} />
-          <Users className="h-4 w-4 text-muted-foreground" />{t('team.onlyMine')}
-        </label>
-      )}
-
-      {/* Navigation */}
-      <div className="flex items-center justify-between">
+      {/* toolbar */}
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={goToPreviousWeek}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" className="h-8 text-xs" onClick={goToToday}>
-            Today
-          </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={goToNextWeek}>
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => move(-1)} aria-label={t("cal.prev")}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button variant="outline" size="sm" className="h-9" onClick={today}>{t("cal.today")}</Button>
+          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => move(1)} aria-label={t("cal.next")}><ChevronRight className="h-4 w-4" /></Button>
         </div>
-        <h2 className="text-sm sm:text-lg font-semibold text-foreground">
-          {format(weekStart, 'MMM yyyy')}
-        </h2>
+        <h2 className="text-base sm:text-lg font-semibold capitalize mr-auto">{title}</h2>
+        {me?.staffId != null && (
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <Switch checked={onlyMine} onCheckedChange={setOnlyMine} /><Users className="h-4 w-4 text-muted-foreground" />{t("team.onlyMine")}
+          </label>
+        )}
+        <div className="inline-flex rounded-xl border p-1 bg-muted/40" role="tablist">
+          {(["day", "workweek", "week", "month"] as View[]).map((v) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+              className={cn("px-3 py-1.5 rounded-lg text-sm font-medium transition-colors", view === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+              {t(`cal.view.${v}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Mobile Day Selector */}
-      <div className="md:hidden">
-        <div className="flex gap-1 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
-          {weekDays.map((day) => {
-            const isToday = isSameDay(day, new Date());
-            const isSelected = isSameDay(day, mobileSelectedDay);
-            const dayAppointments = getAppointmentsForDay(day);
-            
+      {view === "month" ? (
+        <MonthView cursor={cursor} selected={selected} setSelected={setSelected} onDay={onDay} active={active}
+          open={open} create={create} teamNames={(a) => teamOf(a).map(staffName)} loading={q.isLoading} />
+      ) : view === "day" ? (
+        <DayView day={cursor} items={onDay(cursor)} hours={hours} now={now} open={open} create={create}
+          lanes={staffList.data ?? []} teamOf={teamOf} staffName={staffName} />
+      ) : (
+        <WeekView days={Array.from({ length: view === "workweek" ? 5 : 7 }, (_, i) => addDays(range.from, i))}
+          onDay={onDay} active={active} hours={hours} now={now} open={open} create={create}
+          selected={selected} setSelected={setSelected} teamNames={(a) => teamOf(a).map(staffName)} />
+      )}
+
+      <BookingSheet open={!!sheet} onOpenChange={(o) => !o && setSheet(null)} appointmentId={sheet?.id} defaults={sheet?.defaults} onSaved={refresh} />
+    </div>
+  );
+}
+
+/* ---------- shared time grid pieces ---------- */
+function HourRail({ hours }: { hours: { lo: number; hi: number } }) {
+  return (
+    <div className="relative w-12 shrink-0" style={{ height: (hours.hi - hours.lo) * HOUR }}>
+      {Array.from({ length: hours.hi - hours.lo }, (_, i) => (
+        <div key={i} className="absolute right-2 -translate-y-1/2 font-mono text-[11px] text-muted-foreground" style={{ top: i * HOUR }}>
+          {String(hours.lo + i).padStart(2, "0")}:00
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Block({ b, top, height, left, width, onClick }: { b: Booking; top: number; height: number; left: string; width: string; onClick: () => void }) {
+  const { t } = useTranslation();
+  const st = bookingState(b);
+  const tone = st.key === "work" ? "border-l-accent bg-accent/10" : st.key === "ready" ? "border-l-accent bg-accent/25"
+    : st.key === "done" ? "border-l-muted-foreground/40 bg-muted/60 opacity-70" : st.key === "requested" ? "border-l-violet-400 bg-violet-500/10 border-dashed"
+    : CLOSED.includes(b.status ?? "") ? "border-l-destructive bg-destructive/5 opacity-50" : "border-l-foreground/30 bg-card";
+  const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+  return (
+    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }}
+      className={cn("absolute rounded-lg border border-l-[3px] px-2 py-1 text-left overflow-hidden shadow-sm hover:shadow-md hover:z-10 transition-shadow", tone)}
+      style={{ top, height: Math.max(height, 26), left, width }}>
+      <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">{hm(b.start_time)}–{hm(b.end_time)}
+        {st.key === "work" && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />}
+      </div>
+      <div className="text-[13px] font-semibold leading-tight truncate">{b.vehicles ? `${b.vehicles.brand} ${b.vehicles.model}` : b.clients?.name}</div>
+      {height > 52 && <div className="text-[11px] text-muted-foreground truncate">{b.services?.name ?? b.service_type}</div>}
+      {height > 76 && b.vehicles?.license_plate && <Plate className="mt-1">{b.vehicles.license_plate}</Plate>}
+      <span className="sr-only">{t(`cal.state.${st.key}`)}</span>
+    </button>
+  );
+}
+
+const minutesFrom = (iso: string, lo: number) => { const d = new Date(iso); return (d.getHours() - lo) * 60 + d.getMinutes(); };
+function blockGeom(b: Booking, day: Date, lo: number, hi: number) {
+  const s = new Date(b.start_time!), e = b.end_time ? new Date(b.end_time) : new Date(s.getTime() + 3600e3);
+  const startMin = isSameDay(s, day) ? minutesFrom(b.start_time!, lo) : 0;
+  const endMin = isSameDay(e, day) ? minutesFrom(e.toISOString(), lo) : (hi - lo) * 60;
+  return { top: (Math.max(0, startMin) / 60) * HOUR, height: ((Math.min((hi - lo) * 60, endMin) - Math.max(0, startMin)) / 60) * HOUR };
+}
+
+function NowLine({ day, hours, now }: { day: Date; hours: { lo: number; hi: number }; now: number }) {
+  const n = new Date(now);
+  if (!isSameDay(n, day) || n.getHours() < hours.lo || n.getHours() >= hours.hi) return null;
+  return (
+    <div className="absolute left-0 right-0 z-20 pointer-events-none" style={{ top: (((n.getHours() - hours.lo) * 60 + n.getMinutes()) / 60) * HOUR }}>
+      <div className="h-0.5 bg-accent shadow-[0_0_8px_hsl(var(--accent))]" /><div className="absolute -left-1 -top-[3px] h-2 w-2 rounded-full bg-accent" />
+    </div>
+  );
+}
+
+function slotTime(e: React.MouseEvent<HTMLDivElement>, lo: number) {
+  const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+  const mins = Math.max(0, Math.floor(((y / HOUR) * 60) / 30) * 30);
+  return `${String(lo + Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+}
+
+/* ---------- week / work week ---------- */
+function WeekView({ days, onDay, active, hours, now, open, create, selected, setSelected, teamNames }: {
+  days: Date[]; onDay: (d: Date) => Booking[]; active: (l: Booking[]) => Booking[]; hours: { lo: number; hi: number }; now: number;
+  open: (id: number) => void; create: (d?: BookingDefaults) => void; selected: Date; setSelected: (d: Date) => void; teamNames: (a: Booking) => string[];
+}) {
+  const { t } = useTranslation();
+  const capacityHrs = (hours.hi - hours.lo) * 2; // two bays as a rough day's capacity for the load bar
+  const load = (list: Booking[]) => active(list).reduce((h, a) => h + ((a.end_time ? new Date(a.end_time).getTime() : new Date(a.start_time!).getTime() + 3600e3) - new Date(a.start_time!).getTime()) / 36e5, 0);
+  const sel = days.find((d) => isSameDay(d, selected)) ?? days[0];
+  return (
+    <>
+      {/* phones: day strip + cards */}
+      <div className="md:hidden space-y-3">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4">
+          {days.map((d) => {
+            const n = active(onDay(d)).length, on = isSameDay(d, sel), isToday = isSameDay(d, new Date());
             return (
-              <button
-                key={day.toISOString()}
-                onClick={() => setMobileSelectedDay(day)}
-                className={`flex-shrink-0 flex flex-col items-center p-2 rounded-lg min-w-[48px] transition-colors ${
-                  isSelected 
-                    ? 'bg-primary text-primary-foreground' 
-                    : isToday 
-                      ? 'bg-primary/20 text-primary' 
-                      : 'bg-muted'
-                }`}
-              >
-                <span className="text-xs">{format(day, 'EEE')}</span>
-                <span className="text-lg font-bold">{format(day, 'd')}</span>
-                {dayAppointments.length > 0 && (
-                  <span className={`text-xs ${isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                    {dayAppointments.length}
-                  </span>
-                )}
+              <button key={d.toISOString()} type="button" onClick={() => setSelected(d)}
+                className={cn("shrink-0 w-14 rounded-xl border py-2 flex flex-col items-center", on ? "bg-accent text-accent-foreground border-accent" : isToday ? "border-accent/60" : "")}>
+                <span className="text-[11px] uppercase opacity-70">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</span>
+                <span className="text-lg font-bold leading-tight">{d.getDate()}</span>
+                <span className="flex gap-0.5 h-1.5 mt-0.5">{Array.from({ length: Math.min(n, 4) }, (_, i) => <i key={i} className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-accent-foreground" : "bg-accent")} />)}</span>
               </button>
             );
           })}
         </div>
-
-        {/* Mobile Day Content */}
-        <div className="mt-3 space-y-2">
-          <h3 className="text-sm font-medium text-foreground flex justify-between">
-            <span>{format(mobileSelectedDay, 'EEEE, MMMM d')}</span>
-            {mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length > 0 && (
-              <span className="text-muted-foreground font-normal tabular-nums">
-                {t('team.load', {
-                  count: mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
-                  hours: Math.round(mobileSelectedDayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOn(a, mobileSelectedDay), 0) * 10) / 10,
-                })}
-              </span>
-            )}
-          </h3>
-          {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">Loading...</p>
-          ) : mobileSelectedDayAppointments.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">No appointments</p>
-          ) : (
-            <div className="space-y-2">
-              {mobileSelectedDayAppointments.map((apt) => (
-                <AppointmentCard key={apt.id} apt={apt} />
-              ))}
-            </div>
-          )}
-        </div>
+        <DayList day={sel} items={onDay(sel)} open={open} create={create} teamNames={teamNames} />
       </div>
 
-      {/* Desktop Week View */}
-      <div className="hidden md:block">
-        <div className="grid grid-cols-7 gap-2">
-          {weekDays.map((day) => {
-            const dayAppointments = getAppointmentsForDay(day);
-            const isToday = isSameDay(day, new Date());
-
+      {/* desktop: columns on a time grid */}
+      <Card className="hidden md:block overflow-hidden">
+        <div className="flex border-b">
+          <div className="w-12 shrink-0" />
+          {days.map((d) => {
+            const list = onDay(d), h = load(list), isToday = isSameDay(d, new Date());
             return (
-              <Card
-                key={day.toISOString()}
-                className={`min-h-[350px] ${isToday ? 'ring-2 ring-primary' : ''}`}
-              >
-                <div
-                  className={`p-2 border-b ${
-                    isToday ? 'bg-primary/10' : 'bg-muted/50'
-                  }`}
-                >
-                  <div className="text-center">
-                    <div className="text-xs text-muted-foreground">
-                      {format(day, 'EEE')}
-                    </div>
-                    <div
-                      className={`text-xl font-bold ${
-                        isToday ? 'text-primary' : 'text-foreground'
-                      }`}
-                    >
-                      {format(day, 'd')}
-                    </div>
-                    {dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length > 0 && (
-                      <div className="text-[11px] text-muted-foreground tabular-nums">
-                        {t('team.load', {
-                          count: dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).length,
-                          hours: Math.round(dayAppointments.filter((a) => !CLOSED.includes(a.status ?? '')).reduce((h, a) => h + hoursOn(a, day), 0) * 10) / 10,
-                        })}
-                      </div>
-                    )}
-                  </div>
+              <div key={d.toISOString()} className={cn("flex-1 min-w-0 px-2 py-2 border-l", isToday && "bg-accent/5")}>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xs uppercase text-muted-foreground">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</span>
+                  <span className={cn("text-lg font-bold", isToday && "text-accent")}>{d.getDate()}</span>
+                  <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">{t("cal.cars", { count: active(list).length })}</span>
                 </div>
-                <CardContent className="p-2 space-y-1.5">
-                  {isLoading ? (
-                    <div className="text-center text-muted-foreground text-xs py-4">
-                      Loading...
-                    </div>
-                  ) : dayAppointments.length === 0 ? (
-                    <div className="text-center text-muted-foreground text-xs py-4">
-                      No appointments
-                    </div>
-                  ) : (
-                    dayAppointments.map((apt) => (
-                      <AppointmentCard key={apt.id} apt={apt} />
-                    ))
-                  )}
-                </CardContent>
-              </Card>
+                <div className="mt-1.5 h-1 rounded-full bg-muted overflow-hidden" title={t("cal.loadHint", { hours: Math.round(h * 10) / 10 })}>
+                  <div className="h-full bg-accent rounded-full" style={{ width: `${Math.min(100, (h / capacityHrs) * 100)}%` }} />
+                </div>
+              </div>
             );
           })}
         </div>
+        <div className="flex max-h-[70vh] overflow-y-auto">
+          <HourRail hours={hours} />
+          {days.map((d) => {
+            const list = onDay(d), geo = layoutDay(list.filter((a) => a.start_time));
+            return (
+              <div key={d.toISOString()} className={cn("relative flex-1 min-w-0 border-l cursor-copy", isSameDay(d, new Date()) && "bg-accent/[0.03]")}
+                style={{ height: (hours.hi - hours.lo) * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px ${HOUR}px)` }}
+                onClick={(e) => create({ date: d, time: slotTime(e, hours.lo) })}>
+                {list.map((b) => {
+                  const g = blockGeom(b, d, hours.lo, hours.hi), l = geo.get(b.id) ?? { col: 0, cols: 1 };
+                  return <Block key={b.id} b={b} top={g.top} height={g.height} onClick={() => open(b.id)}
+                    left={`calc(${(l.col / l.cols) * 100}% + 3px)`} width={`calc(${100 / l.cols}% - 6px)`} />;
+                })}
+                <NowLine day={d} hours={hours} now={now} />
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </>
+  );
+}
+
+/* ---------- day: one lane per person ---------- */
+function DayView({ day, items, hours, now, open, create, lanes, teamOf, staffName }: {
+  day: Date; items: Booking[]; hours: { lo: number; hi: number }; now: number; open: (id: number) => void; create: (d?: BookingDefaults) => void;
+  lanes: { id: number; name: string }[]; teamOf: (a: Booking) => number[]; staffName: (id: number) => string;
+}) {
+  const { t } = useTranslation();
+  const busy = new Set(items.flatMap(teamOf));
+  const people = lanes.filter((p) => busy.has(p.id));
+  const cols: { id: number | null; name: string; list: Booking[] }[] = [
+    ...people.map((p) => ({ id: p.id, name: p.name, list: items.filter((a) => teamOf(a).includes(p.id)) })),
+    ...(items.some((a) => !teamOf(a).length) || !people.length ? [{ id: null, name: t("cal.unassigned"), list: items.filter((a) => !teamOf(a).length) }] : []),
+  ];
+  return (
+    <>
+      <div className="md:hidden"><DayList day={day} items={items} open={open} create={create} teamNames={(a) => teamOf(a).map(staffName)} /></div>
+      <Card className="hidden md:block overflow-hidden">
+        <div className="flex border-b">
+          <div className="w-12 shrink-0" />
+          {cols.map((c) => (
+            <div key={c.id ?? "none"} className="flex-1 min-w-[150px] px-3 py-2 border-l flex items-center gap-2">
+              <span className="h-7 w-7 rounded-full bg-muted text-[11px] font-semibold grid place-items-center">{c.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</span>
+              <span className="text-sm font-medium truncate">{c.name}</span>
+              <span className="ml-auto text-[11px] text-muted-foreground">{t("cal.cars", { count: c.list.length })}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex max-h-[72vh] overflow-auto">
+          <HourRail hours={hours} />
+          {cols.map((c) => {
+            const geo = layoutDay(c.list.filter((a) => a.start_time));
+            return (
+              <div key={c.id ?? "none"} className="relative flex-1 min-w-[150px] border-l cursor-copy"
+                style={{ height: (hours.hi - hours.lo) * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px ${HOUR}px)` }}
+                onClick={(e) => create({ date: day, time: slotTime(e, hours.lo), staffId: c.id })}>
+                {c.list.map((b) => {
+                  const g = blockGeom(b, day, hours.lo, hours.hi), l = geo.get(b.id) ?? { col: 0, cols: 1 };
+                  return <Block key={b.id} b={b} top={g.top} height={g.height} onClick={() => open(b.id)}
+                    left={`calc(${(l.col / l.cols) * 100}% + 4px)`} width={`calc(${100 / l.cols}% - 8px)`} />;
+                })}
+                <NowLine day={day} hours={hours} now={now} />
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </>
+  );
+}
+
+/* ---------- a day's bookings as cards ---------- */
+function DayList({ day, items, open, create, teamNames }: { day: Date; items: Booking[]; open: (id: number) => void; create: (d?: BookingDefaults) => void; teamNames: (a: Booking) => string[] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</h3>
+        <Button size="sm" variant="ghost" className="gap-1" onClick={() => create({ date: day })}><Plus className="h-4 w-4" />{t("cal.add")}</Button>
       </div>
+      {items.length === 0
+        ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("cal.empty")}</p>
+        : items.map((b) => <BookingCard key={b.id} b={b} team={teamNames(b)} onClick={() => open(b.id)} />)}
+    </div>
+  );
+}
 
-      {/* Create Form Dialog */}
-      <Dialog open={showCreateForm} onOpenChange={setShowCreateForm}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto mx-4">
-          <DialogHeader>
-            <DialogTitle>Create New Appointment</DialogTitle>
-            <DialogDescription>
-              Fill in the details to schedule a new appointment
-            </DialogDescription>
-          </DialogHeader>
-          <CreateAppointmentForm
-            onSuccess={() => {
-              setShowCreateForm(false);
-              fetchAppointments();
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Dialog */}
-      {selectedAppointment && (
-        <EditAppointmentDialog
-          appointment={selectedAppointment}
-          open={!!selectedAppointment}
-          onOpenChange={(open) => !open && setSelectedAppointment(null)}
-          onSuccess={() => {
-            setSelectedAppointment(null);
-            fetchAppointments();
-          }}
-        />
-      )}
+/* ---------- month ---------- */
+function MonthView({ cursor, selected, setSelected, onDay, active, open, create, teamNames, loading }: {
+  cursor: Date; selected: Date; setSelected: (d: Date) => void; onDay: (d: Date) => Booking[]; active: (l: Booking[]) => Booking[];
+  open: (id: number) => void; create: (d?: BookingDefaults) => void; teamNames: (a: Booking) => string[]; loading: boolean;
+}) {
+  const start = startOfWeek(startOfMonth(cursor), { weekStartsOn: 1 });
+  const weeks = Math.ceil((endOfWeek(endOfMonth(cursor), { weekStartsOn: 1 }).getTime() - start.getTime()) / (7 * 864e5));
+  const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+  const max = Math.max(1, ...days.map((d) => active(onDay(d)).length));
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <Card className="overflow-hidden">
+        <div className="grid grid-cols-7 border-b bg-muted/30">
+          {days.slice(0, 7).map((d) => (
+            <div key={d.toISOString()} className="px-2 py-2 text-[11px] uppercase text-muted-foreground text-center">{format(d, "EEE")}</div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {days.map((d) => {
+            const list = onDay(d), n = active(list).length, on = isSameDay(d, selected), isToday = isSameDay(d, new Date());
+            return (
+              <button key={d.toISOString()} type="button" onClick={() => setSelected(d)}
+                className={cn("relative min-h-[64px] md:min-h-[104px] border-b border-r p-1.5 text-left transition-colors hover:bg-muted/40",
+                  !isSameMonth(d, cursor) && "opacity-40", on && "ring-2 ring-inset ring-accent")}>
+                <span className="absolute inset-0 bg-accent pointer-events-none" style={{ opacity: n ? 0.04 + (n / max) * 0.12 : 0 }} />
+                <span className={cn("relative inline-grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs font-semibold", isToday && "bg-accent text-accent-foreground")}>{d.getDate()}</span>
+                <div className="relative mt-1 space-y-0.5 hidden md:block">
+                  {list.slice(0, 3).map((b) => (
+                    <div key={b.id} className={cn("truncate rounded px-1 py-0.5 text-[11px]", CLOSED.includes(b.status ?? "") ? "line-through opacity-60" : "bg-background/70")}>
+                      <span className="font-mono text-muted-foreground">{b.start_time ? new Date(b.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>{" "}
+                      {b.vehicles ? b.vehicles.model : b.clients?.name}
+                    </div>
+                  ))}
+                  {list.length > 3 && <div className="text-[11px] text-muted-foreground px-1">+{list.length - 3}</div>}
+                </div>
+                {n > 0 && <span className="relative md:hidden mt-1 flex gap-0.5">{Array.from({ length: Math.min(n, 3) }, (_, i) => <i key={i} className="h-1.5 w-1.5 rounded-full bg-accent" />)}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+      <div className="lg:sticky lg:top-4 self-start">
+        {loading ? <p className="text-sm text-muted-foreground">…</p> : <DayList day={selected} items={onDay(selected)} open={open} create={create} teamNames={teamNames} />}
+      </div>
     </div>
   );
 }

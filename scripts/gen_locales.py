@@ -369,6 +369,10 @@ T = {
 "scan.noCamera": ("Нет доступа к камере","Kein Kamerazugriff","No camera access","Немає доступу до камери"),
 "scan.noCameraHint": ("Разрешите камеру для Rekordo в настройках браузера или телефона. Можно также отсканировать код обычной камерой телефона.","Erlauben Sie die Kamera für Rekordo in den Browser- oder Telefoneinstellungen. Alternativ den Code mit der normalen Kamera-App scannen.","Allow the camera for Rekordo in your browser or phone settings. You can also scan the code with the regular camera app.","Дозвольте камеру для Rekordo в налаштуваннях браузера чи телефона. Можна також відсканувати код звичайною камерою."),
 }
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from locales_extra import EXTRA
+T.update(EXTRA)
 langs = ["ru","de","en","uk"]
 def nest(i):
     root = {}
