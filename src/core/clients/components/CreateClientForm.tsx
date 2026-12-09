@@ -12,10 +12,12 @@ import { Badge } from "@/shared/ui/badge";
 import { X, Plus } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
 import { toast } from "@/shared/ui/use-toast";
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
 
 const clientSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z.string().min(10, "Phone number must be at least 10 characters"),
+  phone: z.string().optional(),
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   customerId: z.string().optional(),
   messengerApp: z.string().optional(),
@@ -46,6 +48,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String
 const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
 
 export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
+  const { t } = useTranslation();
   const editing = !!client;
   const [interests, setInterests] = useState<string[]>(arr(client?.interests));
   const [hobbies, setHobbies] = useState<string[]>(arr(client?.hobbies));
@@ -62,7 +65,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
       messengerApp: str(client.messenger_app), messengerUsername: str(client.messenger_username), occupation: str(client.occupation),
       workPreferences: str(client.work_preferences), favoriteCoffee: str(client.favorite_coffee), favoriteWater: str(client.favorite_water),
       communicationLanguage: str(client.communication_language) || "English", city: str(client.city), nationality: str(client.nationality),
-      dateOfBirth: str(client.date_of_birth), gender: str(client.gender), notes: str(client.notes),
+      dateOfBirth: str(client.date_of_birth).slice(0, 10), gender: str(client.gender), notes: str(client.special_notes ?? client.notes),
     } : {
       communicationLanguage: "English",
     },
@@ -117,10 +120,11 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
       }
 
       const clientData = {
-        name: data.name,
-        phone: data.phone,
+        name: data.name.trim(),
+        phone: data.phone?.trim() || null,
         email: data.email || null,
-        customer_id: customerId,
+        // empty IDs must stay NULL: the column is unique per studio
+        customer_id: customerId?.trim() || null,
         messenger_app: data.messengerApp || null,
         messenger_username: data.messengerUsername || null,
         occupation: data.occupation || null,
@@ -130,9 +134,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         communication_language: data.communicationLanguage || 'English',
         city: data.city || null,
         nationality: data.nationality || null,
-        date_of_birth: data.dateOfBirth ? new Date(data.dateOfBirth).toISOString().split('T')[0] : null,
+        date_of_birth: data.dateOfBirth ? data.dateOfBirth.slice(0, 10) : null,
         gender: data.gender || null,
-        notes: data.notes || null,
+        special_notes: data.notes || null,
         interests: interests.length > 0 ? interests : [],
         hobbies: hobbies.length > 0 ? hobbies : [],
         tags: tags.length > 0 ? tags : [],
@@ -144,17 +148,14 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
 
       if (error) throw error;
 
-      toast({
-        title: editing ? "Client updated" : "Client created",
-        description: data.name,
-      });
+      toast({ title: editing ? i18n.t("cl.saved") : i18n.t("cl.created"), description: data.name });
 
       onSuccess();
     } catch (error) {
       console.error('Error creating client:', error);
       toast({
-        title: "Error",
-        description: editing ? "Failed to save the client" : "Failed to create client",
+        title: editing ? i18n.t("cl.saveFailed") : i18n.t("cl.createFailed"),
+        description: (error as { message?: string })?.message,
         variant: "destructive",
       });
     } finally {
@@ -168,8 +169,8 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Basic Information */}
         <Card>
           <CardHeader>
-            <CardTitle>Basic Information</CardTitle>
-            <CardDescription>Essential client details</CardDescription>
+            <CardTitle>{t("cf.basic")}</CardTitle>
+            <CardDescription>{t("cf.basicHint")}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
@@ -177,9 +178,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name *</FormLabel>
+                  <FormLabel>{t("cf.name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="John Smith" {...field} />
+                    <Input placeholder={t("cf.namePh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -191,9 +192,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="customerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Customer ID</FormLabel>
+                  <FormLabel>{t("cf.customerId")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Auto-generated if empty" {...field} />
+                    <Input placeholder={t("cf.customerIdPh")} {...field} />
                   </FormControl>
                   <FormDescription>Leave empty to auto-generate</FormDescription>
                   <FormMessage />
@@ -206,9 +207,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number *</FormLabel>
+                  <FormLabel>{t("cf.phone")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="+1234567890" {...field} />
+                    <Input placeholder={t("cf.phonePh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -220,9 +221,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>{t("cf.email")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="john@example.com" {...field} />
+                    <Input placeholder={t("cf.emailPh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -234,7 +235,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="dateOfBirth"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date of Birth</FormLabel>
+                  <FormLabel>{t("cf.dob")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -248,18 +249,18 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gender</FormLabel>
+                  <FormLabel>{t("cf.gender")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select gender" />
+                        <SelectValue placeholder={t("cf.genderPh")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                      <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                      <SelectItem value="male">{t("cf.male")}</SelectItem>
+                      <SelectItem value="female">{t("cf.female")}</SelectItem>
+                      <SelectItem value="other">{t("cf.other")}</SelectItem>
+                      <SelectItem value="prefer_not_to_say">{t("cf.noSay")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -272,8 +273,8 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Contact & Communication */}
         <Card>
           <CardHeader>
-            <CardTitle>Contact & Communication</CardTitle>
-            <CardDescription>How to reach and communicate with the client</CardDescription>
+            <CardTitle>{t("cf.contact")}</CardTitle>
+            <CardDescription>{t("cf.contactHint")}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
@@ -281,15 +282,16 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="messengerApp"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Messenger App</FormLabel>
+                  <FormLabel>{t("cf.messenger")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select messenger app" />
+                        <SelectValue placeholder={t("cf.messengerPh")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="WhatsApp">WhatsApp</SelectItem>
+                      <SelectItem value="Instagram">Instagram</SelectItem>
                       <SelectItem value="Telegram">Telegram</SelectItem>
                       <SelectItem value="Signal">Signal</SelectItem>
                       <SelectItem value="Facebook Messenger">Facebook Messenger</SelectItem>
@@ -307,9 +309,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="messengerUsername"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Messenger Username/Number</FormLabel>
+                  <FormLabel>{t("cf.handle")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="+1234567890 or @username" {...field} />
+                    <Input placeholder={t("cf.handlePh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -321,11 +323,11 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="communicationLanguage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Preferred Language</FormLabel>
+                  <FormLabel>{t("cf.lang")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select language" />
+                        <SelectValue placeholder={t("cf.langPh")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -336,6 +338,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
                       <SelectItem value="Italian">Italiano</SelectItem>
                       <SelectItem value="Portuguese">Português</SelectItem>
                       <SelectItem value="Russian">Русский</SelectItem>
+                      <SelectItem value="Ukrainian">Українська</SelectItem>
                       <SelectItem value="Chinese">中文</SelectItem>
                       <SelectItem value="Japanese">日本語</SelectItem>
                       <SelectItem value="Arabic">العربية</SelectItem>
@@ -351,9 +354,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="city"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>City</FormLabel>
+                  <FormLabel>{t("cf.city")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="New York" {...field} />
+                    <Input placeholder={t("cf.cityPh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -365,9 +368,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="nationality"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nationality</FormLabel>
+                  <FormLabel>{t("cf.nationality")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="American" {...field} />
+                    <Input placeholder={t("cf.nationalityPh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -379,8 +382,8 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Professional Information */}
         <Card>
           <CardHeader>
-            <CardTitle>Professional Information</CardTitle>
-            <CardDescription>Work and career details</CardDescription>
+            <CardTitle>{t("cf.work")}</CardTitle>
+            <CardDescription>{t("cf.workHint")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -388,9 +391,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="occupation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Occupation</FormLabel>
+                  <FormLabel>{t("cf.occupation")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Software Engineer" {...field} />
+                    <Input placeholder={t("cf.occupationPh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -402,10 +405,10 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="workPreferences"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Work Preferences</FormLabel>
+                  <FormLabel>{t("cf.workPrefs")}</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Remote work, flexible hours, prefers morning appointments..."
+                      placeholder={t("cf.workPrefsPh")}
                       className="resize-none"
                       {...field}
                     />
@@ -420,7 +423,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Personal Preferences */}
         <Card>
           <CardHeader>
-            <CardTitle>Personal Preferences</CardTitle>
+            <CardTitle>{t("cf.personal")}</CardTitle>
             <CardDescription>Client's likes and preferences for personalized service</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -429,9 +432,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="favoriteCoffee"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Favorite Coffee</FormLabel>
+                  <FormLabel>{t("cf.coffee")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Espresso, Latte, Americano..." {...field} />
+                    <Input placeholder={t("cf.coffeePh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -443,9 +446,9 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="favoriteWater"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Favorite Water</FormLabel>
+                  <FormLabel>{t("cf.water")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Sparkling, Still, Lemon water..." {...field} />
+                    <Input placeholder={t("cf.waterPh")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -457,16 +460,16 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Interests & Hobbies */}
         <Card>
           <CardHeader>
-            <CardTitle>Interests & Hobbies</CardTitle>
-            <CardDescription>Help build rapport and understand client better</CardDescription>
+            <CardTitle>{t("cf.interests")}</CardTitle>
+            <CardDescription>{t("cf.interestsHint")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Interests */}
             <div>
-              <label className="text-sm font-medium mb-2 block">Interests</label>
+              <label className="text-sm font-medium mb-2 block">{t("cf.interestsLabel")}</label>
               <div className="flex space-x-2 mb-2">
                 <Input
-                  placeholder="Add an interest..."
+                  placeholder={t("cf.interestPh")}
                   value={newInterest}
                   onChange={(e) => setNewInterest(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addInterest())}
@@ -493,10 +496,10 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
 
             {/* Hobbies */}
             <div>
-              <label className="text-sm font-medium mb-2 block">Hobbies</label>
+              <label className="text-sm font-medium mb-2 block">{t("cf.hobbies")}</label>
               <div className="flex space-x-2 mb-2">
                 <Input
-                  placeholder="Add a hobby..."
+                  placeholder={t("cf.hobbyPh")}
                   value={newHobby}
                   onChange={(e) => setNewHobby(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addHobby())}
@@ -523,10 +526,10 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
 
             {/* Tags */}
             <div>
-              <label className="text-sm font-medium mb-2 block">Tags</label>
+              <label className="text-sm font-medium mb-2 block">{t("cf.tags")}</label>
               <div className="flex space-x-2 mb-2">
                 <Input
-                  placeholder="Add a tag (VIP, regular, discount, etc.)..."
+                  placeholder={t("cf.tagPh")}
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
@@ -556,8 +559,8 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
         {/* Notes */}
         <Card>
           <CardHeader>
-            <CardTitle>Additional Notes</CardTitle>
-            <CardDescription>Any additional information about the client</CardDescription>
+            <CardTitle>{t("cf.notesTitle")}</CardTitle>
+            <CardDescription>{t("cf.notesHint")}</CardDescription>
           </CardHeader>
           <CardContent>
             <FormField
@@ -565,10 +568,10 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>{t("cf.notes")}</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Any special notes, preferences, or important information about this client..."
+                      placeholder={t("cf.notesPh")}
                       className="resize-none min-h-20"
                       {...field}
                     />
@@ -586,7 +589,7 @@ export function CreateClientForm({ onSuccess, client }: CreateClientFormProps) {
             Reset Form
           </Button>
           <Button type="submit" disabled={loading} className="bg-accent text-accent-foreground hover:bg-accent/90">
-            {loading ? "Saving..." : editing ? "Save changes" : "Create Client"}
+            {loading ? t("common.loading") : editing ? t("common.save") : t("cl.create")}
           </Button>
         </div>
       </form>
