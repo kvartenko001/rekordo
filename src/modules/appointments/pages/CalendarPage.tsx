@@ -430,10 +430,10 @@ function MonthView({ cursor, selected, setSelected, onDay, active, open, create,
             const list = onDay(d), n = active(list).length, on = isSameDay(d, selected), isToday = isSameDay(d, new Date());
             return (
               <button key={d.toISOString()} type="button" onClick={() => setSelected(d)}
-                className={cn("relative min-h-[64px] md:min-h-[104px] border-b border-r p-1.5 text-left transition-colors hover:bg-muted/40",
+                className={cn("relative flex flex-col items-stretch justify-start min-h-[64px] md:min-h-[104px] border-b border-r p-1.5 text-left transition-colors hover:bg-muted/40",
                   !isSameMonth(d, cursor) && "opacity-40", on && "ring-2 ring-inset ring-accent")}>
                 <span className="absolute inset-0 bg-accent pointer-events-none" style={{ opacity: n ? 0.04 + (n / max) * 0.12 : 0 }} />
-                <span className={cn("relative inline-grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs font-semibold", isToday && "bg-accent text-accent-foreground")}>{d.getDate()}</span>
+                <span className={cn("relative self-start grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs font-semibold leading-none", isToday && "bg-accent text-accent-foreground")}>{d.getDate()}</span>
                 <div className="relative mt-1 space-y-0.5 hidden md:block">
                   {list.slice(0, 3).map((b) => (
                     <div key={b.id} className={cn("truncate rounded px-1 py-0.5 text-[11px]", CLOSED.includes(b.status ?? "") ? "line-through opacity-60" : "bg-background/70")}>
