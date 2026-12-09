@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  addDays, addMonths, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfDay, startOfMonth, startOfWeek,
+  addDays, addMonths, endOfMonth, endOfWeek, isSameDay, isSameMonth, startOfDay, startOfMonth, startOfWeek,
 } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus, Globe, Phone, Check, X, Users } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
@@ -27,6 +27,8 @@ interface Booking extends CardBooking {
 }
 
 const CLOSED = ["canceled", "cancelled", "no_show"];
+/** 24-hour clock in the interface language. */
+const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "");
 const HOUR = 56; // px per hour in the time grids
 const VIEW_KEY = "rk.calendarView";
 
@@ -178,7 +180,7 @@ export default function CalendarPage() {
           <Button variant="outline" size="sm" className="h-9" onClick={today}>{t("cal.today")}</Button>
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => move(1)} aria-label={t("cal.next")}><ChevronRight className="h-4 w-4" /></Button>
         </div>
-        <h2 className="text-base sm:text-lg font-semibold capitalize mr-auto">{title}</h2>
+        <h2 className="text-base sm:text-lg font-semibold first-letter:uppercase mr-auto">{title}</h2>
         {me?.staffId != null && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Switch checked={onlyMine} onCheckedChange={setOnlyMine} /><Users className="h-4 w-4 text-muted-foreground" />{t("team.onlyMine")}
@@ -216,7 +218,7 @@ function HourRail({ hours }: { hours: { lo: number; hi: number } }) {
   return (
     <div className="relative w-12 shrink-0" style={{ height: (hours.hi - hours.lo) * HOUR }}>
       {Array.from({ length: hours.hi - hours.lo }, (_, i) => (
-        <div key={i} className="absolute right-2 -translate-y-1/2 font-mono text-[11px] text-muted-foreground" style={{ top: i * HOUR }}>
+        <div key={i} className="absolute right-2 font-mono text-[11px] text-muted-foreground" style={{ top: i * HOUR + 3 }}>
           {String(hours.lo + i).padStart(2, "0")}:00
         </div>
       ))}
@@ -230,10 +232,9 @@ function Block({ b, top, height, left, width, onClick }: { b: Booking; top: numb
   const tone = st.key === "work" ? "border-l-accent bg-accent/10" : st.key === "ready" ? "border-l-accent bg-accent/25"
     : st.key === "done" ? "border-l-muted-foreground/40 bg-muted/60 opacity-70" : st.key === "requested" ? "border-l-violet-400 bg-violet-500/10 border-dashed"
     : CLOSED.includes(b.status ?? "") ? "border-l-destructive bg-destructive/5 opacity-50" : "border-l-foreground/30 bg-card";
-  const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
   return (
     <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className={cn("absolute rounded-lg border border-l-[3px] px-2 py-1 text-left overflow-hidden shadow-sm hover:shadow-md hover:z-10 transition-shadow", tone)}
+      className={cn("absolute flex flex-col items-stretch justify-start rounded-lg border border-l-[3px] px-2 py-1 text-left overflow-hidden shadow-sm hover:shadow-md hover:z-10 transition-shadow", tone)}
       style={{ top, height: Math.max(height, 26), left, width }}>
       <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">{hm(b.start_time)}–{hm(b.end_time)}
         {st.key === "work" && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />}
@@ -397,7 +398,7 @@ function DayList({ day, items, open, create, teamNames }: { day: Date; items: Bo
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</h3>
+        <h3 className="text-sm font-semibold first-letter:uppercase">{day.toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</h3>
         <Button size="sm" variant="ghost" className="gap-1" onClick={() => create({ date: day })}><Plus className="h-4 w-4" />{t("cal.add")}</Button>
       </div>
       {items.length === 0
@@ -421,7 +422,7 @@ function MonthView({ cursor, selected, setSelected, onDay, active, open, create,
       <Card className="overflow-hidden">
         <div className="grid grid-cols-7 border-b bg-muted/30">
           {days.slice(0, 7).map((d) => (
-            <div key={d.toISOString()} className="px-2 py-2 text-[11px] uppercase text-muted-foreground text-center">{format(d, "EEE")}</div>
+            <div key={d.toISOString()} className="px-2 py-2 text-[11px] uppercase text-muted-foreground text-center">{d.toLocaleDateString(currentLocaleTag(), { weekday: "short" })}</div>
           ))}
         </div>
         <div className="grid grid-cols-7">
@@ -436,7 +437,7 @@ function MonthView({ cursor, selected, setSelected, onDay, active, open, create,
                 <div className="relative mt-1 space-y-0.5 hidden md:block">
                   {list.slice(0, 3).map((b) => (
                     <div key={b.id} className={cn("truncate rounded px-1 py-0.5 text-[11px]", CLOSED.includes(b.status ?? "") ? "line-through opacity-60" : "bg-background/70")}>
-                      <span className="font-mono text-muted-foreground">{b.start_time ? new Date(b.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>{" "}
+                      <span className="font-mono text-muted-foreground">{hm(b.start_time)}</span>{" "}
                       {b.vehicles ? b.vehicles.model : b.clients?.name}
                     </div>
                   ))}

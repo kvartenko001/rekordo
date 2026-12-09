@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
-import { formatMoney } from "@/shared/lib/money";
+import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
 
 /** A yellow number plate, the way the cars look on the Rekordo website. */
 export function Plate({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -25,7 +25,7 @@ export interface CardBooking {
 }
 
 const CLOSED = ["canceled", "cancelled", "no_show"];
-const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--");
+const hm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString(currentLocaleTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "--:--");
 
 /** Where the job stands right now: arrived, in progress (with how far along), ready, done. */
 export function bookingState(b: CardBooking, now = Date.now()) {
@@ -70,7 +70,7 @@ export function BookingCard({ b, team, onClick, compact, className }: {
       className={cn("group w-full text-left rounded-2xl border bg-card p-3 transition-colors hover:border-foreground/30",
         st.key === "requested" && "border-dashed border-violet-400/70", closed && "opacity-55", className)}>
       <div className="flex items-start gap-3">
-        <div className="shrink-0 w-12 rounded-xl bg-muted/70 py-1.5 text-center">
+        <div className="shrink-0 w-[52px] rounded-xl bg-muted/70 py-1.5 text-center">
           <div className="font-mono text-[13px] font-semibold leading-tight">{hm(b.start_time)}</div>
           {!compact && <div className="font-mono text-[10px] text-muted-foreground leading-tight">{hm(b.end_time)}</div>}
         </div>

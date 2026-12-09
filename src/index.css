@@ -194,3 +194,7 @@ All colors MUST be HSL.
     display: none;
   }
 }
+/* Home screen edit mode: widgets wiggle like iPhone icons. */
+@keyframes rk-wiggle { 0%, 100% { transform: rotate(-0.45deg); } 50% { transform: rotate(0.45deg); } }
+.rk-wiggle { animation: rk-wiggle 0.32s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rk-wiggle { animation: none; } }
