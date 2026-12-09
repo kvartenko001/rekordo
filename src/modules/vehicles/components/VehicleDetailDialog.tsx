@@ -133,7 +133,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
 
             <div className="grid gap-3.5 p-4 sm:p-5">
               {/* mileage */}
-              <section className="grid items-center gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+              <section className="grid-cols-1 grid items-center gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
                 <div>
                   <p className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground"><Gauge className="h-3.5 w-3.5" />{t("cars.mileage")}</p>
                   <p className="mt-1.5 whitespace-nowrap font-mono text-4xl font-semibold leading-none tracking-tight">
@@ -156,7 +156,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                 <Kpi label={t("cars.avg")} value={done.length ? <CountUp value={spent / done.length} format={(n) => formatMoney(n, undefined, 0)} /> : "—"} />
               </div>
 
-              <div className="grid gap-3.5 md:grid-cols-2">
+              <div className="grid-cols-1 grid gap-3.5 md:grid-cols-2">
                 {/* protection */}
                 <section className="space-y-3 rounded-2xl border bg-card p-4">
                   <h4 className="text-sm font-semibold">{t("cars.protection")}</h4>
@@ -249,7 +249,7 @@ export function VehicleDetailDialog({ vehicleId, isOpen, onClose, onEdit }: Vehi
                 )}
               </section>
 
-              <div className="grid gap-3.5 md:grid-cols-2">
+              <div className="grid-cols-1 grid gap-3.5 md:grid-cols-2">
                 {/* owner */}
                 <section className="rounded-2xl border bg-card p-4">
                   <h4 className="text-[11.5px] uppercase tracking-wide text-muted-foreground">{t("cars.owner")}</h4>

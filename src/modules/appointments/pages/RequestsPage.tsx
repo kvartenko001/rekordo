@@ -62,10 +62,10 @@ export default function RequestsPage() {
         <p className="text-muted-foreground">{t("req.subtitle")}</p>
       </div>
 
-      <div className="inline-flex rounded-xl border bg-muted/40 p-1">
+      <div className="grid w-full grid-cols-3 rounded-xl border bg-muted/40 p-1 sm:inline-flex sm:w-auto">
         {([["new", t("req.tabNew"), n], ["done", t("req.tabDone"), 0], ["auto", t("req.tabAuto"), 0]] as [Tab, string, number][]).map(([k, l, c]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
-            className={cn("inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors", tab === k ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1.5 text-[13px] font-medium transition-colors sm:gap-2 sm:px-3.5 sm:text-sm", tab === k ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
             {l}{c > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-violet-500 px-1.5 text-[11px] font-bold text-white">{c}</span>}
           </button>
         ))}
@@ -73,7 +73,7 @@ export default function RequestsPage() {
 
       {tab === "auto" ? <MessagesPage embedded /> : tab === "new" ? (
         fresh.isLoading ? <Skeleton /> : n === 0 ? <Empty text={t("req.emptyNew")} /> : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="rk-swipe rk-swipe-wide grid-cols-1 grid gap-3 lg:grid-cols-2">
             {fresh.data!.map((r) => (
               <article key={r.id} className="flex flex-col gap-3 rounded-[22px] border border-violet-400/40 bg-card p-4">
                 <Head r={r} />
@@ -103,7 +103,7 @@ export default function RequestsPage() {
               const info = r.custom_fields?.request;
               const ok = info ? info.decision === "accepted" : !["canceled", "cancelled"].includes(r.status ?? "");
               return (
-                <article key={r.id} className="grid gap-3 rounded-2xl border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                <article key={r.id} className="grid-cols-1 grid gap-3 rounded-2xl border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold", ok ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-destructive/15 text-destructive")}>
@@ -162,7 +162,7 @@ function Body({ r, onOpen }: { r: RequestRow; onOpen: () => void }) {
   );
 }
 
-const Skeleton = () => <div className="grid gap-3 lg:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-[22px] bg-muted" />)}</div>;
+const Skeleton = () => <div className="grid-cols-1 grid gap-3 lg:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-[22px] bg-muted" />)}</div>;
 const Empty = ({ text }: { text: string }) => (
   <div className="grid place-items-center gap-2 rounded-[22px] border border-dashed p-12 text-center text-muted-foreground"><Inbox className="h-8 w-8 opacity-60" /><p>{text}</p></div>
 );

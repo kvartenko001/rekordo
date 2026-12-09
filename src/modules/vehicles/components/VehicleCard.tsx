@@ -95,3 +95,34 @@ function Prot({ on, label }: { on: boolean; label: string }) {
   if (!on) return null;
   return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold", "border-accent/50 text-accent")}><Shield className="h-3 w-3" />{label}</span>;
 }
+
+/** Phone list row: photo, car and plate, owner, protection and the next booking. */
+export function VehicleListRow({ car, owner, visits, onClick }: { car: CarRow; owner?: string | null; visits: CarVisit[]; onClick: () => void }) {
+  const { t } = useTranslation();
+  const now = Date.now();
+  const next = visits.filter((v) => v.start_time && new Date(v.start_time).getTime() > now && !["canceled", "no_show"].includes(v.status ?? ""))
+    .sort((a, b) => a.start_time!.localeCompare(b.start_time!))[0];
+  const prot = protectionOf(car, visits);
+  const photo = car.photos?.[0];
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-muted/60">
+      <span className="relative grid h-12 w-[72px] shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-muted to-background">
+        {photo ? <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" /> : <Car className="h-6 w-6 text-muted-foreground/40" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5"><b className="truncate text-[15px] font-semibold">{car.brand} {car.model}</b></span>
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <Plate className="shrink-0 text-[9px]">{car.license_plate}</Plate>
+          <span className="truncate">{owner ?? t("cars.noOwner")}</span>
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        {next && <span className="flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground"><CalendarClock className="h-3 w-3" />{new Date(next.start_time!).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" })}</span>}
+        <span className="flex gap-1">
+          {prot.ppf && <span className="rounded-full border border-accent/50 px-1.5 text-[10px] text-accent">PPF</span>}
+          {prot.ceramic && <span className="rounded-full border border-accent/50 px-1.5 text-[10px] text-accent">{t("cars.ceramic")}</span>}
+        </span>
+      </span>
+    </button>
+  );
+}

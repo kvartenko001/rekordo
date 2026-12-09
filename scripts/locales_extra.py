@@ -1324,3 +1324,8 @@ EXTRA.update({
 "rep.certGiftedSub": ("ещё подарено на {{amount}}","dazu verschenkt {{amount}}","plus {{amount}} gifted","ще подаровано на {{amount}}"),
 })
 EXTRA.update({"cert.giftShort": ("Подарок","Geschenk","Gift","Подарунок")})
+EXTRA.update({"nav.more": ("Ещё","Mehr","More","Ще")})
+EXTRA.update({
+"inv.countHintShort": ("✓ — совпадает, иначе −/+ или впишите число. Сохраняется только проверенное.","✓ — stimmt, sonst −/+ oder Zahl eingeben. Gespeichert wird nur Geprüftes.","✓ — matches, otherwise −/+ or type the number. Only checked items are saved.","✓ — збігається, інакше −/+ або впишіть число. Зберігається лише перевірене."),
+"cert.kindGiftShort": ("Подарки","Geschenke","Gifts","Подарунки"),
+})

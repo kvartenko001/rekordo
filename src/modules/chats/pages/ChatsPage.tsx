@@ -96,7 +96,7 @@ export default function ChatsPage() {
   };
 
   return (
-    <div className="container mx-auto flex h-[calc(100dvh-9rem)] flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6 md:h-[calc(100dvh-1rem)]">
+    <div className="rk-fill container mx-auto flex h-[calc(100dvh-9rem)] flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6 md:h-[calc(100dvh-1rem)]">
       <div className={cn("flex flex-wrap items-end justify-between gap-3", sel && "hidden lg:flex")}>
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.chats")}</h1>

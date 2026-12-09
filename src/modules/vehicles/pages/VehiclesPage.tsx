@@ -8,7 +8,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import { VehiclesTable } from "@/modules/vehicles/components/VehiclesTable";
 import { VehicleDetailDialog } from "@/modules/vehicles/components/VehicleDetailDialog";
 import { VehicleFormDialog } from "@/modules/vehicles/components/VehicleFormDialog";
-import { VehicleCard, type CarRow, type CarVisit } from "@/modules/vehicles/components/VehicleCard";
+import { VehicleCard, VehicleListRow, type CarRow, type CarVisit } from "@/modules/vehicles/components/VehicleCard";
 
 interface Vehicle {
   id: number;
@@ -131,7 +131,7 @@ export default function VehiclesPage() {
           <h1 className="text-2xl md:text-3xl font-bold">{t("pages.vehicles.title")}</h1>
           <p className="text-sm md:text-base text-muted-foreground">{t("pages.vehicles.subtitle")}</p>
         </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)} className="w-full sm:w-auto">
+        <Button onClick={() => setIsCreateDialogOpen(true)} className="rk-fab w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               {t("cars.add")}
             </Button>
@@ -148,7 +148,7 @@ export default function VehiclesPage() {
             className="pl-10"
           />
         </div>
-        <div className="flex items-center gap-2 self-end">
+        <div className="hidden items-center gap-2 self-end sm:flex">
           <Button
             variant={viewMode === 'cards' ? 'default' : 'outline'}
             size="sm"
@@ -166,6 +166,18 @@ export default function VehiclesPage() {
         </div>
       </div>
 
+      {/* phones: a compact list */}
+      {filterVehicles.length > 0 && (
+        <div className="divide-y overflow-hidden rounded-2xl border bg-card sm:hidden">
+          {filterVehicles.map((vehicle) => (
+            <VehicleListRow key={vehicle.id} car={vehicle as unknown as CarRow}
+              owner={owners.get(vehicle.owner_id ?? -1) ?? null}
+              visits={visits.filter((v) => v.vehicle_id === vehicle.id)}
+              onClick={() => handleViewVehicle(vehicle.id)} />
+          ))}
+        </div>
+      )}
+      <div className="hidden sm:block">
       {viewMode === 'table' ? (
         <div className="overflow-x-auto -mx-4 md:mx-0">
           <div className="min-w-[600px] px-4 md:px-0">
@@ -186,6 +198,7 @@ export default function VehiclesPage() {
           ))}
         </div>
       )}
+      </div>
 
       {filterVehicles.length === 0 && (
         <div className="text-center py-12">

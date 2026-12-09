@@ -36,7 +36,7 @@ export function AbsenceChip({ a, withName = true, className }: { a: Absence; wit
       title={a.reason ?? undefined}>
       <KindIcon kind={a.kind} className="h-3.5 w-3.5 shrink-0" />
       {withName && <span className="font-medium">{a.staff?.name}</span>}
-      <span>{t(`abs.kind.${a.kind}`)} · {spanText(a)}</span>
+      <span className="whitespace-nowrap">{t(`abs.kind.${a.kind}`)} · {spanText(a)}</span>
     </span>
   );
 }

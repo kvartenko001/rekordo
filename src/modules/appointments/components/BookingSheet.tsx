@@ -604,15 +604,15 @@ export function BookingSheet({ open, onOpenChange, appointmentId, defaults, onSa
           </div>
         </div>
 
-        <div className="border-t px-5 py-3 flex items-center gap-2 bg-background">
+        <div className="flex items-center gap-2 border-t bg-background px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5">
           {editing && (
-            <Button variant="ghost" className="gap-2 text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} disabled={saving}>
-              <Trash2 className="h-4 w-4" />{t("bk.delete")}
+            <Button variant="ghost" className="shrink-0 gap-2 px-3 text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} disabled={saving} title={t("bk.delete")}>
+              <Trash2 className="h-4 w-4" /><span className="hidden sm:inline">{t("bk.delete")}</span>
             </Button>
           )}
-          <div className="ml-auto flex gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>{t("bk.cancel")}</Button>
-            <Button onClick={save} disabled={!ready || saving}>{saving ? t("bk.saving") : editing ? t("bk.save") : t("bk.create")}</Button>
+          <div className="ml-auto flex min-w-0 flex-1 gap-2 sm:flex-none">
+            <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => onOpenChange(false)}>{t("bk.cancel")}</Button>
+            <Button className="flex-1 sm:flex-none" onClick={save} disabled={!ready || saving}>{saving ? t("bk.saving") : editing ? t("bk.save") : t("bk.create")}</Button>
           </div>
         </div>
         <IssueCertificateDialog open={issueCert} onOpenChange={setIssueCert} clientId={clientId ?? undefined} onIssued={(id) => setCertId(id)} />

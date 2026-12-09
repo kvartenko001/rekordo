@@ -105,7 +105,7 @@ export function SalaryDetailDialog({ staff, month, year, isOpen, onClose, onStat
 
             <MonthDays staff={staff} p={p} year={year} month={month} />
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid-cols-1 grid gap-4 md:grid-cols-2">
               <section className="rounded-xl border">
                 <h3 className="border-b px-4 py-2.5 text-sm font-semibold">{t("pay.shifts")} · {p.shifts.length}</h3>
                 {p.shifts.length === 0 ? (

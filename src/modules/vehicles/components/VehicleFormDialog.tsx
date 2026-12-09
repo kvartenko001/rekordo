@@ -161,7 +161,7 @@ export function VehicleFormDialog({ vehicleId, open, onOpenChange, onSaved, defa
               </Block>
 
               {/* plate and VIN */}
-              <div className="grid gap-2.5 sm:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+              <div className="grid-cols-1 grid gap-2.5 sm:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
                 <Field label={t("vf.plate")} required bad={tried && missing.plate}>
                   <Input value={f.license_plate} onChange={(e) => set("license_plate", e.target.value.toUpperCase())} placeholder="W-123 AB"
                     className="h-12 border-[#f2c200] bg-[#f2c200] text-center font-mono text-lg font-semibold tracking-wider text-[#111] placeholder:text-[#111]/40" />

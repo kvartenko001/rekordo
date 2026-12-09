@@ -72,7 +72,7 @@ export default function SalaryCalculationPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="rk-kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Wallet} label={t("pay.fund")} value={formatMoney(total, undefined, 0)} />
         <Stat icon={CheckCircle2} label={t("pay.paidOut")} value={formatMoney(paid, undefined, 0)} accent />
         <Stat icon={Hourglass} label={t("pay.toPayTotal")} value={formatMoney(total - paid, undefined, 0)} />
@@ -80,19 +80,19 @@ export default function SalaryCalculationPage() {
       </div>
 
       <Card className="p-4">
-        <div className="flex h-36 items-end gap-1.5">
+        <div className="flex h-36 items-end gap-1 sm:gap-1.5">
           {byMonth.map((list, i) => {
             const sum = list.reduce((a, x) => a + x.total, 0);
             const pd = list.filter((x) => x.status === "paid_out").reduce((a, x) => a + x.total, 0);
             const h = Math.round((sum / maxMonth) * 112);
             const cur = isCurrentYear && i === now.getMonth();
             return (
-              <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1.5" title={`${monthName(year, i + 1)}: ${formatMoney(sum, undefined, 0)}`}>
-                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">{sum ? Math.round(sum / 100) / 10 + "k" : ""}</span>
+              <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${monthName(year, i + 1)}: ${formatMoney(sum, undefined, 0)}`}>
+                <span className="font-mono text-[8px] text-muted-foreground tabular-nums sm:text-[10px]">{sum ? Math.round(sum / 1000) + "k" : ""}</span>
                 <div className="relative w-full overflow-hidden rounded-t-md bg-muted" style={{ height: Math.max(h, 3) }}>
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-accent/40 to-accent" style={{ height: sum ? `${(pd / sum) * 100}%` : 0 }} />
                 </div>
-                <span className={cn("text-[10px] uppercase text-muted-foreground", cur && "font-semibold text-accent")}>{monthName(year, i + 1, "short").replace(".", "")}</span>
+                <span className={cn("max-w-full overflow-hidden text-[9px] uppercase text-muted-foreground sm:text-[10px]", cur && "font-semibold text-accent")}><span className="sm:hidden">{monthName(year, i + 1, "short").replace(".", "").slice(0, 3)}</span><span className="hidden sm:inline">{monthName(year, i + 1, "short").replace(".", "")}</span></span>
               </div>
             );
           })}

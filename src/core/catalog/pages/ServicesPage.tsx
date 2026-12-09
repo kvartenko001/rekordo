@@ -88,17 +88,17 @@ export default function ServicesPage() {
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("pages.services.title")}</h1>
           <p className="text-muted-foreground">{t("svc.pageSub", { count: services.length, steps: withSteps, margin: Math.round(avgMargin) })}</p>
         </div>
-        <Button className="gap-2" onClick={() => setEditor({ service: null })}><Plus className="h-4 w-4" />{t("svc.add")}</Button>
+        <Button className="rk-fab w-full gap-2 sm:w-auto" onClick={() => setEditor({ service: null })}><Plus className="h-4 w-4" />{t("svc.add")}</Button>
       </div>
 
       {libraryTodo.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-accent/45 bg-accent/[.07] p-4">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><BookOpen className="h-5 w-5" /></span>
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-accent/45 bg-accent/[.07] p-3 sm:p-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground"><BookOpen className="h-5 w-5" /></span>
+          <div className="min-w-[12rem] flex-1">
             <p className="font-semibold">{t("svc.lib.title", { count: libraryTodo.length })}</p>
-            <p className="text-sm text-muted-foreground">{libraryTodo.map((x) => localized(x.s, i18n.language).name).join(" · ")} — {t("svc.lib.text")}</p>
+            <p className="hidden text-sm text-muted-foreground sm:block">{libraryTodo.map((x) => localized(x.s, i18n.language).name).join(" · ")} — {t("svc.lib.text")}</p>
           </div>
-          <Button className="gap-1.5" disabled={libBusy} onClick={applyAll}>{libBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}{t("svc.lib.apply")}</Button>
+          <Button className="w-full gap-1.5 sm:w-auto" disabled={libBusy} onClick={applyAll}>{libBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}{t("svc.lib.apply")}</Button>
         </div>
       )}
 
@@ -107,7 +107,7 @@ export default function ServicesPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("svc.search")} className="pl-9" />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="rk-chips flex flex-wrap gap-1.5">
           {cats.map((c) => (
             <button key={c} type="button" onClick={() => setCat(c)}
               className={cn("rounded-full border px-3 py-1.5 text-xs transition-colors", cat === c ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>
@@ -118,7 +118,7 @@ export default function ServicesPage() {
       </div>
 
       {list.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-[22px] bg-muted" />)}</div>
+        <div className="grid-cols-1 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-[22px] bg-muted" />)}</div>
       ) : shown.length === 0 ? (
         <div className="grid place-items-center gap-3 rounded-[22px] border border-dashed p-12 text-center">
           <Wrench className="h-8 w-8 text-muted-foreground" />
@@ -126,7 +126,7 @@ export default function ServicesPage() {
           {!services.length && <Button className="gap-2" onClick={() => setEditor({ service: null })}><Sparkles className="h-4 w-4" />{t("svc.emptyCta")}</Button>}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid-cols-1 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((s) => <Tile key={s.id} s={s} done={usage.data?.get(s.id) ?? 0} onClick={() => setOpenId(s.id)} />)}
         </div>
       )}

@@ -130,7 +130,7 @@ export default function FinancePage() {
         </div>
       </div>
 
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+      <div className="rk-kpis grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi icon={Wallet} label="Revenue" value={formatMoney(revenue, undefined, 0)}
           note={change == null ? "No data for the period before" : `${change >= 0 ? "+" : ""}${change.toFixed(0)}% vs the period before`} up={change == null ? undefined : change >= 0} />
         <Kpi icon={Receipt} label="Expenses" value={formatMoney(spent, undefined, 0)} note={`${expenses.length} ${expenses.length === 1 ? "entry" : "entries"}`} />
@@ -145,7 +145,7 @@ export default function FinancePage() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid-cols-1 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Revenue {period === "year" ? "by month" : "by day"}</CardTitle>
@@ -179,7 +179,7 @@ export default function FinancePage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-base">What earned the most</CardTitle></CardHeader>
           <CardContent className="space-y-3">

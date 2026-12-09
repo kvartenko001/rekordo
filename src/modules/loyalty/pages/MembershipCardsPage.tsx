@@ -45,7 +45,7 @@ export default function MembershipCardsPage() {
         <p className="text-sm text-muted-foreground sm:text-base">{t("pages.loyalty.members", { count: members.length })}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="rk-swipe grid-cols-1 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {types.map((type) => {
           const n = members.filter((m) => m.card_type === type).length;
           const disc = members.find((m) => m.card_type === type)?.discount ?? TIERS.find((x) => x.type === type)?.discount ?? 0;
@@ -66,21 +66,23 @@ export default function MembershipCardsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("vf.searchClient")} className="pl-9" />
         </div>
-        {["all", ...types].map((x) => (
-          <button key={x} type="button" onClick={() => setTier(x)}
-            className={cn("rounded-full border px-3 py-1.5 text-sm", tier === x ? "border-accent bg-accent text-accent-foreground" : "hover:border-foreground/40")}>
-            {x === "all" ? t("cert.all") : tierName(x)}
-          </button>
-        ))}
+        <div className="rk-chips flex w-full gap-2 sm:w-auto">
+          {["all", ...types].map((x) => (
+            <button key={x} type="button" onClick={() => setTier(x)}
+              className={cn("rounded-full border px-3 py-1.5 text-sm", tier === x ? "border-accent bg-accent text-accent-foreground" : "hover:border-foreground/40")}>
+              {x === "all" ? t("cert.all") : tierName(x)}
+            </button>
+          ))}
+        </div>
       </div>
 
       {cards.isLoading ? <p className="py-10 text-center text-muted-foreground">{t("common.loading")}</p>
         : list.length === 0 ? <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">{t("loy.none")}</p> : (
-          <div className="grid gap-2 md:grid-cols-2">
+          <div className="grid-cols-1 grid gap-2 md:grid-cols-2">
             {list.map((m) => (
               <button key={m.card_id} type="button" onClick={() => navigate(`/clients?open=${m.id}`)}
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[14px] border bg-card px-3.5 py-3 text-left hover:border-foreground/35">

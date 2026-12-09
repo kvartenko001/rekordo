@@ -217,16 +217,17 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+        <DialogHeader className="text-left">
           <DialogTitle asChild>
-            <div className="flex flex-wrap items-center gap-4 pr-6">
-              <Avatar className={cn("h-16 w-16", isOwner && "ring-2 ring-accent ring-offset-2 ring-offset-background")}>
+            <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+              <Avatar className={cn("h-14 w-14 shrink-0 sm:h-16 sm:w-16", isOwner && "ring-2 ring-accent ring-offset-2 ring-offset-background")}>
                 <AvatarImage src={staff.profile_photo || undefined} className="object-cover" />
                 <AvatarFallback>{staff.name.split(" ").map((n) => n[0]).join("")}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-2xl font-bold">{staff.name}</h2>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h2 className="max-w-full truncate text-xl font-bold sm:text-2xl">{staff.name}</h2>
                   {staff.staff_code && <Badge variant="outline" className="font-mono">№ {staff.staff_code}</Badge>}
                   {isOwner && <Badge className="gap-1 bg-accent text-accent-foreground"><Crown className="h-3 w-3" />{t("role.owner")}</Badge>}
                 </div>
@@ -235,19 +236,22 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                     .filter((x, i, a) => x && a.findIndex((y) => (y ?? "").toLowerCase() === (x ?? "").toLowerCase()) === i).join(" · ")}
                 </p>
               </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
               <InviteAccessButton staffId={staff.id} defaultEmail={staff.email} />
               <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" />{t("common.edit")}</Button>
               <DeleteRecord kind="staff" id={staff.id} name={staff.name} onDeleted={() => { onOpenChange(false); onStaffUpdated?.(); }} />
+              </div>
             </div>
           </DialogTitle>
           <DialogDescription className="sr-only">{staff.name}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
           {stats.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="rounded-lg border border-border p-3">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="h-3.5 w-3.5" />{label}</div>
-              <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
+            <div key={label} className="min-w-0 rounded-lg border border-border p-2 sm:p-3">
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground sm:text-xs"><Icon className="hidden h-3.5 w-3.5 shrink-0 sm:block" /><span className="truncate">{label}</span></div>
+              <div className="mt-1 truncate text-sm font-bold tabular-nums sm:text-xl">{value}</div>
             </div>
           ))}
         </div>
@@ -260,7 +264,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
           </TabsList>
 
           <TabsContent value="profile" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid-cols-1 grid gap-4 md:grid-cols-2">
               <Card>
                 <CardContent className="p-0">
                   <dl className="divide-y divide-border">

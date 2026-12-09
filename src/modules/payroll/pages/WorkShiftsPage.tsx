@@ -130,12 +130,12 @@ export default function WorkShiftsPage() {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="gap-2"><Link to="/kiosk"><MonitorSmartphone className="h-4 w-4" />{t("kiosk.open")}</Link></Button>
           {mgr && <Button variant="outline" className="gap-2" onClick={() => setAbsFor(null)}><UserX className="h-4 w-4" />{t("abs.add")}</Button>}
-          {mgr && <Button className="gap-2" onClick={() => setAdd({ date: dayKey })}><CalendarPlus className="h-4 w-4" />{t("sh.add")}</Button>}
+          {mgr && <Button className="rk-fab gap-2" onClick={() => setAdd({ date: dayKey })}><CalendarPlus className="h-4 w-4" />{t("sh.add")}</Button>}
         </div>
       </div>
 
       {/* numbers for the chosen day, all from real shifts, check-ins and absences */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="rk-kpis rk-kpis-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={isToday ? t("sh.k.workingNow") : t("sh.k.worked")} value={isToday ? count("working") : count("done") + count("working")} tone="text-accent" />
         <Kpi label={t("sh.k.scheduled")} value={scheduled} />
         <Kpi label={t("sh.k.out")} value={count("absent")} tone={count("absent") ? "text-rose-500" : undefined} to={count("absent") && mgr ? "/absences" : undefined} />
@@ -180,19 +180,19 @@ export default function WorkShiftsPage() {
         : view === "day" ? (
           <Card className="overflow-hidden">
             {rows.map(({ p, shift, absence, status }) => (
-              <div key={p.id} className={cn("flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-0", status === "working" && "bg-accent/[0.04]")}>
-                <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">
+              <div key={p.id} className={cn("grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b px-3.5 py-3 last:border-0 sm:flex sm:flex-wrap sm:gap-3 sm:px-4", status === "working" && "bg-accent/[0.04]")}>
+                <span className="relative row-span-2 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">
                   {p.name.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase()}
                   <i className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card",
                     status === "working" ? "bg-accent" : status === "absent" ? "bg-rose-500" : status === "late" ? "bg-amber-500" : "bg-muted-foreground/40")} />
                 </span>
-                <div className="min-w-[140px] flex-1">
-                  <Link to={`/staff?open=${p.id}`} className="font-medium hover:underline">{p.name}</Link>
+                <div className="min-w-0 sm:min-w-[140px] sm:flex-1">
+                  <Link to={`/staff?open=${p.id}`} className="block truncate font-medium hover:underline sm:inline">{p.name}</Link>
                   <div className="text-xs text-muted-foreground">{p.position ?? ""}</div>
                 </div>
-                <div className="min-w-[120px] text-sm">
+                <div className="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 text-sm sm:block sm:min-w-[110px]">
                   {shift ? (
-                    <span className={cn("inline-flex items-center gap-1.5 font-mono", status === "absent" && "text-muted-foreground line-through")}>
+                    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap font-mono", status === "absent" && "text-muted-foreground line-through")}>
                       <Clock className="h-3.5 w-3.5" />{hm(shift.start_time)}–{hm(shift.end_time)}
                     </span>
                   ) : <span className="text-muted-foreground">{t("sh.noShift")}</span>}
@@ -202,9 +202,9 @@ export default function WorkShiftsPage() {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="col-start-3 row-span-2 row-start-1 flex max-w-[136px] flex-wrap items-center justify-end gap-1 sm:max-w-none sm:gap-1.5">
                   {absence ? (
-                    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", KIND_TONE[absence.kind])} title={absence.reason ?? undefined}>
+                    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs", KIND_TONE[absence.kind])} title={absence.reason ?? undefined}>
                       <KindIcon kind={absence.kind} className="h-3.5 w-3.5" />{t(`abs.kind.${absence.kind}`)} · {spanText(absence)}
                     </span>
                   ) : (

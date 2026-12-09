@@ -67,15 +67,16 @@ export function CountDialog({ items, v2, onClose, startCat }: { items: Item[]; v
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex max-h-[94vh] max-w-3xl flex-col gap-3 overflow-hidden">
+      <DialogContent className="rk-full flex max-h-[94vh] max-w-3xl flex-col gap-3 overflow-hidden">
         <DialogHeader>
           <DialogTitle>{t("inv.countTitle")}</DialogTitle>
-          <DialogDescription>{t("inv.countHint")}</DialogDescription>
+          <DialogDescription className="hidden sm:block">{t("inv.countHint")}</DialogDescription>
+          <DialogDescription className="text-xs sm:hidden">{t("inv.countHintShort")}</DialogDescription>
         </DialogHeader>
 
         {!review ? (
           <>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="rk-chips flex flex-wrap gap-1.5">
               {cats.map((c) => (
                 <button key={c} type="button" onClick={() => setCat(c)}
                   className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", cat === c ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>
@@ -90,26 +91,26 @@ export function CountDialog({ items, v2, onClose, startCat }: { items: Item[]; v
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("inv.search")} className="pl-9" />
               </div>
-              <Button variant="outline" className="gap-1.5" onClick={allMatch}><CheckCheck className="h-4 w-4" />{t("inv.allMatch")}</Button>
+              <Button variant="outline" className="shrink-0 gap-1.5 px-3" onClick={allMatch} title={t("inv.allMatch")}><CheckCheck className="h-4 w-4" /><span className="hidden min-[400px]:inline">{t("inv.allMatch")}</span></Button>
             </div>
 
             <div className="-mx-1 min-h-0 flex-1 space-y-1.5 overflow-y-auto px-1">
               {shown.map((i) => {
                 const d = diff(i), isDone = done(i);
                 return (
-                  <div key={i.id} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2",
+                  <div key={i.id} className={cn("flex items-center gap-1.5 rounded-xl border px-2.5 py-2 sm:gap-2 sm:px-3",
                     isDone && d === 0 && "border-accent/50 bg-accent/5", isDone && d !== 0 && "border-amber-500/50 bg-amber-500/5")}>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{i.name}</p>
+                      <p className="line-clamp-2 text-sm font-medium leading-tight sm:truncate">{i.name}</p>
                       <p className="truncate text-xs text-muted-foreground">{[i.brand, i.volume].filter(Boolean).join(" · ")}{i.brand || i.volume ? " · " : ""}{t("inv.expected", { qty: fmtQty(i.quantity), unit: unit(i) })}</p>
                     </div>
                     {isDone && d !== 0 && <span className="font-mono text-sm text-amber-600 dark:text-amber-300">{d > 0 ? "+" : ""}{fmtQty(d)}</span>}
-                    <Button size="icon" variant={isDone && d === 0 ? "default" : "outline"} className="h-9 w-9 shrink-0" title={t("inv.matches")} onClick={() => { set(i, fmtQty(i.quantity)); next(i); }}><Check className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="outline" className="h-9 w-9 shrink-0" onClick={() => step(i, -1)} aria-label="−1"><Minus className="h-4 w-4" /></Button>
+                    <Button size="icon" variant={isDone && d === 0 ? "default" : "outline"} className="h-10 w-10 shrink-0 sm:h-9 sm:w-9" title={t("inv.matches")} onClick={() => { set(i, fmtQty(i.quantity)); next(i); }}><Check className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="outline" className="h-10 w-9 shrink-0 sm:h-9" onClick={() => step(i, -1)} aria-label="−1"><Minus className="h-4 w-4" /></Button>
                     <Input ref={(el) => { inputs.current[i.id] = el; }} inputMode="decimal" value={counted[i.id] ?? ""} placeholder={fmtQty(i.quantity)}
                       onChange={(e) => set(i, e.target.value)} onKeyDown={(e) => e.key === "Enter" && next(i)}
-                      className="h-9 w-16 shrink-0 text-center font-mono" />
-                    <Button size="icon" variant="outline" className="h-9 w-9 shrink-0" onClick={() => step(i, 1)} aria-label="+1"><Plus className="h-4 w-4" /></Button>
+                      className="h-10 w-14 shrink-0 px-1 text-center font-mono sm:h-9 sm:w-16" />
+                    <Button size="icon" variant="outline" className="h-10 w-9 shrink-0 sm:h-9" onClick={() => step(i, 1)} aria-label="+1"><Plus className="h-4 w-4" /></Button>
                   </div>
                 );
               })}
@@ -118,7 +119,7 @@ export function CountDialog({ items, v2, onClose, startCat }: { items: Item[]; v
 
             <div className="flex flex-wrap items-center gap-2 border-t pt-3">
               <span className="mr-auto text-sm">{t("inv.countProgress", { done: checked.length, total: items.length })}{diffs.length ? <span className="ml-1 text-amber-600 dark:text-amber-300">· {t("inv.countDiffs", { count: diffs.length })}</span> : null}</span>
-              <Button variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
+              <Button variant="ghost" className="hidden sm:inline-flex" onClick={onClose}>{t("common.cancel")}</Button>
               <Button disabled={!checked.length} onClick={() => setReview(true)}>{t("inv.countNext")}</Button>
             </div>
           </>

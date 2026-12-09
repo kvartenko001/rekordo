@@ -43,7 +43,7 @@ export function StaffPayTab({ staff, onNavigate }: { staff: PayStaff; onNavigate
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid-cols-1 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border p-4">
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{payTypeLabel(type, t)}</p>
           <p className="mt-1.5 font-mono text-xl font-semibold">{rate ? `${formatMoney(rate, undefined, type === "hourly" ? 2 : 0)}` : "—"}<span className="ml-1 text-xs text-muted-foreground">/ {unit}</span></p>

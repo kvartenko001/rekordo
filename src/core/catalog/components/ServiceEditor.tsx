@@ -225,7 +225,7 @@ export function ServiceEditor({ open, onOpenChange, service, onSaved }: Props) {
                 ))}
               </div>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid-cols-1 grid gap-2.5 sm:grid-cols-2">
               <Field label={t("svc.price")}>
                 <Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" className="font-mono" />
               </Field>
@@ -305,7 +305,7 @@ export function ServiceEditor({ open, onOpenChange, service, onSaved }: Props) {
               <datalist id="svc-stock">{stock.map((n) => <option key={n} value={n} />)}</datalist>
               <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setMaterials((xs) => [...xs, { name: "", quantity: "", cost: "" }])}><Plus className="h-4 w-4" />{t("svc.addMat")}</Button>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid-cols-1 grid gap-2.5 sm:grid-cols-2">
               <Field label={t("svc.labor")}><Input inputMode="decimal" value={labor} onChange={(e) => setLabor(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" className="font-mono" /></Field>
               <Field label={t("svc.overhead")}><Input inputMode="decimal" value={overhead} onChange={(e) => setOverhead(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" className="font-mono" /></Field>
             </div>

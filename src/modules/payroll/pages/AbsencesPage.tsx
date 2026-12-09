@@ -61,7 +61,7 @@ export default function AbsencesPage() {
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("nav.absences")}</h1>
           <p className="text-muted-foreground">{t("abs.pageSubtitle")}</p>
         </div>
-        <Button onClick={() => setAddOpen(true)} className="gap-2"><Plus className="h-4 w-4" />{t("abs.add")}</Button>
+        <Button onClick={() => setAddOpen(true)} className="rk-fab gap-2"><Plus className="h-4 w-4" />{t("abs.add")}</Button>
       </div>
 
       {abs.isLoading ? <p className="text-muted-foreground">{t("common.loading")}</p>
@@ -118,25 +118,25 @@ function AbsenceCard({ a, items, loading, name, onChanged }: {
     <Card className={cn(!a.seen_at && "border-rose-400/60")}>
       <CardContent className="p-4 space-y-4">
         <div className="flex flex-wrap items-start gap-3">
-          <span className={cn("grid h-11 w-11 place-items-center rounded-xl border", KIND_TONE[a.kind])}><KindIcon kind={a.kind} className="h-5 w-5" /></span>
-          <div className="flex-1 min-w-0">
+          <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl border", KIND_TONE[a.kind])}><KindIcon kind={a.kind} className="h-5 w-5" /></span>
+          <div className="min-w-[10rem] flex-1">
             <div className="font-semibold text-lg leading-tight">{a.staff?.name}</div>
             <div className="text-sm text-muted-foreground">
               {t(`abs.kind.${a.kind}`)} · {spanText(a)} · {t("abs.days", { count: daysOf(a) })}
             </div>
             {a.reason && <p className="mt-1.5 text-sm italic">“{a.reason}”</p>}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-wrap gap-2 pl-14 sm:w-auto sm:pl-0">
             {a.document_path && <NoteLink path={a.document_path} name={a.document_name} />}
             <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => cancel.mutate()} disabled={cancel.isPending}>{t("abs.cancel")}</Button>
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold">{t("abs.affected")}</h3>
             {auto.length > 1 && (
-              <Button size="sm" className="ml-auto gap-1.5" onClick={() => apply.mutate(auto.map((item) => ({ item, plan: item.plans[0] })))} disabled={apply.isPending}>
+              <Button size="sm" className="w-full gap-1.5 sm:ml-auto sm:w-auto" onClick={() => apply.mutate(auto.map((item) => ({ item, plan: item.plans[0] })))} disabled={apply.isPending}>
                 <Sparkles className="h-4 w-4" />{t("abs.applyAll", { count: auto.length })}
               </Button>
             )}
@@ -144,10 +144,14 @@ function AbsenceCard({ a, items, loading, name, onChanged }: {
           {loading ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
             : !items.length ? (
               <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground flex items-center gap-2"><Check className="h-4 w-4 text-accent" />{t("abs.nothingToDo")}</p>
-            ) : items.map((item) => (
-              <CoverRow key={item.b.id} item={item} name={name} busy={apply.isPending}
-                onApply={(plan) => apply.mutate([{ item, plan }])} onMessage={(kind) => setMsg({ item, kind })} />
-            ))}
+            ) : (
+              <div className="rk-swipe rk-swipe-wide space-y-2 sm:space-y-2">
+                {items.map((item) => (
+                  <CoverRow key={item.b.id} item={item} name={name} busy={apply.isPending}
+                    onApply={(plan) => apply.mutate([{ item, plan }])} onMessage={(kind) => setMsg({ item, kind })} />
+                ))}
+              </div>
+            )}
         </div>
       </CardContent>
       {msg && <ClientMessage item={msg.item} kind={msg.kind} onClose={() => setMsg(null)} onDone={() => { setMsg(null); onChanged(); }} />}

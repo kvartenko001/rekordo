@@ -8,7 +8,7 @@ export default function PaymentsPage() {
   const { t } = useTranslation();
   return (
     <div className="container mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div className="flex items-start gap-3">
+      <div className="rk-title flex items-start gap-3">
         <CreditCard className="h-6 w-6 sm:h-8 sm:w-8 text-primary flex-shrink-0 mt-1" />
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("pages.payments.title")}</h1>

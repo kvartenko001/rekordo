@@ -57,33 +57,35 @@ export default function CertificatesPage() {
           <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.certificates")}</h1>
           <p className="text-sm text-muted-foreground sm:text-base">{t("cert.subtitle")}</p>
         </div>
-        <Button onClick={() => setCreating(true)} className="gap-2"><Plus className="h-4 w-4" />{t("cert.issue")}</Button>
+        <Button onClick={() => setCreating(true)} className="rk-fab w-full gap-2 sm:w-auto"><Plus className="h-4 w-4" />{t("cert.issue")}</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="rk-kpis grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label={t("cert.sold")} value={<CountUp value={sold} format={(n) => formatMoney(n, undefined, 0)} />} sub={t("rep.certCount", { count: rows.length - giftCount })} />
         <Stat label={t("cert.gifted")} value={<CountUp value={gifted} format={(n) => formatMoney(n, undefined, 0)} />} sub={`${t("cert.fromStudio")} · ${t("rep.certCount", { count: giftCount })}`} />
         <Stat label={t("cert.left")} value={<CountUp value={left} format={(n) => formatMoney(n, undefined, 0)} />} accent />
         <Stat label={t("cert.count")} value={<CountUp value={rows.length} />} />
-        <Stat className="col-span-2 lg:col-span-1" label={t("cert.activeCount")} value={<CountUp value={rows.filter((r) => r.s.status === "active" || r.s.status === "partly").length} />} />
+        <Stat label={t("cert.activeCount")} value={<CountUp value={rows.filter((r) => r.s.status === "active" || r.s.status === "partly").length} />} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("cert.search")} className="pl-9" />
         </div>
-        {FILTERS.map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)}
-            className={cn("rounded-full border px-3 py-1.5 text-sm", filter === f ? "border-accent bg-accent text-accent-foreground" : "hover:border-foreground/40")}>
-            {f === "all" ? t("cert.all") : t(`cert.st.${f}`)}
-          </button>
-        ))}
-        <div className="ml-auto inline-flex rounded-full border p-0.5">
+        <div className="rk-chips flex w-full gap-2 sm:w-auto">
+          {FILTERS.map((f) => (
+            <button key={f} type="button" onClick={() => setFilter(f)}
+              className={cn("rounded-full border px-3 py-1.5 text-sm", filter === f ? "border-accent bg-accent text-accent-foreground" : "hover:border-foreground/40")}>
+              {f === "all" ? t("cert.all") : t(`cert.st.${f}`)}
+            </button>
+          ))}
+        </div>
+        <div className="grid w-full grid-cols-3 rounded-full border p-0.5 sm:ml-auto sm:inline-flex sm:w-auto">
           {(["all", "sold", "gift"] as const).map((k) => (
             <button key={k} type="button" onClick={() => setKind(k)}
-              className={cn("rounded-full px-3 py-1 text-sm", kind === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
-              {k === "all" ? t("cert.kindAll") : k === "sold" ? t("cert.kindSold") : t("cert.kindGift")}
+              className={cn("truncate rounded-full px-3 py-1 text-sm", kind === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+              {k === "all" ? t("cert.kindAll") : k === "sold" ? t("cert.kindSold") : <><span className="sm:hidden">{t("cert.kindGiftShort")}</span><span className="hidden sm:inline">{t("cert.kindGift")}</span></>}
             </button>
           ))}
         </div>
@@ -95,7 +97,7 @@ export default function CertificatesPage() {
             <Gift className="mx-auto mb-3 h-8 w-8" />{rows.length ? t("cert.noMatch") : t("cert.none")}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="rk-swipe grid-cols-1 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map(({ c }) => <GiftCert key={c.id} c={c} x={extras[String(c.id)]} onClick={() => setOpen(c.id)} />)}
           </div>
         )}
@@ -163,7 +165,7 @@ export function CertificateDialog({ id, onClose }: { id: number | null; onClose:
               </DialogTitle>
               <DialogDescription>{t("cert.issuedOn", { date: new Date(c.created_at).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "long", year: "numeric" }) })}</DialogDescription>
             </DialogHeader>
-            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)]">
+            <div className="grid-cols-1 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)]">
               <GiftCert c={c} x={x} />
               <div className="space-y-3">
                 {c.clients && (

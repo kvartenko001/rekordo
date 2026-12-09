@@ -151,7 +151,7 @@ export default function BookingPage() {
           {p.services.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("booking.noServices")}</p>
           ) : (
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid-cols-1 grid gap-2 sm:grid-cols-2">
               {p.services.map((s) => (
                 <button key={s.id} type="button" onClick={() => { setService(s); setSlot(null); }}
                   className="text-left rounded-xl border bg-card p-4 hover:border-primary transition-colors">
@@ -221,7 +221,7 @@ export default function BookingPage() {
         {service && slot && (
           <Step n={3} title={t("booking.stepDetails")}>
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (canSend) book.mutate(); }}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
                 <Field label={t("booking.name")} required><Input value={form.name} onChange={set("name")} autoComplete="name" required /></Field>
                 <Field label={t("booking.phone")}><Input value={form.phone} onChange={set("phone")} type="tel" autoComplete="tel" inputMode="tel" /></Field>
                 <Field label={t("booking.email")} className="sm:col-span-2"><Input value={form.email} onChange={set("email")} type="email" autoComplete="email" /></Field>

@@ -140,7 +140,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
       <DialogContent className="flex max-h-[94vh] max-w-4xl flex-col gap-0 overflow-hidden p-0">
         <div className="min-h-0 flex-1 overflow-y-auto">
           {/* header */}
-          <div className="grid gap-4 border-b bg-gradient-to-br from-accent/[.07] to-transparent p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
+          <div className="grid-cols-1 grid gap-4 border-b bg-gradient-to-br from-accent/[.07] to-transparent p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
             <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-muted text-lg font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-background">
               {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initials}
             </div>
@@ -184,7 +184,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
               </div>
             ))}
 
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+            <div className="grid-cols-1 grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
               {/* visits by month */}
               <section className="rounded-2xl border bg-card p-4">
                 <h4 className="text-sm font-semibold">{t("cl.byMonth")}</h4>
@@ -214,7 +214,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
               </section>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid-cols-1 grid gap-4 md:grid-cols-2">
               {/* loyalty card */}
               <section className="rounded-2xl border bg-card p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -260,7 +260,7 @@ export function ClientProfileDialog({ client: initial, open, onOpenChange, onCli
                 <Button size="sm" variant="ghost" className="h-8 gap-1.5" onClick={() => setAddCar(true)}><Plus className="h-4 w-4" />{t("cars.add")}</Button>
               </div>
               {cars.length ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid-cols-1 grid gap-3 sm:grid-cols-2">
                   {cars.map((v) => <VehicleCard key={v.id} car={v} owner={c.name} visits={carVisits(v.id)} onClick={() => setOpenCar(v.id)} />)}
                 </div>
               ) : <p className="rounded-[14px] border border-dashed p-4 text-center text-sm text-muted-foreground">{t("cl.noCars")}</p>}

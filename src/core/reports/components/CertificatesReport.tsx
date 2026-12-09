@@ -82,7 +82,7 @@ export function CertificatesReport() {
 
       {certs.isLoading ? <p className="py-16 text-center text-muted-foreground">{t("common.loading")}</p> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rk-kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={t("rep.certSold", { year })} value={sum(s.sold.map((r) => r.st.amount))} sub={`${t("rep.certCount", { count: s.sold.length })}${s.gifts.length ? ` · ${t("rep.certGiftedSub", { amount: money0(sum(s.gifts.map((r) => r.st.amount))), count: s.gifts.length })}` : ""}`} />
             <Stat label={t("rep.certSpent", { year })} value={sum(s.uses.map((u) => u.amount))} sub={t("rep.visitsWord", { count: s.uses.length })} />
             <Stat label={t("rep.certOwed")} value={s.owed} sub={t("rep.certOwedHint")} accent />
@@ -109,7 +109,7 @@ export function CertificatesReport() {
             </div>
           </section>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
             <section className="rounded-2xl border bg-card p-4">
               <h3 className="text-sm font-semibold">{t("rep.certPaidFor")}</h3>
               {s.byService.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{t("cert.notUsed")}</p> : (

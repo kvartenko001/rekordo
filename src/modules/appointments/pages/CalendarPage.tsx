@@ -170,7 +170,7 @@ export default function CalendarPage() {
           <h1 className="text-xl md:text-3xl font-bold text-foreground">{t("pages.calendar.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("pages.calendar.subtitle")}</p>
         </div>
-        <Button onClick={() => create({ date: selected })} className="gap-2 w-full sm:w-auto"><Plus className="h-4 w-4" />{t("cal.newBooking")}</Button>
+        <Button onClick={() => create({ date: selected })} className="rk-fab gap-2 w-full sm:w-auto"><Plus className="h-4 w-4" />{t("cal.newBooking")}</Button>
       </div>
 
       {requests.length > 0 && (
@@ -178,9 +178,9 @@ export default function CalendarPage() {
           <CardContent className="p-3 md:p-4 space-y-3">
             <div className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-violet-500" />{t("requests.title", { count: requests.length })}
               <Button size="sm" variant="ghost" className="ml-auto h-7 text-xs" asChild><Link to="/requests">{t("req.all")}</Link></Button></div>
-            <div className="grid gap-2 lg:grid-cols-2">
+            <div className="rk-swipe rk-swipe-wide grid grid-cols-1 gap-2 lg:grid-cols-2">
               {requests.map((r) => (
-                <div key={r.id} className="rounded-xl border p-3 space-y-2">
+                <div key={r.id} className="min-w-0 rounded-xl border p-3 space-y-2">
                   <BookingCard b={r} onClick={() => open(r.id)} className="border-0 p-0 hover:border-0" />
                   {r.special_instructions && <p className="text-sm text-muted-foreground italic">“{r.special_instructions}”</p>}
                   <div className="flex flex-wrap gap-2">
@@ -478,7 +478,7 @@ function MonthView({ cursor, selected, setSelected, onDay, active, open, create,
   const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
   const max = Math.max(1, ...days.map((d) => active(onDay(d)).length));
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid-cols-1 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
       <Card className="overflow-hidden">
         <div className="grid grid-cols-7 border-b bg-muted/30">
           {days.slice(0, 7).map((d) => (

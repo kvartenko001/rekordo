@@ -154,13 +154,13 @@ export function ItemDialog({ item, items, v2, defaultCat, onClose }: {
         </DialogHeader>
 
         {editing && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
-            <div className="mr-auto">
+          <div className="grid grid-cols-4 items-center gap-2 rounded-xl border p-3 sm:flex sm:flex-wrap sm:gap-3">
+            <div className="col-span-4 sm:mr-auto">
               <p className="text-xs text-muted-foreground">{t("inv.inStock")}</p>
               <p className="font-mono text-2xl font-semibold">{fmtQty(item!.quantity)} <span className="text-sm font-normal text-muted-foreground">{t(`inv.u.${item!.unit ?? "pcs"}`, { defaultValue: item!.unit ?? "" })}</span></p>
             </div>
             {[-1, -0.5, 0.5, 1].map((d) => (
-              <Button key={d} variant="outline" size="sm" className="gap-1 font-mono" disabled={quick.isPending || (d < 0 && Number(item!.quantity) <= 0)} onClick={() => quick.mutate(d)}>
+              <Button key={d} variant="outline" size="sm" className="h-10 gap-1 font-mono sm:h-9" disabled={quick.isPending || (d < 0 && Number(item!.quantity) <= 0)} onClick={() => quick.mutate(d)}>
                 {d < 0 ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}{Math.abs(d) === 0.5 ? "½" : "1"}
               </Button>
             ))}
@@ -170,7 +170,7 @@ export function ItemDialog({ item, items, v2, defaultCat, onClose }: {
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>{t("inv.category")}</Label>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="rk-chips flex flex-wrap gap-1.5">
               {CATS.map((c) => (
                 <button key={c} type="button" onClick={() => setCat(c)}
                   className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", cat === c ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>
@@ -227,7 +227,7 @@ export function ItemDialog({ item, items, v2, defaultCat, onClose }: {
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="grid gap-2 sm:grid-cols-[1fr_140px]">
+              <div className="grid-cols-1 grid gap-2 sm:grid-cols-[1fr_140px]">
                 <Labeled label={t("inv.name")}>
                   <Input value={picked[0]?.name ?? one.name} placeholder={t("inv.namePh")}
                     onChange={(e) => (picked[0] ? setPicked([{ ...picked[0], name: e.target.value }]) : setOne({ ...one, name: e.target.value }))} />
@@ -238,7 +238,7 @@ export function ItemDialog({ item, items, v2, defaultCat, onClose }: {
                 </Labeled>
               </div>
               {picked[0] ? field(picked[0], (n) => setPicked([n])) : field(one, setOne)}
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid-cols-1 grid gap-2 sm:grid-cols-2">
                 <Labeled label={t("inv.supplier")}><Input value={supplier} onChange={(e) => setSupplier(e.target.value)} placeholder={t("inv.supplierPh")} /></Labeled>
                 <Labeled label={t("inv.notes")}><Textarea rows={1} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("inv.notesPh")} /></Labeled>
               </div>

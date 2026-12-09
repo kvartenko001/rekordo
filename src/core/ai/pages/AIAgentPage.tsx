@@ -126,10 +126,10 @@ export default function AIAgentPage() {
   const suggestions = [t("ai.s1"), t("ai.s2"), t("ai.s3"), t("ai.s4"), t("ai.s5"), t("ai.s6")];
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-5rem)] max-w-4xl flex-col px-4 py-4 sm:px-6 md:h-[calc(100dvh-2rem)]"
+    <div className="rk-fill mx-auto flex h-[calc(100dvh-5rem)] max-w-4xl flex-col px-4 py-4 sm:px-6 md:h-[calc(100dvh-2rem)]"
       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pickPhoto(e.dataTransfer.files?.[0]); }}>
       <div className="flex items-center gap-3 pb-3">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Bot className="h-5 w-5" /></span>
+        <span className="rk-title grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Bot className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">{t("nav.ai")}</h1>
           <p className="truncate text-xs text-muted-foreground sm:text-sm">{t("ai.subtitle")}</p>
@@ -157,7 +157,7 @@ export default function AIAgentPage() {
               {m.image && <img src={m.image} alt="" className="max-h-56 rounded-xl object-cover" />}
               {m.content && <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</p>}
               {m.actions && m.actions.length > 0 && (
-                <div className="grid gap-1.5 sm:grid-cols-2">
+                <div className="grid-cols-1 grid gap-1.5 sm:grid-cols-2">
                   {m.actions.map((a, k) => <ActionCard key={k} a={a} onClick={() => openAction(a)} />)}
                 </div>
               )}

@@ -69,7 +69,7 @@ export default function LanguageRegionSettings() {
             <p className="text-muted-foreground">{t("settings.language.hint")}</p>
           </div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid-cols-1 grid gap-3 sm:grid-cols-2">
           {LANGUAGES.map((l) => {
             const active = i18n.language === l.code;
             return (
@@ -99,7 +99,7 @@ export default function LanguageRegionSettings() {
             <p className="text-muted-foreground">{isOwner ? t("settings.region.hint") : t("settings.region.ownerOnly")}</p>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>{t("settings.region.currency")}</Label>
             <Select value={currency} onValueChange={setCurrency} disabled={!isOwner}>

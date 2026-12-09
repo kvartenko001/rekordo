@@ -68,7 +68,7 @@ export default function SubscriptionPlanSettings() {
           <CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5" />Your subscription</CardTitle>
           <CardDescription>What {me?.org.name ?? "your studio"} is on right now.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
+        <CardContent className="grid-cols-1 grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border p-4">
             <p className="text-xs text-muted-foreground">Status</p>
             <Badge variant="outline" className={`mt-2 ${s.tone}`}>{s.label}</Badge>

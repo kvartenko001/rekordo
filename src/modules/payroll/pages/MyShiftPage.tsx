@@ -169,7 +169,7 @@ export default function MyShiftPage() {
 
       {me.staffId && <MyJobs staffId={me.staffId} />}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
         <ShiftList title={t("myShift.upcoming")} rows={upcoming} empty={t("myShift.noUpcoming")} day={day} time={time} t={t} />
         <ShiftList title={t("myShift.recent")} rows={past} empty={t("myShift.noRecent")} day={day} time={time} t={t} />
       </div>

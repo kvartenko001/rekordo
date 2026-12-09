@@ -124,7 +124,7 @@ export function GiftCert({ c, x, compact, className, onClick }: { c: CertRow; x?
       <div className="flex items-start justify-between text-[10.5px] font-semibold uppercase leading-snug tracking-[.14em] text-[#a8b88a]">
         <span>{t("cert.title")}</span>
         <span className="flex shrink-0 items-center gap-1">
-          {x?.gift && <span title={t("cert.studioGift")} className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Gift className="h-3 w-3" />{!compact && t("cert.giftShort")}</span>}
+          {x?.gift && <span title={t("cert.studioGift")} className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Gift className="h-3 w-3" />{!compact && <span className="hidden min-[420px]:inline md:hidden xl:inline">{t("cert.giftShort")}</span>}</span>}
           <span className={cn("rounded-full border px-2 py-0.5 text-[10px] normal-case tracking-normal", CERT_PILL[s.status])}>{t(`cert.st.${s.status}`)}</span>
         </span>
       </div>

@@ -205,3 +205,71 @@ All colors MUST be HSL.
 @keyframes rk-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .rk-fade-up { animation: rk-fade-up 500ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rk-bar-grow, .rk-fade-up { animation: none; } }
+
+/* ---------- Phones ---------- */
+@media (max-width: 639px) {
+  /* one page padding (the layout's), not two: pages keep their own padding from sm up */
+  .rk-page > * { padding-left: 0 !important; padding-right: 0 !important; padding-top: 0 !important; }
+  /* windows open as a bottom sheet: full width, rounded top, scroll inside, clear of the home bar */
+  .rk-dialog {
+    left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
+    transform: none !important;
+    width: 100% !important; max-width: none !important; max-height: 94dvh !important;
+    overflow-y: auto !important; overscroll-behavior: contain;
+    border-radius: 22px 22px 0 0 !important; border-left: 0; border-right: 0; border-bottom: 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
+  }
+  .rk-dialog > *, .rk-dialog .grid > * { min-width: 0; }
+  .rk-dialog.p-6 { padding: 1.4rem 1rem calc(1.25rem + env(safe-area-inset-bottom)) !important; }
+  /* long working windows (stocktake, restock) take the whole height; their list scrolls, the footer stays */
+  .rk-dialog.rk-full { height: 94dvh; overflow: hidden !important; }
+  .rk-dialog[data-state="open"] { animation: rk-sheet-in 260ms cubic-bezier(.22, 1, .36, 1) both !important; }
+  .rk-dialog[data-state="closed"] { animation: rk-sheet-out 180ms ease-in both !important; }
+  .rk-dialog::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 9999px; background: hsl(var(--muted-foreground) / .35); }
+  /* chip rows scroll sideways instead of stacking into a tall block */
+  .rk-chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; }
+  .rk-chips::-webkit-scrollbar { display: none; }
+  .rk-chips > * { flex-shrink: 0; }
+  /* screens that fill the phone (chats, assistant): exactly between the top bar and the tab bar */
+  .rk-fill { height: calc(100dvh - 3rem - 58px - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important; padding-bottom: 0 !important; }
+  main:has(.rk-fill) { padding-bottom: calc(58px + env(safe-area-inset-bottom)) !important; }
+  /* the screen's name is in the top bar: page titles and their subtitles step aside */
+  .rk-page h1:not(.rk-keep), .rk-page h1:not(.rk-keep) + p, .rk-title { display: none !important; }
+  /* a header left with nothing visible (title hidden, add button floating) takes no room */
+  .rk-page div:has(> h1:not(.rk-keep)):not(:has(> :not(h1, p))) { display: none !important; }
+  .rk-page div:has(> div > h1:not(.rk-keep)):not(:has(> :not(.rk-fab, div:has(> h1), p, h1, [role="dialog"]))) { display: none !important; }
+  /* the main "add" action of a screen floats above the tab bar, as in a phone app */
+  .rk-fab {
+    position: fixed !important; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 45;
+    width: 56px !important; height: 56px !important; padding: 0 !important; border-radius: 9999px !important;
+    font-size: 0 !important; gap: 0 !important; box-shadow: 0 10px 28px -6px hsl(var(--accent) / .55), 0 2px 6px rgb(0 0 0 / .4);
+  }
+  .rk-fab svg { width: 24px !important; height: 24px !important; margin: 0 !important; }
+  .rk-fab:active { transform: scale(.94); }
+  /* number tiles: one fixed, compact block — everything visible at once, nothing to scroll */
+  .rk-kpis { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .rk-kpis.rk-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .rk-kpis:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .rk-kpis:has(> :nth-child(5):last-child) > :nth-child(-n+2) { grid-column: span 3; }
+  .rk-kpis:has(> :nth-child(5):last-child) > :nth-child(n+3) { grid-column: span 2; }
+  .rk-kpis > * { min-width: 0; border-radius: 14px !important; }
+  .rk-kpis > .p-4, .rk-kpis > * > .p-4, .rk-kpis > .p-3, .rk-kpis > * > .p-3 { padding: 0.6rem 0.7rem !important; }
+  .rk-kpis .text-2xl, .rk-kpis .text-3xl, .rk-kpis .text-xl { font-size: 1.15rem !important; line-height: 1.5rem !important; }
+  .rk-kpis .mt-2, .rk-kpis .mt-1 { margin-top: 0.15rem !important; }
+  .rk-kpis p, .rk-kpis .text-xs, .rk-kpis [class*="text-[11px]"] { font-size: 10.5px; line-height: 1.25; }
+  .rk-kpis svg { width: 12px; height: 12px; }
+  .rk-kpis.rk-kpis-4 .text-2xl, .rk-kpis.rk-kpis-4 .text-3xl { font-size: 1.3rem !important; }
+  /* many cards of the same kind: swipe left/right, the next card peeks in */
+  .rk-swipe { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 10px !important; margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; scroll-padding-left: 1rem; overscroll-behavior-x: contain; }
+  .rk-swipe::-webkit-scrollbar { display: none; }
+  .rk-swipe > * { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
+  .rk-swipe.rk-swipe-wide > * { flex-basis: 92%; }
+  .rk-swipe > *:only-child { flex-basis: 100%; }
+  .rk-swipe > * + * { margin-top: 0 !important; }
+  /* tap highlight off, no hover-only affordances */
+  .rk-page * { -webkit-tap-highlight-color: transparent; }
+  /* inputs at 16px so iOS doesn't zoom into the page when typing */
+  input:not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]), select, textarea { font-size: 16px !important; }
+}
+@keyframes rk-sheet-in { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes rk-sheet-out { from { translate: 0 0; } to { translate: 0 100%; } }

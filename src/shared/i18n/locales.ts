@@ -23,7 +23,8 @@ const ru = {
     "home": "Главная",
     "messages": "Сообщения клиентам",
     "requests": "Онлайн-заявки",
-    "absences": "Отсутствия"
+    "absences": "Отсутствия",
+    "more": "Ещё"
   },
   "status": {
     "readiness": {
@@ -975,7 +976,8 @@ const ru = {
     "kindSold": "Проданные",
     "kindGift": "Подарки студии",
     "giftHint": "Студия дарит его сама — в «Продано» не входит, считается в «Подарено».",
-    "giftShort": "Подарок"
+    "giftShort": "Подарок",
+    "kindGiftShort": "Подарки"
   },
   "cl": {
     "new": "Новый клиент",
@@ -1946,7 +1948,8 @@ const ru = {
     "checkedN_one": "{{count}} позиция",
     "checkedN_few": "{{count}} позиции",
     "checkedN_many": "{{count}} позиций",
-    "checkedN_other": "{{count}} позиции"
+    "checkedN_other": "{{count}} позиции",
+    "countHintShort": "✓ — совпадает, иначе −/+ или впишите число. Сохраняется только проверенное."
   }
 };
 
@@ -1973,7 +1976,8 @@ const de = {
     "home": "Start",
     "messages": "Kundennachrichten",
     "requests": "Online-Anfragen",
-    "absences": "Abwesenheiten"
+    "absences": "Abwesenheiten",
+    "more": "Mehr"
   },
   "status": {
     "readiness": {
@@ -2925,7 +2929,8 @@ const de = {
     "kindSold": "Verkaufte",
     "kindGift": "Geschenke",
     "giftHint": "Das Studio verschenkt ihn — zählt nicht als Verkauf, sondern unter „Verschenkt“.",
-    "giftShort": "Geschenk"
+    "giftShort": "Geschenk",
+    "kindGiftShort": "Geschenke"
   },
   "cl": {
     "new": "Neuer Kunde",
@@ -3896,7 +3901,8 @@ const de = {
     "checkedN_one": "{{count}} Artikel",
     "checkedN_few": "{{count}} Artikel",
     "checkedN_many": "{{count}} Artikel",
-    "checkedN_other": "{{count}} Artikel"
+    "checkedN_other": "{{count}} Artikel",
+    "countHintShort": "✓ — stimmt, sonst −/+ oder Zahl eingeben. Gespeichert wird nur Geprüftes."
   }
 };
 
@@ -3923,7 +3929,8 @@ const en = {
     "home": "Home",
     "messages": "Client messages",
     "requests": "Online requests",
-    "absences": "Absences"
+    "absences": "Absences",
+    "more": "More"
   },
   "status": {
     "readiness": {
@@ -4875,7 +4882,8 @@ const en = {
     "kindSold": "Sold",
     "kindGift": "Studio gifts",
     "giftHint": "The studio gives it away — not counted as sold, counted under Gifted.",
-    "giftShort": "Gift"
+    "giftShort": "Gift",
+    "kindGiftShort": "Gifts"
   },
   "cl": {
     "new": "New client",
@@ -5846,7 +5854,8 @@ const en = {
     "checkedN_one": "{{count}} item",
     "checkedN_few": "{{count}} items",
     "checkedN_many": "{{count}} items",
-    "checkedN_other": "{{count}} items"
+    "checkedN_other": "{{count}} items",
+    "countHintShort": "✓ — matches, otherwise −/+ or type the number. Only checked items are saved."
   }
 };
 
@@ -5873,7 +5882,8 @@ const uk = {
     "home": "Головна",
     "messages": "Повідомлення клієнтам",
     "requests": "Онлайн-заявки",
-    "absences": "Відсутності"
+    "absences": "Відсутності",
+    "more": "Ще"
   },
   "status": {
     "readiness": {
@@ -6825,7 +6835,8 @@ const uk = {
     "kindSold": "Продані",
     "kindGift": "Подарунки студії",
     "giftHint": "Студія дарує його сама — у «Продано» не входить, рахується в «Подаровано».",
-    "giftShort": "Подарунок"
+    "giftShort": "Подарунок",
+    "kindGiftShort": "Подарунки"
   },
   "cl": {
     "new": "Новий клієнт",
@@ -7796,7 +7807,8 @@ const uk = {
     "checkedN_one": "{{count}} позиція",
     "checkedN_few": "{{count}} позиції",
     "checkedN_many": "{{count}} позицій",
-    "checkedN_other": "{{count}} позиції"
+    "checkedN_other": "{{count}} позиції",
+    "countHintShort": "✓ — збігається, інакше −/+ або впишіть число. Зберігається лише перевірене."
   }
 };
 

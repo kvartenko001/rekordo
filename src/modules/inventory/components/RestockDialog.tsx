@@ -49,10 +49,10 @@ export function RestockDialog({ items, v2, onClose, only }: { items: Item[]; v2:
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex max-h-[92vh] max-w-2xl flex-col gap-3 overflow-hidden">
+      <DialogContent className="rk-full flex max-h-[92vh] max-w-2xl flex-col gap-3 overflow-hidden">
         <DialogHeader>
           <DialogTitle>{t("inv.restockTitle")}</DialogTitle>
-          <DialogDescription>{t("inv.restockHint")}</DialogDescription>
+          <DialogDescription className="hidden sm:block">{t("inv.restockHint")}</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />

@@ -87,3 +87,34 @@ export function ClientTile({ client, info, onClick }: { client: { id: number; na
     </button>
   );
 }
+
+/** Phone list row: who, their car, tier and the next (or last) visit — one line to scan, tap to open. */
+export function ClientListRow({ client, info, onClick }: { client: { id: number; name: string; phone: string | null; email: string | null; profile_photo?: string | null }; info?: ClientInfo; onClick: () => void }) {
+  const { t } = useTranslation();
+  const initials = client.name.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(currentLocaleTag(), { day: "numeric", month: "short" });
+  const car = info?.cars[0];
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-muted/60">
+      <span className={cn("grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-semibold", info?.card && "ring-2 ring-accent/60 ring-offset-2 ring-offset-card")}>
+        {client.profile_photo ? <img src={client.profile_photo} alt="" className="h-full w-full object-cover" /> : initials}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <b className="truncate text-[15px] font-semibold">{client.name}</b>
+          {info?.card && <span className="shrink-0 rounded-full border border-accent/50 bg-accent/10 px-1.5 py-px text-[10px] font-semibold text-accent">{tierName(info.card.type)}</span>}
+        </span>
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          {car ? <><span className="truncate">{car.model}</span><Plate className="shrink-0 text-[9px]">{car.license_plate}</Plate>{(info?.cars.length ?? 0) > 1 && <span className="shrink-0">+{info!.cars.length - 1}</span>}</>
+            : <span className="truncate">{client.phone ?? client.email ?? t("cl.noCars")}</span>}
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        {info?.next ? (
+          <span className="flex items-center gap-1 rounded-full border border-accent/45 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent"><CalendarClock className="h-3 w-3" />{fmt(info.next)}</span>
+        ) : <span className="font-mono text-[11px] text-muted-foreground">{info?.last ? fmt(info.last) : "—"}</span>}
+        <span className="mt-1 block font-mono text-[11px] text-muted-foreground">{formatMoney(info?.spent ?? 0, undefined, 0)}</span>
+      </span>
+    </button>
+  );
+}

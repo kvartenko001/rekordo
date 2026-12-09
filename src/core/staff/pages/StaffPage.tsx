@@ -24,7 +24,7 @@ export default function StaffPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("pages.staff.title")}</h1>
           <p className="text-sm sm:text-base text-muted-foreground">{t("pages.staff.subtitle")}</p>
         </div>
-        <Button onClick={() => setIsCreateFormOpen(true)} className="w-full sm:w-auto">
+        <Button onClick={() => setIsCreateFormOpen(true)} className="rk-fab w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
           {t("staffList.add")}
         </Button>

@@ -132,7 +132,7 @@ export function PeriodReport({ mode }: { mode: Mode }) {
       {!d || !s ? <p className="py-16 text-center text-muted-foreground">{t("common.loading")}</p> : (
         <>
           {/* numbers */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rk-kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi label={t("rep.revenue")} value={s.revenue} money now={s.revenue} prev={s.prevRevenue} vs={t(`rep.vs.${mode}`)} accent />
             <Kpi label={t("rep.carsDone")} value={s.done.length} now={s.done.length} prev={s.prevDone.length} vs={t(`rep.vs.${mode}`)} />
             <Kpi label={t("rep.avgCheck")} value={s.avg} money now={s.avg} prev={s.prevAvg} vs={t(`rep.vs.${mode}`)} />
@@ -141,7 +141,7 @@ export function PeriodReport({ mode }: { mode: Mode }) {
 
           {/* profit for months and years */}
           {payTotal != null && (
-            <div className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-4">
+            <div className="grid-cols-1 grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-4">
               <Mini label={t("rep.revenue")} v={s.revenue} />
               <Mini label={t("rep.payroll")} v={-payTotal} onClick={() => navigate("/salary-calculation")} />
               <Mini label={t("rep.expenses")} v={-s.expenses} onClick={() => navigate("/finance")} />
@@ -170,7 +170,7 @@ export function PeriodReport({ mode }: { mode: Mode }) {
             </div>
           </section>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
             {/* how they pay */}
             <section className="rounded-2xl border bg-card p-4">
               <h3 className="text-sm font-semibold">{t("dash.w.methods")}</h3>
@@ -193,7 +193,7 @@ export function PeriodReport({ mode }: { mode: Mode }) {
             </section>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
             {/* team */}
             <section className="rounded-2xl border bg-card p-4">
               <h3 className="text-sm font-semibold">{mode === "day" ? t("rep.teamToday") : t("rep.team")}</h3>
@@ -308,7 +308,7 @@ export function MethodDonut({ entries, shown }: { entries: [string, number][]; s
   const focus = hover != null ? segs[hover] : segs[0];
   if (!segs.length) return <p className="mt-4 text-sm text-muted-foreground">{t("dash.noPayments")}</p>;
   return (
-    <div className="mt-3 flex items-center gap-5">
+    <div className="mt-3 flex items-center gap-3 sm:gap-5">
       <div className="relative h-[132px] w-[132px] shrink-0">
         <svg viewBox="0 0 42 42" className="h-full w-full -rotate-90">
           <circle cx="21" cy="21" r="15.915" fill="none" stroke="hsl(var(--muted))" strokeWidth="5.5" />
@@ -329,7 +329,7 @@ export function MethodDonut({ entries, shown }: { entries: [string, number][]; s
             <i className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: `hsl(var(--accent) / ${SHADES[Math.min(sg.i, 4)]})` }} />
             <span className="truncate">{t(`payments.method.${sg.k}`, { defaultValue: sg.k })}</span>
             <span className="ml-auto font-mono text-xs text-muted-foreground">{Math.round(sg.pct)}%</span>
-            <span className="w-20 text-right font-mono text-xs">{money0(sg.v)}</span>
+            <span className="w-16 shrink-0 text-right font-mono text-xs sm:w-20">{money0(sg.v)}</span>
           </li>
         ))}
       </ul>

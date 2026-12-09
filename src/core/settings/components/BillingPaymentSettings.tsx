@@ -82,7 +82,7 @@ export default function BillingPaymentSettings() {
           <CardDescription>Printed on every invoice.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
             <div className="space-y-1"><Label htmlFor="b-company">Company name</Label><Input id="b-company" value={form.company} onChange={set("company")} disabled={!isOwner} /></div>
             <div className="space-y-1"><Label htmlFor="b-vat">VAT / UID number</Label><Input id="b-vat" value={form.vat} onChange={set("vat")} placeholder="ATU12345678" disabled={!isOwner} /></div>
             <div className="space-y-1 sm:col-span-2"><Label htmlFor="b-email">Invoice email</Label><Input id="b-email" type="email" value={form.email} onChange={set("email")} placeholder="office@studio.com" disabled={!isOwner} /></div>

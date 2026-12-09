@@ -49,14 +49,14 @@ export default function WarehousePage() {
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("pages.inventory.title")}</h1>
           <p className="text-muted-foreground">{t("inv.subtitle")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Button variant="outline" className="gap-2" onClick={() => setCount(true)} disabled={!items.length}><ClipboardCheck className="h-4 w-4" />{t("inv.count")}</Button>
           <Button variant="outline" className="gap-2" onClick={() => setRestock([])} disabled={!items.length}><PackagePlus className="h-4 w-4" />{t("inv.restock")}</Button>
-          <Button className="gap-2" onClick={() => setOpen("new")}><Plus className="h-4 w-4" />{t("inv.add")}</Button>
+          <Button className="rk-fab gap-2" onClick={() => setOpen("new")}><Plus className="h-4 w-4" />{t("inv.add")}</Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="rk-kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={t("inv.k.items")} value={String(items.length)} />
         <Kpi label={t("inv.k.low")} value={String(low.length)} tone={low.length ? "text-amber-500" : undefined} onClick={low.length ? () => setCat("low") : undefined} />
         <Kpi label={t("inv.k.value")} value={formatMoney(value, undefined, 0)} />
@@ -95,7 +95,7 @@ export default function WarehousePage() {
 
       {tab === "stock" ? (
         <>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="rk-chips flex flex-wrap gap-1.5">
             {(["all", "low", ...CATS.filter((c) => items.some((i) => i.cat === c))] as (Cat | "all" | "low")[]).map((c) => {
               const n = c === "all" ? items.length : c === "low" ? low.length : items.filter((i) => i.cat === c).length;
               return (
@@ -119,13 +119,13 @@ export default function WarehousePage() {
                   <h2 className="text-sm font-semibold">{t(`inv.cat.${c}`)}</h2>
                   <span className="text-xs text-muted-foreground">{list.length}</span>
                 </div>
-                <div className="grid gap-2 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
                   {list.map((i) => {
                     const st = stateOf(i), min = minOf(i), pct = min > 0 ? Math.min(100, (Number(i.quantity) / (min * 2)) * 100) : 100;
                     return (
-                      <div key={i.id} className={cn("flex items-center gap-3 rounded-2xl border bg-card p-2.5 pr-3", st === "out" && "border-rose-500/50", st === "low" && "border-amber-500/50")}>
-                        <button type="button" onClick={() => setOpen(i)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                          <WarehouseItemPhoto path={i.photo} className="h-12 w-12 shrink-0 rounded-xl" alt={i.name} />
+                      <div key={i.id} className={cn("flex min-w-0 items-center gap-2 rounded-2xl border bg-card p-2.5 pr-2.5 sm:gap-3 sm:pr-3", st === "out" && "border-rose-500/50", st === "low" && "border-amber-500/50")}>
+                        <button type="button" onClick={() => setOpen(i)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3">
+                          <WarehouseItemPhoto path={i.photo} className="h-10 w-10 shrink-0 rounded-xl sm:h-12 sm:w-12" alt={i.name} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium">{i.name}</span>
                             <span className="block truncate text-xs text-muted-foreground">{[i.brand, i.volume, i.supplier].filter(Boolean).join(" · ") || " "}</span>
@@ -134,11 +134,11 @@ export default function WarehousePage() {
                             </span>
                           </span>
                         </button>
-                        <div className="w-24 text-right">
+                        <div className="w-[68px] shrink-0 text-right sm:w-24">
                           <p className={cn("font-mono text-lg font-semibold leading-tight", st === "out" && "text-rose-500", st === "low" && "text-amber-500")}>{fmtQty(i.quantity)}</p>
                           <p className="truncate text-[11px] text-muted-foreground">{unit(i)}{min ? ` · ${t("inv.minShort", { n: fmtQty(min) })}` : ""}</p>
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex shrink-0 flex-col gap-1">
                           <Button size="icon" variant="outline" className="h-7 w-7" title={t("inv.plusOne")} onClick={() => bump.mutate({ item: i, d: 1 })} disabled={bump.isPending}><Plus className="h-3.5 w-3.5" /></Button>
                           <Button size="icon" variant="outline" className="h-7 w-7" title={t("inv.minusOne")} onClick={() => bump.mutate({ item: i, d: -1 })} disabled={bump.isPending || Number(i.quantity) <= 0}><Minus className="h-3.5 w-3.5" /></Button>
                         </div>
@@ -177,7 +177,7 @@ function History() {
   });
   const when = (iso: string) => new Date(iso).toLocaleString(currentLocaleTag(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid-cols-1 grid gap-4 lg:grid-cols-2">
       <Card className="overflow-hidden">
         <h3 className="border-b px-4 py-2.5 text-sm font-semibold">{t("inv.moves")}</h3>
         {!(moves.data ?? []).length ? <p className="p-6 text-center text-sm text-muted-foreground">{t("inv.noMoves")}</p> : (

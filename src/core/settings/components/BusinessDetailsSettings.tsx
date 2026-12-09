@@ -74,7 +74,7 @@ export default function BusinessDetailsSettings() {
       </CardHeader>
       <CardContent className="space-y-8">
         <section className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="bd-name">Studio name</Label>
               <Input id="bd-name" value={name} onChange={(e) => setName(e.target.value)} disabled={!isOwner} />
@@ -91,7 +91,7 @@ export default function BusinessDetailsSettings() {
 
         <section className="space-y-4">
           <h4 className="flex items-center gap-2 font-medium"><MapPin className="h-4 w-4" />Location</h4>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
             {select("country", "Country", COUNTRIES)}
             {field("city", "City")}
             <div className="sm:col-span-2">{field("address", "Street address")}</div>
@@ -100,7 +100,7 @@ export default function BusinessDetailsSettings() {
 
         <section className="space-y-4">
           <h4 className="flex items-center gap-2 font-medium"><Phone className="h-4 w-4" />Contact</h4>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
             {field("phone", "Phone", { type: "tel" })}
             {field("email", "Email", { type: "email" })}
             {select("messenger", "Messenger", MESSENGERS)}
@@ -111,7 +111,7 @@ export default function BusinessDetailsSettings() {
 
         <section className="space-y-4">
           <h4 className="flex items-center gap-2 font-medium"><Globe className="h-4 w-4" />Online</h4>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid-cols-1 grid gap-4 sm:grid-cols-3">
             {field("website", "Website", { placeholder: "https://" })}
             {field("instagram", "Instagram", { placeholder: "@studio" })}
             {field("tiktok", "TikTok", { placeholder: "@studio" })}

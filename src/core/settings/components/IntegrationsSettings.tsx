@@ -68,7 +68,7 @@ export default function IntegrationsSettings() {
         {GROUPS.map((g) => (
           <section key={g.title} className="space-y-3">
             <h4 className="text-sm font-semibold text-muted-foreground">{g.title}</h4>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid-cols-1 grid gap-3 md:grid-cols-2">
               {g.items.map((it) => {
                 const Icon = it.icon;
                 const asked = !!req[it.id];

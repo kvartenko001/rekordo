@@ -12,7 +12,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import { ClientProfileDialog } from "@/core/clients/components/ClientProfileDialog";
 import { CreateClientForm, type ClientRow } from "@/core/clients/components/CreateClientForm";
 import { ClientsTable } from "@/core/clients/components/ClientsTable";
-import { ClientTile, useClientIndex } from "@/core/clients/components/ClientTile";
+import { ClientListRow, ClientTile, useClientIndex } from "@/core/clients/components/ClientTile";
 
 interface Client {
   id: number;
@@ -113,7 +113,7 @@ export default function ClientsPage() {
         </div>
         <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-accent text-accent-foreground hover:bg-accent/90 w-full sm:w-auto">
+            <Button className="rk-fab bg-accent text-accent-foreground hover:bg-accent/90 w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               {t("cl.new")}
             </Button>
@@ -146,7 +146,7 @@ export default function ClientsPage() {
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2">
           <Badge variant="outline" className="text-xs">{t("cl.count", { count: filteredClients.length })}</Badge>
-          <div className="flex items-center border rounded-lg p-1">
+          <div className="hidden items-center border rounded-lg p-1 sm:flex">
             <Button
               size="sm"
               variant={viewMode === 'cards' ? 'default' : 'ghost'}
@@ -186,7 +186,16 @@ export default function ClientsPage() {
             </Button>
           )}
         </div>
-      ) : viewMode === 'table' ? (
+      ) : (
+        <>
+        {/* phones: a compact list, like an app's contacts */}
+        <div className="divide-y overflow-hidden rounded-2xl border bg-card sm:hidden">
+          {filteredClients.map((client) => (
+            <ClientListRow key={client.id} client={client} info={index.data?.get(client.id)} onClick={() => handleViewProfile(client)} />
+          ))}
+        </div>
+        <div className="hidden sm:block">
+        {viewMode === 'table' ? (
         <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
           <ClientsTable clients={filteredClients} onViewProfile={handleViewProfile} onEdit={setEditing} />
         </div>
@@ -196,6 +205,9 @@ export default function ClientsPage() {
             <ClientTile key={client.id} client={client} info={index.data?.get(client.id)} onClick={() => handleViewProfile(client)} />
           ))}
         </div>
+        )}
+        </div>
+        </>
       )}
 
       {/* Client Profile Modal */}

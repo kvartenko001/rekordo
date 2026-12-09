@@ -76,7 +76,7 @@ export function StaffCards({ refreshTrigger }: StaffCardsProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="rk-swipe grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {staff.map((p) => {
           const owner = isOwnerStaff(p);
           const month = payroll.pay(p, y, m);

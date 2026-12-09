@@ -173,7 +173,7 @@ export default function OnlineBookingSettings() {
 
       <Card className="p-4 md:p-6 space-y-4">
         <h3 className="font-semibold">{t("bookingSettings.rules")}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
           <NumberSelect label={t("bookingSettings.capacity")} hint={t("bookingSettings.capacityHint")} value={s.capacity}
             options={[1, 2, 3, 4, 5, 6, 8, 10]} disabled={!canEdit} onChange={(v) => upd({ capacity: v })} />
           <NumberSelect label={t("bookingSettings.step")} value={s.slot_minutes} suffix=" min"

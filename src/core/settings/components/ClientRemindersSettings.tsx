@@ -84,7 +84,7 @@ export default function ClientRemindersSettings() {
           </div>
           <Switch checked={s.email_auto} disabled={!canEdit} onCheckedChange={(v) => upd({ email_auto: v })} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid-cols-1 grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label>{t("reminders.address")}</Label>
             <Input value={s.studio_address ?? ""} disabled={!canEdit} onChange={(e) => upd({ studio_address: e.target.value })} placeholder="Keizersgracht 1, Amsterdam" />

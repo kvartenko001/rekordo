@@ -68,7 +68,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString(currentLocaleTag(), { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="text-xl md:text-3xl font-bold text-foreground">{greet}{me?.org.name ? `, ${me.org.name.split(" · ")[0]}` : ""}</h1>
+          <h1 className="rk-keep text-xl md:text-3xl font-bold text-foreground">{greet}{me?.org.name ? `, ${me.org.name.split(" · ")[0]}` : ""}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           {editing ? (

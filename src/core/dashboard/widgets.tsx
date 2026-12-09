@@ -123,7 +123,7 @@ function DayLoad({ data, size }: WidgetProps) {
       {bays > 0 && (
         <div className="mt-auto pt-2">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>{t("dash.baysNow")}</span><span className="tabular-nums"><b className="text-foreground">{Math.min(busy, bays)}</b> / {bays}</span>
+            <span className="truncate">{t("dash.baysNow")}</span><span className="shrink-0 tabular-nums"><b className="text-foreground">{Math.min(busy, bays)}</b> / {bays}</span>
           </div>
           <div className="mt-1 flex gap-1">{Array.from({ length: bays }, (_, i) => <i key={i} className={cn("h-1.5 flex-1 rounded-full", i < busy ? "bg-accent" : "bg-muted")} />)}</div>
         </div>
@@ -201,7 +201,8 @@ function Timeline({ data, openBooking }: WidgetProps) {
     <div className="flex h-full flex-col">
       <Head icon={CalendarDays} title={t("dash.w.timeline")} to="/calendar" right={t("cal.cars", { count: list.length })} />
       {lanes.length === 0 ? <p className="m-auto text-sm text-muted-foreground">{t("dash.noCarsToday")}</p> : (
-        <div className="mt-3 flex min-h-0 flex-1 flex-col">
+        <div className="-mx-1 mt-3 flex min-h-0 flex-1 flex-col overflow-x-auto px-1">
+        <div className="flex min-h-0 min-w-[620px] flex-1 flex-col md:min-w-0">
           <div className="relative ml-28 h-4 font-mono text-[10px] text-muted-foreground">
             {Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => {
               const x = (i * step * 60) / span;
@@ -214,7 +215,7 @@ function Timeline({ data, openBooking }: WidgetProps) {
               const rows = rowsOf(l.items);
               return (
                 <div key={l.id} className="flex min-h-[52px] flex-1 items-stretch border-t border-border/60 first:border-t-0" style={{ flexGrow: rows.length }}>
-                  <div className="flex w-28 shrink-0 items-center gap-2 pr-2">
+                  <div className="sticky left-0 z-20 flex w-28 shrink-0 items-center gap-2 bg-card pr-2">
                     <Initials name={l.name} />
                     <span className="min-w-0"><span className={cn("block truncate text-xs font-medium", out.has(l.id) && "text-rose-500 line-through")}>{l.name.split(" ")[0]}</span>
                       <span className={cn("block text-[10px]", out.has(l.id) ? "text-rose-500" : "text-muted-foreground")}>{out.has(l.id) ? t(`abs.kind.${out.get(l.id)!.kind}`) : t("cal.cars", { count: l.items.length })}</span></span>
@@ -244,6 +245,7 @@ function Timeline({ data, openBooking }: WidgetProps) {
               );
             })}
           </div>
+        </div>
         </div>
       )}
     </div>
