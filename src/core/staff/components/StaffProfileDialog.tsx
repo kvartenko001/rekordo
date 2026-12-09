@@ -247,11 +247,10 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
         </div>
 
         <Tabs defaultValue="profile" className="mt-2">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="profile">{t("staffCard.tabProfile")}</TabsTrigger>
             <TabsTrigger value="pay">{t("nav.salary")}</TabsTrigger>
             <TabsTrigger value="history">{t("staffCard.tabHistory")} ({appointments.length})</TabsTrigger>
-            <TabsTrigger value="documents">{t("staffCard.tabDocuments")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="space-y-4">
@@ -297,6 +296,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
                 )}
               </div>
             </div>
+            <StaffDocumentsSection staffId={staff.id} />
           </TabsContent>
 
           <TabsContent value="history">
@@ -339,9 +339,7 @@ export function StaffProfileDialog({ staff, open, onOpenChange, onStaffUpdated }
             <StaffPayTab staff={staff} onNavigate={() => onOpenChange(false)} />
           </TabsContent>
 
-          <TabsContent value="documents">
-            <StaffDocumentsSection staffId={staff.id} />
-          </TabsContent>
+
         </Tabs>
 
         <BookingSheet

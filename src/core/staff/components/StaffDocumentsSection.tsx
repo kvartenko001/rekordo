@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { FileText, Lock, Plus, Trash2, Upload, FileIcon, Download } from "lucide-react";
+import { FileText, Lock, LockOpen, Plus, Trash2, Upload, ExternalLink } from "lucide-react";
 import { supabase } from "@/shared/api/supabase/client";
 import { orgFilePath, signedUrl } from "@/shared/api/org";
+import { useMembership } from "@/shared/api/organization";
 import { useToast } from "@/shared/hooks/use-toast";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/shared/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/shared/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/ui/alert-dialog";
 import { cn } from "@/shared/lib/utils";
 
 interface StaffDocument {
@@ -31,348 +27,299 @@ interface StaffDocument {
   created_at: string;
 }
 
-interface Props {
-  staffId: number;
-}
-
-const KEYS = {
-  enabled: "staffDocsPinEnabled",
-  type: "staffDocsPinType",
-  code: "staffDocsPinCode",
-  unlocked: "staffDocsUnlocked",
-};
+const KEYS = { type: "staffDocsPinType", code: "staffDocsPinCode" };
 
 async function hashPin(pin: string): Promise<string> {
-  const buf = new TextEncoder().encode(pin);
-  const hash = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const DOC_TYPES = ["Passport", "Working Contract", "ID Card", "NDA", "Other Agreement", "Other"];
+/** The four documents every studio keeps, as on the landing; anything else goes under "Other". */
+const SLOTS = [
+  { key: "passport", match: ["passport"] },
+  { key: "id", match: ["id card", "id"] },
+  { key: "permit", match: ["work permit", "permit"] },
+  { key: "contract", match: ["working contract", "contract"] },
+] as const;
+const OTHER_TYPES = ["nda", "agreement", "other"] as const;
+type DocType = (typeof SLOTS)[number]["key"] | (typeof OTHER_TYPES)[number];
 
-export function StaffDocumentsSection({ staffId }: Props) {
+const typeOf = (d: StaffDocument): DocType => {
+  const v = (d.document_type || "").toLowerCase();
+  const slot = SLOTS.find((s) => (s.match as readonly string[]).includes(v));
+  if (slot) return slot.key;
+  if (v === "nda") return "nda";
+  if (v.includes("agreement")) return "agreement";
+  return "other";
+};
+
+/**
+ * Staff documents: blurred under a lock for everyone. Only the owner can unlock them,
+ * with the PIN from Settings → Staff security. They lock again when the card closes.
+ */
+export function StaffDocumentsSection({ staffId }: { staffId: number }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const membership = useMembership();
+  const isOwner = membership.data?.role === "owner";
   const [documents, setDocuments] = useState<StaffDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
-  const [pinDialogOpen, setPinDialogOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<"view" | null>(null);
+  const [pinOpen, setPinOpen] = useState(false);
   const [pinInput, setPinInput] = useState("");
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadType, setUploadType] = useState<DocType | null>(null);
   const [uploading, setUploading] = useState(false);
   const [docName, setDocName] = useState("");
-  const [docType, setDocType] = useState("Passport");
+  const [toDelete, setToDelete] = useState<StaffDocument | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
-
   const pinType = (localStorage.getItem(KEYS.type) as "4" | "6") || "4";
   const storedPin = localStorage.getItem(KEYS.code);
-  const pinRequired = true;
 
+  useEffect(() => { setUnlocked(false); fetchDocs(); }, [staffId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    // Always require unlock when opening the employee card
-    setUnlocked(!pinRequired);
-  }, [pinRequired, staffId]);
-
-  useEffect(() => {
-    fetchDocs();
-  }, [staffId]);
-
-  useEffect(() => {
-    if (pinInput.length === parseInt(pinType)) {
-      validatePin();
-    }
+    if (pinInput.length === parseInt(pinType)) validatePin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinInput, pinType]);
 
   const fetchDocs = async () => {
     setLoading(true);
     const { data, error } = await (supabase as any)
-      .from("staff_documents")
-      .select("*")
-      .eq("staff_id", staffId)
-      .order("created_at", { ascending: false });
+      .from("staff_documents").select("*").eq("staff_id", staffId).order("created_at", { ascending: false });
     if (!error) {
       // Private bucket: swap stored paths for short-lived signed URLs
-      const withUrls = await Promise.all(
-        ((data || []) as StaffDocument[]).map(async (doc) => ({
-          ...doc,
-          file_url: (doc.file_path && (await signedUrl("staff-documents", doc.file_path))) || doc.file_url,
-        })),
-      );
+      const withUrls = await Promise.all(((data || []) as StaffDocument[]).map(async (doc) => ({
+        ...doc,
+        file_url: (doc.file_path && (await signedUrl("staff-documents", doc.file_path))) || doc.file_url,
+      })));
       setDocuments(withUrls);
     }
     setLoading(false);
   };
 
   const validatePin = async () => {
-    const hashed = await hashPin(pinInput);
-    if (hashed === storedPin) {
-      setUnlocked(true);
-      setPinDialogOpen(false);
-      setPinInput("");
-      toast({ title: "Documents unlocked" });
+    if ((await hashPin(pinInput)) === storedPin) {
+      setUnlocked(true); setPinOpen(false); setPinInput("");
+      toast({ title: t("docs.unlocked") });
     } else {
       setPinInput("");
-      toast({ title: "Incorrect PIN", variant: "destructive" });
+      toast({ title: t("docs.wrongPin"), variant: "destructive" });
     }
   };
 
   const requestUnlock = () => {
+    if (!isOwner) { toast({ title: t("docs.ownerOnly") }); return; }
     if (!storedPin) {
-      toast({
-        title: "PIN not configured",
-        description: "Set a Staff Security PIN in Settings → Staff Security first.",
-        variant: "destructive",
-      });
+      toast({ title: t("docs.noPin"), description: t("docs.noPinHint"), variant: "destructive" });
+      navigate("/settings?section=staff-security");
       return;
     }
-    setPendingAction("view");
-    setPinInput("");
-    setPinDialogOpen(true);
+    setPinInput(""); setPinOpen(true);
+  };
+
+  const startUpload = (type: DocType) => {
+    if (!unlocked) { requestUnlock(); return; }
+    setDocName(""); setUploadType(type);
   };
 
   const handleUpload = async () => {
     const file = fileRef.current?.files?.[0];
-    if (!file) {
-      toast({ title: "Select a file", variant: "destructive" });
-      return;
-    }
-    if (!docName.trim()) {
-      toast({ title: "Enter a document name", variant: "destructive" });
-      return;
-    }
+    if (!file || !uploadType) { toast({ title: t("docs.chooseFile"), variant: "destructive" }); return; }
     setUploading(true);
     try {
       const ext = file.name.split(".").pop();
       const path = await orgFilePath(`staff-${staffId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
-      const { error: upErr } = await supabase.storage
-        .from("staff-documents")
-        .upload(path, file, { contentType: file.type, upsert: false });
+      const { error: upErr } = await supabase.storage.from("staff-documents").upload(path, file, { contentType: file.type, upsert: false });
       if (upErr) throw upErr;
+      const storedType = { passport: "Passport", id: "ID Card", permit: "Work Permit", contract: "Working Contract", nda: "NDA", agreement: "Other Agreement", other: "Other" }[uploadType];
       const { error: insErr } = await (supabase as any).from("staff_documents").insert({
-        staff_id: staffId,
-        name: docName.trim(),
-        document_type: docType,
-        file_url: path, // private bucket: shown through a signed URL
-        file_path: path,
-        mime_type: file.type,
-        file_size: file.size,
+        staff_id: staffId, name: docName.trim() || t(`docs.type.${uploadType}`), document_type: storedType,
+        file_url: path, file_path: path, mime_type: file.type, file_size: file.size,
       });
       if (insErr) throw insErr;
-      toast({ title: "Document uploaded" });
-      setUploadOpen(false);
-      setDocName("");
-      setDocType("Passport");
-      if (fileRef.current) fileRef.current.value = "";
+      toast({ title: t("docs.uploaded") });
+      setUploadType(null);
       fetchDocs();
     } catch (e: any) {
-      toast({ title: "Upload failed", description: e.message, variant: "destructive" });
+      toast({ title: t("docs.uploadFailed"), description: e.message, variant: "destructive" });
     } finally {
       setUploading(false);
     }
   };
 
-  const handleDelete = async (doc: StaffDocument) => {
-    if (!unlocked) {
-      requestUnlock();
-      return;
-    }
-    if (!confirm(`Delete "${doc.name}"?`)) return;
-    if (doc.file_path) {
-      await supabase.storage.from("staff-documents").remove([doc.file_path]);
-    }
+  const confirmDelete = async () => {
+    const doc = toDelete; setToDelete(null);
+    if (!doc) return;
+    if (doc.file_path) await supabase.storage.from("staff-documents").remove([doc.file_path]);
     await (supabase as any).from("staff_documents").delete().eq("id", doc.id);
     fetchDocs();
   };
 
-  const isImage = (mime: string | null) => mime?.startsWith("image/");
+  const locked = !unlocked;
+  const others = documents.filter((d) => !SLOTS.some((s) => s.key === typeOf(d)));
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5" />
-          Employee Documents
-          {!unlocked && pinRequired && (
-            <span className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-              <Lock className="h-3 w-3" /> Locked
-            </span>
+    <section className="rounded-xl border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold"><FileText className="h-4 w-4" />{t("staffCard.tabDocuments")}</h3>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 text-[11.5px] text-accent">
+            {locked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
+            {locked ? t("docs.ownerOnlyBadge") : t("docs.openUntilClose")}
+          </span>
+          {locked ? (
+            isOwner && <Button size="sm" variant="outline" className="h-8 gap-1.5 border-accent/50" onClick={requestUnlock}><LockOpen className="h-3.5 w-3.5" />{t("docs.unlock")}</Button>
+          ) : (
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5" onClick={() => setUnlocked(false)}><Lock className="h-3.5 w-3.5" />{t("docs.lock")}</Button>
           )}
-        </CardTitle>
-        <div className="flex gap-2">
-          {!unlocked && pinRequired && (
-            <Button size="sm" variant="outline" onClick={requestUnlock}>
-              <Lock className="h-4 w-4 mr-2" />
-              Unlock
-            </Button>
-          )}
-          <Button size="sm" onClick={() => setUploadOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add
-          </Button>
         </div>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <p className="text-sm text-muted-foreground">Loading documents...</p>
-        ) : documents.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No documents yet. Upload passports, contracts and other employee documents here.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {documents.map((doc) => {
-              const locked = !unlocked && pinRequired;
-              return (
-                <div
-                  key={doc.id}
-                  className="group relative rounded-lg border bg-muted/30 overflow-hidden"
-                >
-                  <div className="aspect-square relative bg-muted flex items-center justify-center">
-                    {isImage(doc.mime_type) ? (
-                      <img
-                        src={doc.file_url}
-                        alt={doc.name}
-                        className={cn(
-                          "h-full w-full object-cover transition-all",
-                          locked && "blur-xl scale-110"
-                        )}
-                      />
-                    ) : (
-                      <FileIcon
-                        className={cn(
-                          "h-16 w-16 text-muted-foreground transition-all",
-                          locked && "blur-md opacity-50"
-                        )}
-                      />
-                    )}
-                    {locked && (
-                      <button
-                        type="button"
-                        onClick={requestUnlock}
-                        className="absolute inset-0 flex flex-col items-center justify-center bg-background/40 backdrop-blur-sm hover:bg-background/60 transition-colors"
-                      >
-                        <div className="bg-primary/10 p-3 rounded-full">
-                          <Lock className="h-6 w-6 text-primary" />
-                        </div>
-                        <span className="mt-2 text-xs font-medium">Tap to unlock</span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="p-2 space-y-1">
-                    <p className={cn("text-sm font-medium truncate", locked && "blur-sm select-none")}>
-                      {doc.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {doc.document_type || "Document"}
-                    </p>
-                    {!locked && (
-                      <div className="flex gap-1 pt-1">
-                        <Button asChild size="sm" variant="outline" className="flex-1 h-7 px-2">
-                          <a href={doc.file_url} target="_blank" rel="noreferrer">
-                            <Download className="h-3 w-3 mr-1" />
-                            <span className="text-xs">Open</span>
-                          </a>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 w-7 p-0 text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(doc)}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </CardContent>
+      </div>
 
-      {/* PIN dialog */}
-      <Dialog open={pinDialogOpen} onOpenChange={setPinDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {SLOTS.map((slot) => {
+          const doc = documents.find((d) => typeOf(d) === slot.key);
+          return <DocTile key={slot.key} label={t(`docs.type.${slot.key}`)} doc={doc} locked={locked} loading={loading}
+            onOpen={() => (locked ? requestUnlock() : doc ? window.open(doc.file_url, "_blank", "noopener") : startUpload(slot.key))}
+            onDelete={doc && !locked ? () => setToDelete(doc) : undefined} />;
+        })}
+      </div>
+
+      {(others.length > 0 || !locked) && (
+        <div className="mt-3 space-y-1.5">
+          {others.map((d) => (
+            <div key={d.id} className="flex items-center gap-3 rounded-lg border px-3 py-2 text-sm">
+              <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className={cn("min-w-0 flex-1 truncate", locked && "select-none blur-[5px]")}>{d.name}</span>
+              <span className="text-xs text-muted-foreground">{t(`docs.type.${typeOf(d)}`)}</span>
+              {locked ? <Lock className="h-3.5 w-3.5 text-accent" /> : (
+                <>
+                  <a href={d.file_url} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground"><ExternalLink className="h-4 w-4" /></a>
+                  <button type="button" onClick={() => setToDelete(d)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                </>
+              )}
+            </div>
+          ))}
+          {!locked && (
+            <Button size="sm" variant="outline" className="w-full gap-1.5" onClick={() => startUpload("other")}><Plus className="h-4 w-4" />{t("docs.addOther")}</Button>
+          )}
+        </div>
+      )}
+
+      <Dialog open={pinOpen} onOpenChange={setPinOpen}>
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-primary" />
-              Enter Staff PIN
-            </DialogTitle>
-            <DialogDescription>
-              Enter your {pinType}-digit PIN to unlock employee documents.
-            </DialogDescription>
+            <DialogTitle className="flex items-center gap-2"><Lock className="h-5 w-5 text-accent" />{t("docs.pinTitle")}</DialogTitle>
+            <DialogDescription>{t("docs.pinText", { n: pinType })}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col items-center gap-4 py-4">
-            <p className="text-sm text-muted-foreground text-center">
-              Enter your {pinType}-digit Staff Security PIN to view documents.
-            </p>
-            <InputOTP
-              maxLength={parseInt(pinType)}
-              value={pinInput}
-              onChange={setPinInput}
-              pattern={REGEXP_ONLY_DIGITS}
-              autoFocus
-            >
+          <div className="flex justify-center py-4">
+            <InputOTP maxLength={parseInt(pinType)} value={pinInput} onChange={setPinInput} pattern={REGEXP_ONLY_DIGITS} autoFocus>
               <InputOTPGroup>
-                {Array.from({ length: parseInt(pinType) }).map((_, i) => (
-                  <InputOTPSlot key={i} index={i} className="w-12 h-12 text-xl" />
-                ))}
+                {Array.from({ length: parseInt(pinType) }).map((_, i) => <InputOTPSlot key={i} index={i} className="h-12 w-12 text-xl" />)}
               </InputOTPGroup>
             </InputOTP>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Upload dialog */}
-      <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+      <Dialog open={!!uploadType} onOpenChange={(o) => !o && setUploadType(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Upload Document</DialogTitle>
-            <DialogDescription>
-              Add a passport, contract, or other document for this employee.
-            </DialogDescription>
+            <DialogTitle>{uploadType ? t(`docs.type.${uploadType}`) : ""}</DialogTitle>
+            <DialogDescription>{t("docs.uploadText")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {uploadType && !SLOTS.some((s) => s.key === uploadType) && (
+              <div className="space-y-2">
+                <Label>{t("docs.type.label")}</Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {OTHER_TYPES.map((k) => (
+                    <button key={k} type="button" onClick={() => setUploadType(k)}
+                      className={cn("rounded-full border px-3 py-1 text-xs font-medium", uploadType === k && "border-accent bg-accent text-accent-foreground")}>
+                      {t(`docs.type.${k}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="space-y-2">
-              <Label>Document Name</Label>
-              <Input
-                placeholder="e.g. Passport - John Doe"
-                value={docName}
-                onChange={(e) => setDocName(e.target.value)}
-              />
+              <Label>{t("docs.name")}</Label>
+              <Input placeholder={uploadType ? t(`docs.type.${uploadType}`) : ""} value={docName} onChange={(e) => setDocName(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>Type</Label>
-              <select
-                className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                value={docType}
-                onChange={(e) => setDocType(e.target.value)}
-              >
-                {DOC_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label>File</Label>
+              <Label>{t("docs.file")}</Label>
               <Input ref={fileRef} type="file" accept="image/*,.pdf,.doc,.docx" />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUploadOpen(false)} disabled={uploading}>
-              Cancel
-            </Button>
-            <Button onClick={handleUpload} disabled={uploading}>
-              <Upload className="h-4 w-4 mr-2" />
-              {uploading ? "Uploading..." : "Upload"}
-            </Button>
+            <Button variant="outline" onClick={() => setUploadType(null)} disabled={uploading}>{t("common.cancel", { defaultValue: "Cancel" })}</Button>
+            <Button onClick={handleUpload} disabled={uploading} className="gap-1.5"><Upload className="h-4 w-4" />{uploading ? t("docs.uploading") : t("docs.upload")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("docs.deleteTitle", { name: toDelete?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("docs.deleteText")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel", { defaultValue: "Cancel" })}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{t("docs.delete")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
+  );
+}
+
+/** A document card: a blurred page with a lock while locked, the real file once unlocked, "+ add" when empty. */
+function DocTile({ label, doc, locked, loading, onOpen, onDelete }: {
+  label: string; doc?: StaffDocument; locked: boolean; loading: boolean; onOpen: () => void; onDelete?: () => void;
+}) {
+  const { t } = useTranslation();
+  const img = doc?.mime_type?.startsWith("image/");
+  return (
+    <div className="group relative">
+      <button type="button" onClick={onOpen}
+        className={cn("relative block aspect-[4/3] w-full overflow-hidden rounded-[10px] border bg-[#1d1d22] text-left transition-colors hover:border-accent/50",
+          !doc && !locked && "border-dashed")}>
+        {doc && img && !locked ? (
+          <img src={doc.file_url} alt={doc.name} className="h-full w-full object-cover" />
+        ) : doc || locked ? (
+          <div className={cn("absolute inset-0 flex flex-col gap-[5px] p-2.5", locked && "opacity-80 blur-[3px]")}>
+            {doc && img && locked ? <img src={doc.file_url} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" /> : (
+              <>
+                <i className="block h-[5px] w-3/5 rounded bg-[#8a8a92]" /><i className="block h-[5px] w-[85%] rounded bg-[#5b5b63]" />
+                <i className="block h-[5px] w-[70%] rounded bg-[#5b5b63]" /><i className="block h-[5px] w-2/5 rounded bg-[#5b5b63]" />
+                <b className="absolute bottom-[22px] right-[9px] aspect-[3/4] w-[22%] rounded bg-[#6b6b73]" />
+              </>
+            )}
+          </div>
+        ) : (
+          <span className="absolute inset-0 grid place-items-center text-muted-foreground"><Plus className="h-5 w-5" /></span>
+        )}
+        {locked && (
+          <span className="absolute left-1/2 top-[42%] grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-accent/50 bg-[rgb(9_9_11/.75)] text-accent">
+            <Lock className="h-3.5 w-3.5" />
+          </span>
+        )}
+        {!locked && doc && !img && (
+          <span className="absolute inset-0 grid place-items-center"><FileText className="h-7 w-7 text-muted-foreground" /></span>
+        )}
+      </button>
+      <div className="mt-1.5 flex items-center justify-between gap-1">
+        <small className="truncate text-xs font-medium">{label}</small>
+        <span className={cn("text-[10.5px]", doc ? "text-accent" : "text-muted-foreground")}>
+          {loading ? "" : doc ? t("docs.onFile") : t("docs.missing")}
+        </span>
+      </div>
+      {onDelete && (
+        <button type="button" onClick={onDelete} title={t("docs.delete")}
+          className="absolute right-1.5 top-1.5 hidden h-6 w-6 place-items-center rounded-full bg-background/80 text-muted-foreground hover:text-destructive group-hover:grid">
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </div>
   );
 }

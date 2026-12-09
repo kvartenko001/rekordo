@@ -63,7 +63,8 @@ const ru = {
     "copy": "Копировать",
     "copied": "Скопировано",
     "noData": "Нет данных",
-    "edit": "Изменить"
+    "edit": "Изменить",
+    "cancel": "Отмена"
   },
   "period": {
     "today": "Сегодня",
@@ -746,6 +747,43 @@ const ru = {
     "Job position is required": "Выберите должность",
     "Employment date is required": "Укажите дату начала работы",
     "Digits only": "Только цифры"
+  },
+  "docs": {
+    "type": {
+      "passport": "Паспорт",
+      "id": "ID-карта",
+      "permit": "Разрешение на работу",
+      "contract": "Трудовой договор",
+      "nda": "NDA",
+      "agreement": "Соглашение",
+      "other": "Другое",
+      "label": "Тип"
+    },
+    "ownerOnlyBadge": "Видно только владельцу",
+    "openUntilClose": "Открыто до закрытия карточки",
+    "unlock": "Разблокировать",
+    "lock": "Заблокировать",
+    "unlocked": "Документы открыты",
+    "wrongPin": "Неверный PIN",
+    "ownerOnly": "Документы может открыть только владелец",
+    "noPin": "PIN не задан",
+    "noPinHint": "Задайте PIN в Настройки → Безопасность сотрудников",
+    "pinTitle": "Введите PIN",
+    "pinText": "{{n}}-значный PIN из настроек, чтобы открыть документы сотрудника",
+    "chooseFile": "Выберите файл",
+    "uploaded": "Документ загружен",
+    "uploadFailed": "Не получилось загрузить",
+    "uploadText": "Фото или PDF. Хранится в закрытом хранилище студии.",
+    "name": "Название",
+    "file": "Файл",
+    "upload": "Загрузить",
+    "uploading": "Загружаем…",
+    "addOther": "Добавить другой документ",
+    "onFile": "есть",
+    "missing": "нет",
+    "delete": "Удалить",
+    "deleteTitle": "Удалить «{{name}}»?",
+    "deleteText": "Файл удалится насовсем."
   }
 };
 
@@ -812,7 +850,8 @@ const de = {
     "copy": "Kopieren",
     "copied": "Kopiert",
     "noData": "Keine Daten",
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "cancel": "Abbrechen"
   },
   "period": {
     "today": "Heute",
@@ -1495,6 +1534,43 @@ const de = {
     "Job position is required": "Position fehlt",
     "Employment date is required": "Eintrittsdatum fehlt",
     "Digits only": "Nur Ziffern"
+  },
+  "docs": {
+    "type": {
+      "passport": "Reisepass",
+      "id": "Personalausweis",
+      "permit": "Arbeitserlaubnis",
+      "contract": "Arbeitsvertrag",
+      "nda": "NDA",
+      "agreement": "Vereinbarung",
+      "other": "Sonstiges",
+      "label": "Typ"
+    },
+    "ownerOnlyBadge": "Nur für Inhaber sichtbar",
+    "openUntilClose": "Offen bis die Karte geschlossen wird",
+    "unlock": "Entsperren",
+    "lock": "Sperren",
+    "unlocked": "Dokumente entsperrt",
+    "wrongPin": "Falsche PIN",
+    "ownerOnly": "Nur der Inhaber kann Dokumente öffnen",
+    "noPin": "Keine PIN festgelegt",
+    "noPinHint": "PIN unter Einstellungen → Mitarbeitersicherheit festlegen",
+    "pinTitle": "PIN eingeben",
+    "pinText": "{{n}}-stellige PIN aus den Einstellungen, um die Dokumente zu öffnen",
+    "chooseFile": "Datei wählen",
+    "uploaded": "Dokument hochgeladen",
+    "uploadFailed": "Hochladen fehlgeschlagen",
+    "uploadText": "Foto oder PDF. Wird privat im Studio gespeichert.",
+    "name": "Bezeichnung",
+    "file": "Datei",
+    "upload": "Hochladen",
+    "uploading": "Wird hochgeladen…",
+    "addOther": "Weiteres Dokument",
+    "onFile": "vorhanden",
+    "missing": "fehlt",
+    "delete": "Löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteText": "Die Datei wird endgültig gelöscht."
   }
 };
 
@@ -1561,7 +1637,8 @@ const en = {
     "copy": "Copy",
     "copied": "Copied",
     "noData": "No data",
-    "edit": "Edit"
+    "edit": "Edit",
+    "cancel": "Cancel"
   },
   "period": {
     "today": "Today",
@@ -2244,6 +2321,43 @@ const en = {
     "Job position is required": "Job position is required",
     "Employment date is required": "Start date is required",
     "Digits only": "Digits only"
+  },
+  "docs": {
+    "type": {
+      "passport": "Passport",
+      "id": "ID card",
+      "permit": "Work permit",
+      "contract": "Contract",
+      "nda": "NDA",
+      "agreement": "Agreement",
+      "other": "Other",
+      "label": "Type"
+    },
+    "ownerOnlyBadge": "Visible to the owner only",
+    "openUntilClose": "Open until you close the card",
+    "unlock": "Unlock",
+    "lock": "Lock",
+    "unlocked": "Documents unlocked",
+    "wrongPin": "Wrong PIN",
+    "ownerOnly": "Only the owner can open documents",
+    "noPin": "No PIN set",
+    "noPinHint": "Set a PIN in Settings → Staff security",
+    "pinTitle": "Enter PIN",
+    "pinText": "The {{n}}-digit PIN from Settings opens this person's documents",
+    "chooseFile": "Choose a file",
+    "uploaded": "Document uploaded",
+    "uploadFailed": "Upload failed",
+    "uploadText": "Photo or PDF. Kept in the studio's private storage.",
+    "name": "Name",
+    "file": "File",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "addOther": "Add another document",
+    "onFile": "on file",
+    "missing": "missing",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteText": "The file is deleted for good."
   }
 };
 
@@ -2310,7 +2424,8 @@ const uk = {
     "copy": "Копіювати",
     "copied": "Скопійовано",
     "noData": "Немає даних",
-    "edit": "Змінити"
+    "edit": "Змінити",
+    "cancel": "Скасувати"
   },
   "period": {
     "today": "Сьогодні",
@@ -2993,6 +3108,43 @@ const uk = {
     "Job position is required": "Оберіть посаду",
     "Employment date is required": "Вкажіть дату початку роботи",
     "Digits only": "Лише цифри"
+  },
+  "docs": {
+    "type": {
+      "passport": "Паспорт",
+      "id": "ID-картка",
+      "permit": "Дозвіл на роботу",
+      "contract": "Трудовий договір",
+      "nda": "NDA",
+      "agreement": "Угода",
+      "other": "Інше",
+      "label": "Тип"
+    },
+    "ownerOnlyBadge": "Видно лише власнику",
+    "openUntilClose": "Відкрито до закриття картки",
+    "unlock": "Відкрити",
+    "lock": "Закрити",
+    "unlocked": "Документи відкрито",
+    "wrongPin": "Невірний PIN",
+    "ownerOnly": "Документи може відкрити лише власник",
+    "noPin": "PIN не задано",
+    "noPinHint": "Задайте PIN у Налаштування → Безпека співробітників",
+    "pinTitle": "Введіть PIN",
+    "pinText": "{{n}}-значний PIN з налаштувань, щоб відкрити документи",
+    "chooseFile": "Оберіть файл",
+    "uploaded": "Документ завантажено",
+    "uploadFailed": "Не вдалося завантажити",
+    "uploadText": "Фото або PDF. Зберігається в закритому сховищі студії.",
+    "name": "Назва",
+    "file": "Файл",
+    "upload": "Завантажити",
+    "uploading": "Завантажуємо…",
+    "addOther": "Додати інший документ",
+    "onFile": "є",
+    "missing": "немає",
+    "delete": "Видалити",
+    "deleteTitle": "Видалити «{{name}}»?",
+    "deleteText": "Файл видалиться назавжди."
   }
 };
 
