@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Check, Globe, Inbox, MessageSquareText, Phone, X } from "lucide-react";
+import { CalendarClock, Check, Globe, HelpCircle, Inbox, MessageSquareText, Phone, Sparkles, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { db as supabase } from "@/shared/api/db";
 import { currentLocaleTag, formatMoney } from "@/shared/lib/money";
@@ -11,7 +11,7 @@ import { Plate } from "../components/BookingCard";
 import { BookingSheet } from "../components/BookingSheet";
 import { RequestReplyDialog } from "../components/RequestReplyDialog";
 import { ChannelIcon } from "@/modules/chats/components/ChannelIcon";
-import type { RequestRow } from "../lib/requests";
+import { serviceMismatch, type RequestRow, type Svc } from "../lib/requests";
 import MessagesPage from "./MessagesPage";
 
 type Tab = "new" | "done" | "auto";
@@ -47,6 +47,10 @@ export default function RequestsPage() {
       return (data ?? []) as unknown as RequestRow[];
     },
   });
+  const { data: services = [] } = useQuery({
+    queryKey: ["services-lite"], staleTime: 300_000,
+    queryFn: async () => ((await supabase.from("services").select("id, name, category, price, duration_minutes, is_active")).data ?? []) as Svc[],
+  });
   const refresh = () => { qc.invalidateQueries({ queryKey: ["requests"] }); qc.invalidateQueries({ queryKey: ["calendar-requests"] }); qc.invalidateQueries({ queryKey: ["calendar"] }); qc.invalidateQueries({ queryKey: ["chat-clients"] }); };
   const n = fresh.data?.length ?? 0;
   const setTab = (x: Tab) => setParams(x === "new" ? {} : { tab: x }, { replace: true });
@@ -75,6 +79,13 @@ export default function RequestsPage() {
                 <Head r={r} />
                 <Body r={r} onOpen={() => setSheet(r.id)} />
                 {r.special_instructions && <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm italic">“{r.special_instructions}”</p>}
+                {(() => { const mm = serviceMismatch(r, services); return mm && (
+                  <p className="flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    {t("req.mismatch", { topic: t(`req.topic.${mm.topic}`), service: r.services?.name ?? r.service_type ?? "" })}{mm.suggested ? ` ${t("req.mismatchSuggest", { name: mm.suggested.name })}` : ""}</p>
+                ); })()}
+                {r.custom_fields?.request?.decision === "asked" && (
+                  <p className="flex items-center gap-2 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5" />{t("req.askedAt", { when: when(r.custom_fields.request.at) })}</p>
+                )}
                 <div className="mt-auto flex flex-wrap gap-2">
                   {r.clients?.phone && <Button size="sm" variant="ghost" className="gap-1.5" asChild><a href={`tel:${r.clients.phone.replace(/\s/g, "")}`}><Phone className="h-4 w-4" />{t("req.call")}</a></Button>}
                   {r.client_id && <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => navigate(`/chats?client=${r.client_id}`)}><MessageSquareText className="h-4 w-4" />{t("req.chat")}</Button>}

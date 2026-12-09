@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft, Bell, CalendarPlus, Check, CheckCheck, Globe, Inbox, Loader2, Mic, MicOff, Search, Send, Sparkles, Trash2, User, Wrench, X,
+  ArrowLeft, ArrowRight, Bell, CalendarClock, CalendarPlus, Check, CheckCheck, Globe, Inbox, Loader2, Mic, MicOff, Search, Send, Sparkles, Trash2, User, Wrench, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { supabase } from "@/shared/api/supabase/client";
+import { db } from "@/shared/api/db";
 import { useMembership } from "@/shared/api/organization";
 import { currentLocaleTag } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
@@ -17,11 +18,13 @@ import { canDictate, useDictation } from "@/shared/hooks/useDictation";
 import { Plate } from "@/modules/appointments/components/BookingCard";
 import { BookingSheet, type BookingDefaults } from "@/modules/appointments/components/BookingSheet";
 import { ChannelIcon, ChannelPicker } from "../components/ChannelIcon";
+import { ReplyHelper } from "../components/ReplyHelper";
 import {
-  CH_META, appendMessages, channelLink, channelTakesText, channelsOf, markRead, newMsgId, unreadOf,
+  CH_META, appendMessages, channelLink, markSuggestion, channelTakesText, channelsOf, markRead, newMsgId, unreadOf,
   type Channel, type ChatClient, type ChatMsg,
 } from "../lib/chat";
 import { clearDemo, seedDemo } from "../lib/demo";
+import { suggestFor, type Suggestion } from "../lib/suggest";
 
 type Filter = "all" | "unread" | Channel;
 const FILTERS: Filter[] = ["all", "unread", "whatsapp", "instagram", "telegram", "app", "sms", "email"];
@@ -45,7 +48,7 @@ export default function ChatsPage() {
     queryKey: ["chat-clients"], refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("clients")
-        .select("id, name, phone, email, messenger_app, messenger_username, communication_language, custom_fields, vehicles(id, brand, model, license_plate), appointments(id, start_time, status, service_type)")
+        .select("id, name, phone, email, messenger_app, messenger_username, communication_language, custom_fields, vehicles(id, brand, model, license_plate), appointments(id, start_time, end_time, status, service_type, service_id, vehicle_id)")
         .order("name");
       if (error) throw error;
       return (data ?? []) as unknown as ChatClient[];
@@ -220,6 +223,30 @@ function Thread({ c, onBack, onChanged, onOpenBooking, onNewBooking, onOpenClien
     { k: "thanks", v: t("chat.tpl.thanks", { name: first, studio }) },
   ].filter(Boolean) as { k: string; v: string }[];
 
+  const sug = suggestFor(c, c.custom_fields?.chat_done ?? []);
+  const [sugBusy, setSugBusy] = useState(false);
+  const [bookSheet, setBookSheet] = useState<BookingDefaults | null>(null);
+  const fmtW = (iso: string) => new Date(iso).toLocaleString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const dismiss = async (s: Suggestion) => { await markSuggestion(c.id, s.key); onChanged(); };
+  const applyMove = async (s: Extract<Suggestion, { kind: "move" }>) => {
+    setSugBusy(true);
+    try {
+      const a = c.appointments.find((x) => x.id === s.apptId);
+      const len = a?.end_time && a.start_time ? new Date(a.end_time).getTime() - new Date(a.start_time).getTime() : 3600e3;
+      const up = await db.from("appointments").update({ start_time: s.to, scheduled_date: s.to, end_time: new Date(new Date(s.to).getTime() + len).toISOString() }).eq("id", s.apptId);
+      if (up.error) throw up.error;
+      await appendMessages(c.id, [{ id: newMsgId(), at: new Date().toISOString(), dir: "event", ch: ch, kind: "moved", appt: s.apptId, text: `${s.service ?? ""} ${fmtW(s.from)} → ${fmtW(s.to)}`.trim() }]);
+      await markSuggestion(c.id, s.key);
+      toast.success(t("chat.sug.moved", { when: fmtW(s.to) }));
+      onChanged();
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setSugBusy(false); }
+  };
+  const openBook = (s: Extract<Suggestion, { kind: "book" }>) => {
+    const d = new Date(s.to);
+    setBookSheet({ clientId: c.id, vehicleId: s.vehicleId, serviceId: s.serviceId, date: d, time: d.toTimeString().slice(0, 5) });
+  };
+
   const send = async () => {
     const body = text.trim(); if (!body) return;
     dict.stop(); setBusy(true);
@@ -281,8 +308,33 @@ function Thread({ c, onBack, onChanged, onOpenBooking, onNewBooking, onOpenClien
         <div ref={endRef} />
       </div>
 
+      {sug && (
+        <div className="mx-3 mb-0 mt-2 flex flex-wrap items-center gap-2.5 rounded-2xl border border-accent/50 bg-accent/[.08] p-3 text-sm">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><Sparkles className="h-4 w-4" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">{t("chat.sug.label")}</p>
+            {sug.kind === "move" ? (
+              <p className="leading-snug">{t("chat.sug.moveText", { service: sug.service ?? t("chat.sug.booking") })} <span className="whitespace-nowrap text-muted-foreground line-through">{fmtW(sug.from)}</span> <ArrowRight className="inline h-3.5 w-3.5" /> <b className="whitespace-nowrap">{fmtW(sug.to)}</b></p>
+            ) : (
+              <p className="leading-snug">{t("chat.sug.bookText", { service: sug.service ?? t("chat.sug.booking") })} <b className="whitespace-nowrap">{fmtW(sug.to)}</b></p>
+            )}
+          </div>
+          <div className="flex gap-1.5">
+            {sug.kind === "move" && <Button size="sm" variant="ghost" className="h-8" onClick={() => onOpenBooking(sug.apptId)}>{t("chat.sug.open")}</Button>}
+            <Button size="sm" variant="ghost" className="h-8 text-muted-foreground" onClick={() => dismiss(sug)}>{t("chat.sug.no")}</Button>
+            <Button size="sm" className="h-8 gap-1.5" disabled={sugBusy} onClick={() => (sug.kind === "move" ? applyMove(sug) : openBook(sug))}>
+              {sugBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : sug.kind === "move" ? <CalendarClock className="h-4 w-4" /> : <CalendarPlus className="h-4 w-4" />}
+              {sug.kind === "move" ? t("chat.sug.moveBtn") : t("chat.sug.bookBtn")}
+            </Button>
+          </div>
+        </div>
+      )}
+      {bookSheet && <BookingSheet open onOpenChange={(o) => !o && setBookSheet(null)} defaults={bookSheet}
+        onSaved={async () => { setBookSheet(null); if (sug) await markSuggestion(c.id, sug.key); await appendMessages(c.id, [{ id: newMsgId(), at: new Date().toISOString(), dir: "event", ch, kind: "booked", text: sug?.service ?? "" }]); onChanged(); }} />}
+
       {/* composer */}
       <footer className="space-y-2 border-t p-2.5 sm:space-y-2.5 sm:p-3">
+        {!incoming && <ReplyHelper c={c} studio={studio} onPick={setText} />}
         {!incoming && (
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1">
             {tpl.map((x) => <button key={x.k} type="button" onClick={() => setText(x.v)} className="shrink-0 rounded-full border px-2.5 py-1 text-xs hover:border-foreground/40">{t(`chat.tplName.${x.k}`)}</button>)}
@@ -331,8 +383,8 @@ function Bubble({ m, prevSameSide }: { m: ChatMsg; prevSameSide: boolean }) {
 
 function Event({ m, onOpen }: { m: ChatMsg; onOpen: (id: number) => void }) {
   const { t } = useTranslation();
-  const Icon = m.kind === "request" ? Globe : m.kind === "accepted" ? Check : m.kind === "declined" ? X : m.kind === "ready" ? Wrench : Bell;
-  const tone = m.kind === "accepted" || m.kind === "ready" ? "text-emerald-600 dark:text-emerald-400" : m.kind === "declined" ? "text-destructive" : m.kind === "request" ? "text-violet-600 dark:text-violet-300" : "text-muted-foreground";
+  const Icon = m.kind === "request" ? Globe : m.kind === "accepted" ? Check : m.kind === "declined" ? X : m.kind === "ready" ? Wrench : m.kind === "moved" ? CalendarClock : m.kind === "booked" ? CalendarPlus : Bell;
+  const tone = m.kind === "accepted" || m.kind === "ready" || m.kind === "moved" || m.kind === "booked" ? "text-emerald-600 dark:text-emerald-400" : m.kind === "declined" ? "text-destructive" : m.kind === "request" ? "text-violet-600 dark:text-violet-300" : "text-muted-foreground";
   const detail = m.text && !/^(accepted|declined:)/.test(m.text) ? m.text : m.text?.startsWith("declined:") ? t(`req.reason.${m.text.slice(9)}`) : "";
   return (
     <div className="flex justify-center py-1">

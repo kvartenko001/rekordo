@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CalendarClock, Check, Globe, Loader2, MapPin, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, Globe, Loader2, MapPin, RefreshCw, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -13,7 +13,8 @@ import { cn } from "@/shared/lib/utils";
 import { Plate } from "./BookingCard";
 import { ChannelPicker } from "@/modules/chats/components/ChannelIcon";
 import { channelLink, channelTakesText, channelsOf, type Channel } from "@/modules/chats/lib/chat";
-import { REASONS, clashes, clientLang, decide, freeStarts, replyText, type Reason, type RequestRow } from "../lib/requests";
+import { REASONS, clashes, clientLang, decide, freeStarts, polishWithAI, replyText, serviceMismatch, type Reason, type RequestRow, type Style, type Svc } from "../lib/requests";
+import { db } from "@/shared/api/db";
 
 interface Props { request: RequestRow | null; mode: "accept" | "decline"; onOpenChange: (o: boolean) => void; onDone: () => void }
 
@@ -35,15 +36,24 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
   const [edited, setEdited] = useState(false);
   const [channel, setChannel] = useState<Channel>("whatsapp");
   const [busy, setBusy] = useState(false);
+  const [style, setStyle] = useState<Style>("std");
+  const [polishing, setPolishing] = useState(false);
+  const [touched, setTouched] = useState(false); // the person picked times themselves
+  const [svc, setSvc] = useState<Svc | null>(null); // accept under another service than the one the client picked
+  const { data: services = [] } = useQuery({
+    queryKey: ["services-lite"], staleTime: 300_000,
+    queryFn: async () => ((await db.from("services").select("id, name, category, price, duration_minutes, is_active")).data ?? []) as Svc[],
+  });
+  const mismatch = useMemo(() => (r ? serviceMismatch(r, services) : null), [r, services]);
 
-  const minutes = r?.services?.duration_minutes ?? (r?.start_time && r.end_time ? Math.round((new Date(r.end_time).getTime() - new Date(r.start_time).getTime()) / 60000) : 60);
+  const minutes = svc?.duration_minutes ?? r?.services?.duration_minutes ?? (r?.start_time && r.end_time ? Math.round((new Date(r.end_time).getTime() - new Date(r.start_time).getTime()) / 60000) : 60);
   const chans = useMemo(() => (r?.clients ? channelsOf(r.clients) : (["app"] as Channel[])), [r]);
   const lang = clientLang(r?.clients ?? null);
   const studio = me?.org.name ?? "";
 
   useEffect(() => {
     if (!r) return;
-    setAccept(mode === "accept"); setReason("no_slots"); setNote(""); setProposals([]); setEdited(false); setBusy(false);
+    setAccept(mode === "accept"); setReason("no_slots"); setNote(""); setProposals([]); setEdited(false); setBusy(false); setStyle("std"); setTouched(false); setSvc(null);
     const s = r.start_time ?? new Date().toISOString();
     setStart(s); setDay(ymd(new Date(s))); setChannel(chans[0] ?? "app");
   }, [r, mode, chans]);
@@ -54,32 +64,58 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
   const days = useMemo(() => {
     if (!day) return [];
     const d0 = new Date(`${day}T00:00:00`);
-    return accept ? [d0] : Array.from({ length: 4 }, (_, i) => new Date(d0.getTime() + i * 864e5));
+    return Array.from({ length: accept ? 3 : 4 }, (_, i) => new Date(d0.getTime() + i * 864e5));
   }, [day, accept]);
   const free = useQuery({ queryKey: ["req-free", r?.id, day, accept, minutes], enabled: open && days.length > 0, queryFn: () => freeStarts(days, minutes, r?.id) });
 
+  useEffect(() => { if (mismatch && !accept && !touched) setReason("wrong_service"); else if (!mismatch && reason === "wrong_service") setReason("no_slots"); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mismatch, accept]);
+
+  // when the asked time is taken: pick the nearest free time to accept, or 3 free times to offer, so nobody has to search
+  const askedFull = !!load.data && load.data.count >= load.data.capacity;
+  useEffect(() => {
+    if (!r || touched || !free.data || !load.data) return;
+    const asked = new Date(r.start_time ?? Date.now()).getTime();
+    const near = (xs: string[]) => [...xs].sort((a, b) => Math.abs(new Date(a).getTime() - asked) - Math.abs(new Date(b).getTime() - asked));
+    const all = free.data.flatMap((d) => d.starts);
+    if (accept && askedFull && all.length && start === r.start_time) { const n = near(all)[0]; setStart(n); }
+    if (!accept && !proposals.length && all.length) {
+      const picks = free.data.filter((d) => d.starts.length).slice(0, 3).map((d) => near(d.starts)[0]);
+      setProposals(picks.sort());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [free.data, load.data, accept, touched]);
+
   useEffect(() => {
     if (!r || edited) return;
-    setText(replyText({ r, accept, start: start || r.start_time || new Date().toISOString(), reason, proposals, note, studio, lang }));
-  }, [r, accept, start, reason, proposals, note, studio, lang, edited]);
+    setText(replyText({ r, accept, start: start || r.start_time || new Date().toISOString(), reason, proposals: reason === "wrong_service" ? [] : proposals, note, studio, lang, style,
+      service: accept ? svc?.name : undefined, topic: mismatch?.topic, suggested: mismatch?.suggested?.name }));
+  }, [r, accept, start, reason, proposals, note, studio, lang, edited, style, svc, mismatch]);
+
+  const polish = async () => {
+    setPolishing(true);
+    const out = await polishWithAI(text, lang);
+    setPolishing(false);
+    if (out) { setText(out); setEdited(true); } else toast.message(t("req.aiOff"));
+  };
 
   if (!r) return null;
   const busyNow = load.data ? load.data.count : 0;
   const cap = load.data?.capacity ?? 2;
   const full = busyNow >= cap;
-  const toggleProposal = (iso: string) => setProposals((p) => (p.includes(iso) ? p.filter((x) => x !== iso) : p.length >= 4 ? p : [...p, iso].sort()));
+  const toggleProposal = (iso: string) => { setTouched(true); setProposals((p) => (p.includes(iso) ? p.filter((x) => x !== iso) : p.length >= 4 ? p : [...p, iso].sort())); };
 
   const send = async () => {
     setBusy(true);
     const link = channelLink(channel, r.clients ?? {}, text, studio);
-    const job = decide({ r, accept, start: start || r.start_time!, minutes, reason, note, proposals, text, channel });
+    const job = decide({ r, accept, start: start || r.start_time!, minutes, reason, note, proposals, text, channel, service: accept ? svc : null });
     if (link) {
       if (!channelTakesText(channel)) navigator.clipboard?.writeText(text).catch(() => undefined);
       if (link.startsWith("http")) window.open(link, "_blank", "noopener"); else window.location.href = link;
     }
     try {
       await job;
-      toast.success(accept ? t("req.doneAccepted", { name: r.clients?.name ?? "" }) : t("req.doneDeclined", { name: r.clients?.name ?? "" }),
+      toast.success(accept ? t("req.doneAccepted", { name: r.clients?.name ?? "" }) : reason === "wrong_service" ? t("req.doneAsked", { name: r.clients?.name ?? "" }) : t("req.doneDeclined", { name: r.clients?.name ?? "" }),
         { description: channel === "app" ? t("req.viaApp") : !channelTakesText(channel) ? t("req.copied") : undefined });
       onDone(); onOpenChange(false);
     } catch (e) { toast.error((e as Error).message || t("requests.error")); }
@@ -116,6 +152,20 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
               {r.clients?.phone && <span className="text-muted-foreground">· {r.clients.phone}</span>}
             </div>
             {r.special_instructions && <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm italic">“{r.special_instructions}”</p>}
+            {mismatch && (
+              <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm">
+                <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                  <span>{t("req.mismatch", { topic: t(`req.topic.${mismatch.topic}`), service: r.services?.name ?? r.service_type ?? "" })}{mismatch.suggested ? ` ${t("req.mismatchSuggest", { name: mismatch.suggested.name })}` : ""}</span></p>
+                <div className="flex flex-wrap gap-1.5 pl-6">
+                  {mismatch.suggested && (
+                    <Button size="sm" variant={accept && svc ? "default" : "outline"} className="h-7 text-xs" onClick={() => { setAccept(true); setSvc(svc ? null : mismatch.suggested); setEdited(false); }}>
+                      {svc ? <><Check className="mr-1 h-3.5 w-3.5" />{t("req.bookAsOn", { name: mismatch.suggested.name })}</> : t("req.bookAs", { name: mismatch.suggested.name })}
+                    </Button>
+                  )}
+                  <Button size="sm" variant={!accept && reason === "wrong_service" ? "default" : "outline"} className="h-7 text-xs" onClick={() => { setAccept(false); setReason("wrong_service"); setTouched(true); setEdited(false); }}>{t("req.askClient")}</Button>
+                </div>
+              </div>
+            )}
             {load.data && (
               <div className={cn("flex items-start gap-2 rounded-xl px-3 py-2 text-sm", full ? "bg-destructive/10 text-destructive" : busyNow ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300")}>
                 {full ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> : <Check className="mt-0.5 h-4 w-4 shrink-0" />}
@@ -137,21 +187,37 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
             <section className="space-y-2.5">
               <p className="text-sm font-medium">{t("req.whenAccept")}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Input type="date" value={day} onChange={(e) => { setDay(e.target.value); setEdited(false); }} className="w-44" />
-                {r.start_time && start !== r.start_time && <Button size="sm" variant="ghost" onClick={() => { setStart(r.start_time!); setDay(ymd(new Date(r.start_time!))); setEdited(false); }}>{t("req.backToAsked")}</Button>}
+                <Input type="date" value={start ? ymd(new Date(start)) : day} onChange={(e) => { setDay(e.target.value); setTouched(true); setEdited(false); }} className="w-44" />
+                {r.start_time && start !== r.start_time && <Button size="sm" variant="ghost" onClick={() => { setStart(r.start_time!); setDay(ymd(new Date(r.start_time!))); setTouched(true); setEdited(false); }}>{t("req.backToAsked")}</Button>}
               </div>
-              <TimeChips loading={free.isLoading} starts={freeList[0]?.starts ?? []} selected={[start]} asked={r.start_time} onPick={(iso) => { setStart(iso); setEdited(false); }} empty={t("req.noFree")} />
+              {askedFull && r.start_time && start !== r.start_time && (
+                <p className="flex items-start gap-2 rounded-xl bg-accent/10 px-3 py-2 text-sm"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t("req.autoAccept", { when: new Date(start).toLocaleString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}</p>
+              )}
+              {free.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : (
+                <div className="space-y-2">
+                  {freeList.filter((d) => d.starts.length).map((d) => (
+                    <div key={d.day.toISOString()} className="flex flex-wrap items-center gap-1.5">
+                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{d.day.toLocaleDateString(currentLocaleTag(), { weekday: "short", day: "numeric", month: "short" })}</span>
+                      <TimeChips loading={false} starts={d.starts} selected={[start]} asked={r.start_time && ymd(new Date(r.start_time)) === ymd(d.day) ? r.start_time : null}
+                        onPick={(iso) => { setStart(iso); setDay(ymd(new Date(iso))); setTouched(true); setEdited(false); }} empty="" />
+                    </div>
+                  ))}
+                  {!freeList.some((d) => d.starts.length) && <p className="text-xs text-muted-foreground">{t("req.noFree")}</p>}
+                </div>
+              )}
             </section>
           ) : (
             <section className="space-y-3">
               <p className="text-sm font-medium">{t("req.why")}</p>
               <div className="flex flex-wrap gap-1.5">
-                {REASONS.map((x) => (
-                  <button key={x} type="button" onClick={() => { setReason(x); setEdited(false); }}
+                {REASONS.filter((x) => x !== "wrong_service" || mismatch).map((x) => (
+                  <button key={x} type="button" onClick={() => { setReason(x); setTouched(true); setEdited(false); }}
                     className={cn("rounded-full border px-3 py-1.5 text-xs transition-colors", reason === x ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>{t(`req.reason.${x}`)}</button>
                 ))}
               </div>
+              {reason !== "wrong_service" && <>
               <p className="pt-1 text-sm font-medium">{t("req.offerTimes")} <span className="font-normal text-muted-foreground">· {t("req.offerHint")}</span></p>
+              {!touched && proposals.length > 0 && <p className="flex items-start gap-2 rounded-xl bg-accent/10 px-3 py-2 text-sm"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t("req.autoOffer", { count: proposals.length })}</p>}
               {free.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : (
                 <div className="space-y-2">
                   {freeList.filter((d) => d.starts.length).slice(0, 3).map((d) => (
@@ -166,6 +232,7 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
                   {!freeList.some((d) => d.starts.length) && <p className="text-xs text-muted-foreground">{t("req.noFree")}</p>}
                 </div>
               )}
+              </>}
             </section>
           )}
 
@@ -177,6 +244,15 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
               <p className="text-sm font-medium">{t("req.message")} <span className="font-normal text-muted-foreground">· {t("req.inLang", { lang: lang.toUpperCase() })}</span></p>
               {edited && <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => setEdited(false)}><RefreshCw className="h-3 w-3" />{t("req.regen")}</Button>}
             </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["std", "short", "warm"] as Style[]).map((x) => (
+                <button key={x} type="button" onClick={() => { setStyle(x); setEdited(false); }}
+                  className={cn("rounded-full border px-3 py-1 text-xs transition-colors", style === x && !edited ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}>{t(`req.style.${x}`)}</button>
+              ))}
+              <button type="button" onClick={polish} disabled={polishing || !text.trim()} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-accent/60 px-3 py-1 text-xs text-accent hover:bg-accent/10 disabled:opacity-50">
+                {polishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}{t("req.polish")}
+              </button>
+            </div>
             <Textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
             <ChannelPicker options={chans} value={channel} onChange={setChannel} />
             <p className="text-xs text-muted-foreground">{channel === "app" ? t("req.hintApp") : channelTakesText(channel) ? t("req.hintOpen") : t("req.hintCopy")}</p>
@@ -187,7 +263,7 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
           <Button onClick={send} disabled={busy || !text.trim()} className={cn("gap-1.5", !accept && "bg-foreground text-background hover:bg-foreground/90")}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : accept ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
-            {accept ? t("req.sendAccept") : t("req.sendDecline")}
+            {accept ? t("req.sendAccept") : reason === "wrong_service" ? t("req.sendAsk") : t("req.sendDecline")}
           </Button>
         </div>
       </DialogContent>
@@ -198,7 +274,7 @@ export function RequestReplyDialog({ request: r, mode, onOpenChange, onDone }: P
 function TimeChips({ starts, selected, asked, onPick, loading, empty }: { starts: string[]; selected: string[]; asked: string | null; onPick: (iso: string) => void; loading: boolean; empty: string }) {
   if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
   const all = asked && !starts.includes(asked) && selected.includes(asked) ? [asked, ...starts] : starts;
-  if (!all.length) return <p className="text-xs text-muted-foreground">{empty}</p>;
+  if (!all.length) return empty ? <p className="text-xs text-muted-foreground">{empty}</p> : null;
   return (
     <div className="flex flex-wrap gap-1.5">
       {all.map((iso) => (

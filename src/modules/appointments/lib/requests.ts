@@ -3,12 +3,12 @@ import { supabase } from "@/shared/api/supabase/client";
 import { db } from "@/shared/api/db";
 import { appendMessages, newMsgId, type Channel } from "@/modules/chats/lib/chat";
 
-export const REASONS = ["no_slots", "no_staff", "closed", "inspection", "no_service", "other"] as const;
+export const REASONS = ["wrong_service", "no_slots", "no_staff", "closed", "inspection", "no_service", "other"] as const;
 export type Reason = (typeof REASONS)[number];
 
 /** What was decided on an online request, kept on the booking. */
 export interface RequestInfo {
-  decision: "accepted" | "declined"; reason?: Reason; note?: string; proposed?: string[];
+  decision: "accepted" | "declined" | "asked"; reason?: Reason; service_from?: string; note?: string; proposed?: string[];
   reply?: string; channel?: Channel; at: string; by?: string; moved_from?: string;
 }
 
@@ -34,26 +34,58 @@ export const fmtDay = (iso: string, lang: string) => new Date(iso).toLocaleDateS
 export const fmtTime = (iso: string, lang: string) => new Date(iso).toLocaleTimeString(tagOf(lang), { hour: "2-digit", minute: "2-digit" });
 const fmtShort = (iso: string, lang: string) => new Date(iso).toLocaleString(tagOf(lang), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-/** The message to the client for the chosen answer, in their language. */
-export function replyText(o: { r: RequestRow; accept: boolean; start: string; reason?: Reason; proposals: string[]; note?: string; studio: string; lang: string }) {
+export type Style = "std" | "short" | "warm";
+
+/** The message to the client for the chosen answer, in their language and tone (standard, short or warm). */
+export function replyText(o: { r: RequestRow; accept: boolean; start: string; reason?: Reason; proposals: string[]; note?: string; studio: string; lang: string; style?: Style; service?: string; topic?: string; suggested?: string }) {
   const t = i18n.getFixedT(o.lang);
+  const style = o.style ?? "std";
   const name = (o.r.clients?.name ?? "").split(" ")[0];
   const car = o.r.vehicles ? `${o.r.vehicles.brand} ${o.r.vehicles.model}` : t("req.tpl.yourCar");
-  const service = o.r.services?.name ?? o.r.service_type ?? "";
+  const service = o.service ?? o.r.services?.name ?? o.r.service_type ?? "";
+  const chosen = o.r.services?.name ?? o.r.service_type ?? "";
   const vars = { name, car, service, date: fmtDay(o.start, o.lang), time: fmtTime(o.start, o.lang), studio: o.studio };
+  const asked = { ...vars, date: o.r.start_time ? fmtDay(o.r.start_time, o.lang) : vars.date, time: o.r.start_time ? fmtTime(o.r.start_time, o.lang) : vars.time };
+  const list = o.proposals.map((p) => fmtShort(p, o.lang)).join(", ");
+  const moved = o.accept && !!o.r.start_time && Math.abs(new Date(o.r.start_time).getTime() - new Date(o.start).getTime()) > 60_000;
   const lines: string[] = [];
-  if (o.accept) {
-    const moved = o.r.start_time && Math.abs(new Date(o.r.start_time).getTime() - new Date(o.start).getTime()) > 60_000;
-    lines.push(t(moved ? "req.tpl.moved" : "req.tpl.accept", vars));
-  } else {
-    lines.push(t("req.tpl.hello", vars));
-    lines.push(t(`req.tpl.reason.${o.reason ?? "other"}`, { ...vars, date: o.r.start_time ? fmtDay(o.r.start_time, o.lang) : vars.date, time: o.r.start_time ? fmtTime(o.r.start_time, o.lang) : vars.time }));
-    if (o.proposals.length) lines.push(t("req.tpl.offer", { list: o.proposals.map((p) => fmtShort(p, o.lang)).join(", ") }));
-    else lines.push(t("req.tpl.other"));
+  if (!o.accept && o.reason === "wrong_service") {
+    const v = { ...asked, service: chosen, topic: t(`req.topic.${o.topic ?? "other"}`), suggested: o.suggested ?? "" };
+    lines.push(t(style === "short" ? "req.tplS.wrong" : style === "warm" ? "req.tplW.hello" : "req.tpl.hello", v));
+    if (style !== "short") lines.push(t(o.suggested ? "req.tpl.wrong" : "req.tpl.wrongNoSuggest", v));
+    if (o.note?.trim()) lines.push(o.note.trim());
+    lines.push(style === "short" ? o.studio : t("req.tpl.sign", vars));
+    return lines.filter(Boolean).join(style === "short" ? " " : "\n");
+  }
+  if (style === "short") {
+    if (o.accept) lines.push(t(moved ? "req.tplS.moved" : "req.tplS.accept", vars));
+    else {
+      lines.push(t("req.tplS.decline", { ...asked, reason: t(`req.reason.${o.reason ?? "other"}`).toLowerCase() }));
+      lines.push(o.proposals.length ? t("req.tplS.offer", { list }) : t("req.tplS.other"));
+    }
+    if (o.note?.trim()) lines.push(o.note.trim());
+    lines.push(o.studio);
+    return lines.filter(Boolean).join(" ");
+  }
+  if (o.accept) lines.push(t(style === "warm" ? (moved ? "req.tplW.moved" : "req.tplW.accept") : moved ? "req.tpl.moved" : "req.tpl.accept", vars));
+  else {
+    lines.push(t(style === "warm" ? "req.tplW.hello" : "req.tpl.hello", vars));
+    lines.push(t(`req.tpl.reason.${o.reason ?? "other"}`, asked));
+    lines.push(o.proposals.length ? t("req.tpl.offer", { list }) : t("req.tpl.other"));
+    if (style === "warm") lines.push(t("req.tplW.end"));
   }
   if (o.note?.trim()) lines.push(o.note.trim());
   lines.push(t("req.tpl.sign", vars));
   return lines.filter(Boolean).join("\n");
+}
+
+/** Asks the assistant to polish a reply; null if the assistant is not connected. */
+export async function polishWithAI(text: string, lang: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke("ai-agent", { body: { task: "polish_reply", text, lang } });
+    if (error || !data?.text) return null;
+    return String(data.text);
+  } catch { return null; }
 }
 
 const VIA: Record<Channel, string> = { whatsapp: "whatsapp", sms: "sms", email: "email", telegram: "telegram", instagram: "other", app: "other" };
@@ -61,26 +93,33 @@ const VIA: Record<Channel, string> = { whatsapp: "whatsapp", sms: "sms", email: 
 /** Accepts or declines an online request: updates the booking, closes the automatic message and writes the reply into the client's chat. */
 export async function decide(o: {
   r: RequestRow; accept: boolean; start: string; minutes: number; reason?: Reason; note?: string; proposals: string[]; text: string; channel: Channel; by?: string;
+  service?: Svc | null;
 }) {
   const now = new Date().toISOString();
+  const ask = !o.accept && o.reason === "wrong_service";
   const info: RequestInfo = {
-    decision: o.accept ? "accepted" : "declined", reason: o.accept ? undefined : o.reason, note: o.note || undefined,
+    decision: o.accept ? "accepted" : ask ? "asked" : "declined", service_from: o.accept && o.service ? (o.r.services?.name ?? o.r.service_type ?? undefined) : undefined, reason: o.accept ? undefined : o.reason, note: o.note || undefined,
     proposed: o.proposals.length ? o.proposals : undefined, reply: o.text, channel: o.channel, at: now, by: o.by,
     moved_from: o.accept && o.r.start_time && o.r.start_time !== o.start ? o.r.start_time : undefined,
   };
-  const patch: Record<string, unknown> = { status: o.accept ? "scheduled" : "canceled", custom_fields: { ...(o.r.custom_fields ?? {}), request: info } };
-  if (o.accept && info.moved_from) {
+  // asking which service they meant keeps the request open
+  const patch: Record<string, unknown> = { custom_fields: { ...(o.r.custom_fields ?? {}), request: info } };
+  if (!ask) patch.status = o.accept ? "scheduled" : "canceled";
+  if (o.accept && o.service) {
+    Object.assign(patch, { service_id: o.service.id, service_type: o.service.name, price: o.service.price, estimated_cost: o.service.price });
+  }
+  if (o.accept && (info.moved_from || o.service)) {
     patch.start_time = o.start; patch.scheduled_date = o.start;
     patch.end_time = new Date(new Date(o.start).getTime() + o.minutes * 60_000).toISOString();
   }
   const up = await supabase.from("appointments").update(patch as never).eq("id", o.r.id);
   if (up.error) throw up.error;
   // the automatic "confirmed / declined" message is replaced by this reply
-  await db.from("notifications").update({ status: "sent", sent_via: VIA[o.channel], sent_at: now } as never)
+  if (!ask) await db.from("notifications").update({ status: "sent", sent_via: VIA[o.channel], sent_at: now } as never)
     .eq("appointment_id", o.r.id).in("kind", ["booking_confirmed", "booking_declined"]).eq("status", "pending");
   if (o.r.client_id) {
     await appendMessages(o.r.client_id, [
-      { id: newMsgId(), at: now, dir: "event", ch: o.channel, kind: o.accept ? "accepted" : "declined", appt: o.r.id, text: o.accept ? "accepted" : `declined:${o.reason ?? "other"}` },
+      { id: newMsgId(), at: now, dir: "event", ch: o.channel, kind: o.accept ? "accepted" : ask ? "request" : "declined", appt: o.r.id, text: o.accept ? "accepted" : ask ? (o.r.services?.name ?? o.r.service_type ?? "") : `declined:${o.reason ?? "other"}` },
       { id: newMsgId(), at: new Date(Date.now() + 1000).toISOString(), dir: "out", ch: o.channel, text: o.text, by: o.by, appt: o.r.id },
     ]).catch(() => undefined);
   }
@@ -137,4 +176,36 @@ export async function clashes(r: RequestRow) {
   const list = ((ap.data ?? []) as any[]).filter((a) => a.id !== r.id && !["canceled", "cancelled", "no_show", "requested"].includes(a.status ?? "")
     && new Date(a.start_time).getTime() < e.getTime() && new Date(a.end_time ?? a.start_time).getTime() > s.getTime());
   return { count: list.length, capacity: (bs.data as { capacity?: number } | null)?.capacity ?? DEFAULT.capacity, list };
+}
+
+/* ---------------- does the comment fit the chosen service? ---------------- */
+
+export interface Svc { id: number; name: string; category: string | null; price: number | null; duration_minutes: number | null; is_active?: boolean | null }
+const TOPICS: [string, RegExp][] = [
+  ["interior", /салон|химчист|хімчист|шерст|сиден|сидін|ковр|килим|запах|обивк|interior|seat|upholster|carpet|dog hair|innenraum|sitze|polster|teppich/iu],
+  ["ceramic", /керамик|кераміч|кераміц|ceramic|keramik|coating/iu],
+  ["ppf", /пл[её]нк|плівк|оклей|обклей|ppf|скол|stone ?chip|steinschlag|folie|xpel/iu],
+  ["polish", /полиров|поліру|царапин|подряпин|голограм|swirl|scratch|polish|polier|kratzer/iu],
+  ["wash", /мойк|помыть|мийк|помити|wash|wäsche|waschen/iu],
+  ["tint", /тонир|тонув|tint|tönung/iu],
+  ["wheels", /диск|колёс|колес|wheel|rim|felge/iu],
+  ["engine", /двигател|мотор|подкапот|двигун|engine|motor/iu],
+];
+const CAT_TOPIC: Record<string, string> = { Interior: "interior", Protection: "ceramic", Paint: "polish", Wheels: "wheels", Engine: "engine", Wrap: "ppf", Exterior: "wash" };
+const topicsOf = (text: string) => TOPICS.filter(([, re]) => re.test(text)).map(([k]) => k);
+const serviceTopics = (s: Pick<Svc, "name" | "category">) => {
+  const t = topicsOf(s.name);
+  return t.length ? t : s.category && CAT_TOPIC[s.category] ? [CAT_TOPIC[s.category]] : [];
+};
+
+/** If the client's comment is about something else than the service they picked: what it is about and which service fits it. */
+export function serviceMismatch(r: RequestRow, services: Svc[]): { topic: string; suggested: Svc | null } | null {
+  const note = r.special_instructions ?? "";
+  const asked = topicsOf(note);
+  if (!asked.length) return null;
+  const chosen = serviceTopics({ name: r.services?.name ?? r.service_type ?? "", category: null });
+  if (!chosen.length || asked.some((x) => chosen.includes(x))) return null;
+  const topic = asked[0];
+  const suggested = services.filter((s) => s.is_active !== false && s.id !== r.service_id).find((s) => serviceTopics(s).includes(topic)) ?? null;
+  return { topic, suggested };
 }

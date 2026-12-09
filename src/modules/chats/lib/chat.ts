@@ -7,15 +7,15 @@ export const CHANNELS: Channel[] = ["whatsapp", "instagram", "telegram", "app", 
 /** in = from the client, out = from the studio, event = something that happened (request, accepted, declined, reminder). */
 export interface ChatMsg {
   id: string; at: string; dir: "in" | "out" | "event"; ch: Channel; text: string;
-  by?: string; appt?: number; kind?: "request" | "accepted" | "declined" | "reminder" | "ready"; demo?: boolean;
+  by?: string; appt?: number; kind?: "request" | "accepted" | "declined" | "reminder" | "ready" | "moved" | "booked"; demo?: boolean;
 }
 
 export interface ChatClient {
   id: number; name: string; phone: string | null; email: string | null;
   messenger_app: string | null; messenger_username: string | null; communication_language?: string | null;
-  custom_fields: { chat?: ChatMsg[]; chat_read?: string } | null;
+  custom_fields: { chat?: ChatMsg[]; chat_read?: string; chat_done?: string[] } | null;
   vehicles: { id: number; brand: string; model: string; license_plate: string | null }[];
-  appointments: { id: number; start_time: string | null; status: string | null; service_type: string | null }[];
+  appointments: { id: number; start_time: string | null; end_time?: string | null; status: string | null; service_type: string | null; service_id?: number | null; vehicle_id?: number | null }[];
 }
 
 export const CH_META: Record<Channel, { label: string; color: string }> = {
@@ -80,3 +80,11 @@ export const unreadOf = (c: ChatClient) => {
   const read = c.custom_fields?.chat_read ?? "";
   return (c.custom_fields?.chat ?? []).filter((m) => m.dir === "in" && m.at > read).length;
 };
+
+/** Remembers that a suggestion for this client was used or dismissed, so it isn't shown again. */
+export async function markSuggestion(clientId: number, key: string) {
+  const { data } = await supabase.from("clients").select("custom_fields").eq("id", clientId).single();
+  const cf = ((data as { custom_fields: Record<string, unknown> | null } | null)?.custom_fields ?? {}) as Record<string, unknown>;
+  const done = [...((cf.chat_done as string[]) ?? []), key].slice(-100);
+  await supabase.from("clients").update({ custom_fields: { ...cf, chat_done: done } } as never).eq("id", clientId);
+}

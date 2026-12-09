@@ -363,6 +363,56 @@ Deno.serve(async (req) => {
       : "https://openrouter.ai/api/v1/chat/completions");
     const MODEL = Deno.env.get("AI_MODEL") ?? (CLAUDE ? "claude-haiku-5-5" : GOOGLE ? "gemini-3.5-flash" : "google/gemini-2.5-flash");
     if (!API_KEY) return json({ error: "AI_API_KEY is not set for the ai-agent function" }, 500);
+    // Draft replies for a chat with a client, from the conversation, their visits and free times
+    if (body.task === "chat_reply") {
+      const a = req.headers.get("Authorization");
+      if (!a || !(await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: a } } }).auth.getUser()).data.user) return json({ error: "Not authenticated" }, 401);
+      const ctx = JSON.stringify(body.context ?? {}).slice(0, 12000);
+      const sys = `You help the team of the car detailing studio "${String(body.studio ?? "")}" answer a client in a chat. You get JSON with the client, cars, recent visits, the last protection job (ceramic or PPF and how many days ago), free times in the calendar and the conversation.
+Read the whole conversation and the visits, understand what the client needs now, and write 2 or 3 different reply drafts in the client's language (${lang || "the language of the conversation"}).
+Know detailing aftercare: after ceramic or PPF the car should not be washed for 7 days; bird droppings and insects are acidic, soften them with a wet microfibre and lift them off without rubbing; the studio's first wash after ceramic is free if the team said so in the chat.
+If the client may want to come in, offer concrete free times from free_times (never invent times) or ask when suits them. Keep each draft 1-4 short sentences, friendly and specific, no markdown, at most one emoji, and don't promise anything not in the data.
+Return ONE JSON object only: {"drafts":[{"label":"2-4 words saying what the draft does, in ${lang || "the user's language"}","text":"the message"}]}`;
+      let out = "";
+      if (CLAUDE) {
+        const r = await fetch(API_URL, { method: "POST", headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: sys, messages: [{ role: "user", content: ctx }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = ((await r.json()).content ?? []).filter((b: Rec) => b.type === "text").map((b: Rec) => String(b.text ?? "")).join("");
+      } else {
+        const r = await fetch(API_URL, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: sys }, { role: "user", content: ctx }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = String(rec(rec((await r.json()).choices?.[0]).message).content ?? "");
+      }
+      try {
+        const m = out.match(/\{[\s\S]*\}/);
+        const p = rec(JSON.parse(m ? m[0] : out));
+        const drafts = (Array.isArray(p.drafts) ? p.drafts : []).map((x: unknown) => rec(x)).map((x: Rec) => ({ label: String(x.label ?? "").slice(0, 40), text: String(x.text ?? "").trim() })).filter((x: { text: string }) => x.text);
+        return json({ drafts });
+      } catch { return json({ error: "Could not read the drafts" }, 502); }
+    }
+    // Polish a reply to a client (online request answers)
+    if (body.task === "polish_reply") {
+      const text = String(body.text ?? "").slice(0, 4000).trim();
+      if (!text) return json({ error: "No text" }, 400);
+      const a = req.headers.get("Authorization");
+      if (!a || !(await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: a } } }).auth.getUser()).data.user) return json({ error: "Not authenticated" }, 401);
+      const sys = `You polish a message a car detailing studio sends to its client about their booking request. Keep the language (${lang || "same as the text"}), every date, time, service, price, name and offered time exactly. Make it friendly, clear and natural, 2-5 short sentences, no markdown, at most one emoji. Return only the message text.`;
+      let out = "";
+      if (CLAUDE) {
+        const r = await fetch(API_URL, { method: "POST", headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 600, system: sys, messages: [{ role: "user", content: text }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = ((await r.json()).content ?? []).filter((b: Rec) => b.type === "text").map((b: Rec) => String(b.text ?? "")).join("");
+      } else {
+        const r = await fetch(API_URL, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: sys }, { role: "user", content: text }] }) });
+        if (!r.ok) return json({ error: `AI provider error ${r.status}` }, 502);
+        out = String(rec(rec((await r.json()).choices?.[0]).message).content ?? "");
+      }
+      return json({ text: out.trim() });
+    }
     // Dictated service → description and steps (used by the service form)
     if (body.task === "service_steps") {
       const text = String(body.text ?? "").slice(0, 12000).trim();

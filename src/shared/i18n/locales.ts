@@ -1233,7 +1233,8 @@ const ru = {
       "closed": "Студия не работает",
       "inspection": "Сначала нужен осмотр",
       "no_service": "Не делаем эту услугу",
-      "other": "Другое"
+      "other": "Другое",
+      "wrong_service": "Похоже, не та услуга"
     },
     "offerTimes": "Предложить другое время",
     "offerHint": "до 4 вариантов",
@@ -1254,7 +1255,7 @@ const ru = {
       "yourCar": "ваша машина",
       "hello": "Здравствуйте, {{name}}!",
       "accept": "Здравствуйте, {{name}}! Подтверждаем запись: {{service}}, {{date}} в {{time}}. Ждём вас и {{car}}.",
-      "moved": "Здравствуйте, {{name}}! На выбранное время мест не было, поэтому записали вас на {{date}} в {{time}} — {{service}}. Если не подходит, ответьте на это сообщение.",
+      "moved": "Здравствуйте, {{name}}! На выбранное время мест не было, поэтому записали вас на другое время: {{date}}, {{time}} — {{service}}. Если не подходит, ответьте на это сообщение.",
       "reason": {
         "no_slots": "К сожалению, {{date}} в {{time}} у нас нет свободного места.",
         "no_staff": "К сожалению, {{date}} в {{time}} нет свободного мастера на {{service}}.",
@@ -1265,8 +1266,55 @@ const ru = {
       },
       "offer": "Можем предложить: {{list}}. Ответьте, какое время удобно — и мы запишем.",
       "other": "Выберите, пожалуйста, другое время на сайте или ответьте на это сообщение.",
-      "sign": "{{studio}}"
-    }
+      "sign": "{{studio}}",
+      "wrong": "При записи выбрана услуга «{{service}}», а в комментарии вы пишете про {{topic}}. Вы имели в виду «{{suggested}}» или всё-таки «{{service}}»? Ответьте — и мы подтвердим запись: {{date}}, {{time}}.",
+      "wrongNoSuggest": "При записи выбрана услуга «{{service}}», а в комментарии вы пишете про {{topic}}. Уточните, пожалуйста, что именно нужно сделать — и мы подтвердим запись: {{date}}, {{time}}."
+    },
+    "autoAccept": "Время клиента занято — выбрали ближайшее свободное: {{when}}. Можно поменять.",
+    "style": {
+      "std": "Стандарт",
+      "short": "Коротко",
+      "warm": "Тепло"
+    },
+    "polish": "Улучшить с ИИ",
+    "aiOff": "ИИ пока не подключён — используйте готовые варианты",
+    "mismatch": "В комментарии клиент пишет про {{topic}}, а выбрана услуга «{{service}}».",
+    "mismatchSuggest": "Возможно, имелось в виду «{{name}}».",
+    "bookAs": "Записать как «{{name}}»",
+    "bookAsOn": "Записываем как «{{name}}»",
+    "askClient": "Уточнить у клиента",
+    "sendAsk": "Спросить и отправить",
+    "doneAsked": "Вопрос {{name}} отправлен, заявка ждёт ответа",
+    "askedAt": "Уточнили услугу {{when}} — ждём ответа клиента",
+    "topic": {
+      "interior": "чистку салона",
+      "ceramic": "керамику",
+      "ppf": "защитную плёнку",
+      "polish": "полировку",
+      "wash": "мойку",
+      "tint": "тонировку",
+      "wheels": "диски",
+      "engine": "подкапотное пространство",
+      "other": "другую услугу"
+    },
+    "tplS": {
+      "wrong": "{{name}}, вы выбрали «{{service}}», а пишете про {{topic}} — записать на «{{suggested}}»: {{date}}, {{time}}?",
+      "accept": "{{name}}, записали: {{service}}, {{date}} в {{time}}. Ждём!",
+      "moved": "{{name}}, ваше время было занято — записали: {{date}}, {{time}} ({{service}}). Подходит?",
+      "decline": "{{name}}, {{date}} в {{time}} не получится — {{reason}}.",
+      "offer": "Свободно: {{list}}. Какое время удобно?",
+      "other": "Выберите, пожалуйста, другое время."
+    },
+    "tplW": {
+      "hello": "Здравствуйте, {{name}}! Спасибо, что выбрали нас 🙏",
+      "accept": "Здравствуйте, {{name}}! 😊 Спасибо, что выбрали нас. Всё подтверждено: {{service}}, {{date}} в {{time}}. Будем рады видеть вас и {{car}}! Если планы изменятся — просто напишите.",
+      "moved": "Здравствуйте, {{name}}! Спасибо за заявку 🙌 На выбранное время, к сожалению, всё занято, поэтому мы зарезервировали для вас {{date}} в {{time}} — {{service}}. Если неудобно, напишите — подберём другое.",
+      "end": "Будем рады вас видеть!"
+    },
+    "autoOffer_one": "Подобрали {{count}} ближайшее свободное время — клиенту останется выбрать",
+    "autoOffer_few": "Подобрали {{count}} ближайших свободных времени — клиенту останется выбрать",
+    "autoOffer_many": "Подобрали {{count}} ближайших свободных времён — клиенту останется выбрать",
+    "autoOffer_other": "Подобрали {{count}} ближайших свободных времени — клиенту останется выбрать"
   },
   "chat": {
     "sub": "WhatsApp, Instagram, Telegram, приложение Rekordo, SMS и почта — все переписки с клиентами в одном месте",
@@ -1315,12 +1363,70 @@ const ru = {
       "accepted": "Заявка принята",
       "declined": "Заявка отклонена",
       "reminder": "Напоминание отправлено",
-      "ready": "Машина готова"
+      "ready": "Машина готова",
+      "moved": "Запись перенесена",
+      "booked": "Новая запись"
     },
     "subUnread_one": "{{count}} непрочитанное сообщение",
     "subUnread_few": "{{count}} непрочитанных сообщения",
     "subUnread_many": "{{count}} непрочитанных сообщений",
-    "subUnread_other": "{{count}} непрочитанных сообщения"
+    "subUnread_other": "{{count}} непрочитанных сообщения",
+    "missing": {
+      "whatsapp": "Нет номера телефона",
+      "instagram": "Нет Instagram в карточке",
+      "telegram": "Нет Telegram в карточке",
+      "app": "Нет приложения Rekordo",
+      "sms": "Нет номера телефона",
+      "email": "Нет email"
+    },
+    "sug": {
+      "label": "Rekordo AI · не забудьте",
+      "moveText": "Договорились о переносе — перенести «{{service}}»:",
+      "bookText": "Клиент выбрал время — записать «{{service}}» на",
+      "booking": "запись",
+      "moveBtn": "Перенести",
+      "bookBtn": "Записать",
+      "open": "Открыть запись",
+      "no": "Не нужно",
+      "moved": "Запись перенесена на {{when}}"
+    },
+    "ai": {
+      "btn": "Ответ от ИИ",
+      "off": "ИИ пока не подключён — показаны подсказки по правилам. Подключение: ключ в GitHub → Deploy Supabase functions.",
+      "lastVisit": "Последнее",
+      "daysAgo_one": "{{count}} день назад",
+      "daysAgo_few": "{{count}} дня назад",
+      "daysAgo_many": "{{count}} дней назад",
+      "daysAgo_other": "{{count}} дня назад"
+    },
+    "kind": {
+      "ceramic": "керамики",
+      "ppf": "оклейки плёнкой"
+    },
+    "kindN": {
+      "ceramic": "Керамика",
+      "ppf": "Плёнка PPF"
+    },
+    "dl": {
+      "yes": "Да, можно мыть",
+      "yesSlots": "Можно + свободные даты",
+      "wait": "Лучше подождать",
+      "slots": "Свободные даты",
+      "askWhen": "Спросить, когда удобно",
+      "status": "Статус машины",
+      "thanks": "Ответить на спасибо"
+    },
+    "dr": {
+      "washYes": "{{name}}, да, уже можно 👍 После {{what}} прошло {{days}} дней — покрытие набрало прочность. Помёт лучше убрать сразу: размочите влажной микрофиброй 1–2 минуты и снимите без нажима. Хотите записаться к нам на первую мойку — она бесплатная — или планируете мыть в другом месте?",
+      "washYesSlots": "{{name}}, да, уже можно — после {{what}} прошло {{days}} дней. Помёт размочите влажной микрофиброй и снимите без трения. Первую мойку можем сделать у нас бесплатно, свободно: {{list}}. Записать вас?",
+      "washWait": "{{name}}, мыть лучше подождать ещё {{left}} дн. — после {{what}} прошло только {{days}}, покрытие ещё набирает прочность. Помёт едкий, поэтому сейчас просто размочите его влажной микрофиброй и снимите без трения, без химии. Первую мойку можем сделать у нас бесплатно с {{date}} — записать?",
+      "slots": "Отлично, {{name}}! Ближайшее свободное время: {{list}}. Какое удобно?",
+      "askWhen": "Отлично, {{name}}! Когда вам удобно приехать? Подберём время.",
+      "thanks": "Пожалуйста, {{name}}! Если что — пишите, мы на связи 🙂",
+      "inWork": "{{name}}, {{car}} сейчас в работе ({{service}}), закончим примерно к {{time}}. Напишем, как будет готова.",
+      "ready": "{{name}}, {{car}} готова — можно забирать до 19:00.",
+      "planned": "{{name}}, ждём вас {{when}} — {{service}}."
+    }
   }
 };
 
@@ -2557,7 +2663,8 @@ const de = {
       "closed": "Studio geschlossen",
       "inspection": "Erst Besichtigung nötig",
       "no_service": "Bieten wir nicht an",
-      "other": "Anderes"
+      "other": "Anderes",
+      "wrong_service": "Wohl falsche Leistung"
     },
     "offerTimes": "Andere Zeit anbieten",
     "offerHint": "bis zu 4",
@@ -2589,8 +2696,55 @@ const de = {
       },
       "offer": "Wir können anbieten: {{list}}. Antworten Sie einfach mit der passenden Zeit.",
       "other": "Bitte wählen Sie online eine andere Zeit oder antworten Sie auf diese Nachricht.",
-      "sign": "{{studio}}"
-    }
+      "sign": "{{studio}}",
+      "wrong": "Bei der Buchung wurde „{{service}}“ gewählt, im Kommentar schreiben Sie aber über {{topic}}. Meinten Sie „{{suggested}}“ oder doch „{{service}}“? Antworten Sie kurz – dann bestätigen wir {{date}} um {{time}}.",
+      "wrongNoSuggest": "Gewählt wurde „{{service}}“, im Kommentar geht es aber um {{topic}}. Was genau sollen wir machen? Dann bestätigen wir {{date}} um {{time}}."
+    },
+    "autoAccept": "Wunschzeit belegt – nächste freie Zeit gewählt: {{when}}. Änderbar.",
+    "style": {
+      "std": "Standard",
+      "short": "Kurz",
+      "warm": "Herzlich"
+    },
+    "polish": "Mit KI verbessern",
+    "aiOff": "KI noch nicht verbunden – bitte Vorlagen nutzen",
+    "mismatch": "Im Kommentar geht es um {{topic}}, gewählt ist aber „{{service}}“.",
+    "mismatchSuggest": "Gemeint war vielleicht „{{name}}“.",
+    "bookAs": "Als „{{name}}“ eintragen",
+    "bookAsOn": "Wird als „{{name}}“ eingetragen",
+    "askClient": "Beim Kunden nachfragen",
+    "sendAsk": "Nachfragen und senden",
+    "doneAsked": "Frage an {{name}} gesendet, Anfrage wartet",
+    "askedAt": "Leistung nachgefragt {{when}} – warten auf Antwort",
+    "topic": {
+      "interior": "die Innenreinigung",
+      "ceramic": "eine Keramikversiegelung",
+      "ppf": "eine Schutzfolie",
+      "polish": "eine Politur",
+      "wash": "eine Wäsche",
+      "tint": "eine Scheibentönung",
+      "wheels": "die Felgen",
+      "engine": "den Motorraum",
+      "other": "eine andere Leistung"
+    },
+    "tplS": {
+      "wrong": "{{name}}, gewählt ist „{{service}}“, Sie schreiben über {{topic}} – „{{suggested}}“ am {{date}} um {{time}} eintragen?",
+      "accept": "{{name}}, eingetragen: {{service}}, {{date}} um {{time}}. Bis dann!",
+      "moved": "{{name}}, Ihre Zeit war belegt – eingetragen am {{date}} um {{time}} ({{service}}). Passt das?",
+      "decline": "{{name}}, {{date}} um {{time}} geht leider nicht – {{reason}}.",
+      "offer": "Frei: {{list}}. Was passt?",
+      "other": "Bitte eine andere Zeit wählen."
+    },
+    "tplW": {
+      "hello": "Hallo {{name}}, danke, dass Sie sich für uns entschieden haben 🙏",
+      "accept": "Hallo {{name}} 😊 Danke, dass Sie sich für uns entschieden haben. Alles bestätigt: {{service}}, {{date}} um {{time}}. Wir freuen uns auf Sie und Ihren {{car}}! Falls sich etwas ändert, schreiben Sie einfach.",
+      "moved": "Hallo {{name}}, danke für Ihre Anfrage 🙌 Zur gewünschten Zeit war leider alles voll, daher haben wir {{date}} um {{time}} für Sie reserviert – {{service}}. Passt es nicht, finden wir gern eine andere Zeit.",
+      "end": "Wir freuen uns auf Sie!"
+    },
+    "autoOffer_one": "{{count}} freie Zeit vorgewählt",
+    "autoOffer_few": "{{count}} freie Zeiten vorgewählt",
+    "autoOffer_many": "{{count}} freie Zeiten vorgewählt",
+    "autoOffer_other": "{{count}} freie Zeiten vorgewählt"
   },
   "chat": {
     "sub": "WhatsApp, Instagram, Telegram, Rekordo-App, SMS und E-Mail – alle Kundenchats an einem Ort",
@@ -2639,12 +2793,70 @@ const de = {
       "accepted": "Anfrage angenommen",
       "declined": "Anfrage abgelehnt",
       "reminder": "Erinnerung gesendet",
-      "ready": "Auto fertig"
+      "ready": "Auto fertig",
+      "moved": "Termin verschoben",
+      "booked": "Neuer Termin"
     },
     "subUnread_one": "{{count}} ungelesene Nachricht",
     "subUnread_few": "{{count}} ungelesene Nachrichten",
     "subUnread_many": "{{count}} ungelesene Nachrichten",
-    "subUnread_other": "{{count}} ungelesene Nachrichten"
+    "subUnread_other": "{{count}} ungelesene Nachrichten",
+    "missing": {
+      "whatsapp": "Keine Telefonnummer",
+      "instagram": "Kein Instagram in der Karte",
+      "telegram": "Kein Telegram in der Karte",
+      "app": "Keine Rekordo-App",
+      "sms": "Keine Telefonnummer",
+      "email": "Keine E-Mail"
+    },
+    "sug": {
+      "label": "Rekordo AI · nicht vergessen",
+      "moveText": "Verschiebung vereinbart – „{{service}}“ verschieben:",
+      "bookText": "Kunde hat eine Zeit gewählt – „{{service}}“ eintragen am",
+      "booking": "Termin",
+      "moveBtn": "Verschieben",
+      "bookBtn": "Eintragen",
+      "open": "Termin öffnen",
+      "no": "Nicht nötig",
+      "moved": "Termin auf {{when}} verschoben"
+    },
+    "ai": {
+      "btn": "KI-Antwort",
+      "off": "KI noch nicht verbunden – es werden Regel-Vorschläge gezeigt.",
+      "lastVisit": "Zuletzt",
+      "daysAgo_one": "vor {{count}} Tag",
+      "daysAgo_few": "vor {{count}} Tagen",
+      "daysAgo_many": "vor {{count}} Tagen",
+      "daysAgo_other": "vor {{count}} Tagen"
+    },
+    "kind": {
+      "ceramic": "Keramik",
+      "ppf": "Folierung"
+    },
+    "kindN": {
+      "ceramic": "Keramik",
+      "ppf": "PPF-Folie"
+    },
+    "dl": {
+      "yes": "Ja, waschen ok",
+      "yesSlots": "Ja + freie Termine",
+      "wait": "Lieber warten",
+      "slots": "Freie Termine",
+      "askWhen": "Fragen, wann es passt",
+      "status": "Status des Autos",
+      "thanks": "Auf Danke antworten"
+    },
+    "dr": {
+      "washYes": "{{name}}, ja, das geht jetzt 👍 Seit der {{what}} sind {{days}} Tage vergangen, die Schicht ist ausgehärtet. Vogelkot am besten gleich entfernen: 1–2 Minuten mit nassem Mikrofasertuch einweichen und ohne Druck abnehmen. Möchten Sie die erste Wäsche bei uns machen – sie ist kostenlos – oder waschen Sie woanders?",
+      "washYesSlots": "{{name}}, ja, seit der {{what}} sind {{days}} Tage vergangen. Vogelkot einweichen und ohne Reiben abnehmen. Die erste Wäsche machen wir gratis, frei ist: {{list}}. Soll ich Sie eintragen?",
+      "washWait": "{{name}}, mit dem Waschen bitte noch {{left}} Tage warten – seit der {{what}} sind erst {{days}} vergangen. Vogelkot ist aggressiv: jetzt nur mit nassem Mikrofasertuch einweichen und ohne Reiben abnehmen. Die erste Wäsche machen wir ab {{date}} gratis – eintragen?",
+      "slots": "Super, {{name}}! Frei ist: {{list}}. Was passt Ihnen?",
+      "askWhen": "Super, {{name}}! Wann passt es Ihnen? Wir finden einen Termin.",
+      "thanks": "Gerne, {{name}}! Bei Fragen einfach schreiben 🙂",
+      "inWork": "{{name}}, Ihr {{car}} ist gerade in Arbeit ({{service}}), fertig gegen {{time}}. Wir melden uns.",
+      "ready": "{{name}}, Ihr {{car}} ist fertig – Abholung bis 19 Uhr.",
+      "planned": "{{name}}, wir erwarten Sie {{when}} – {{service}}."
+    }
   }
 };
 
@@ -3881,7 +4093,8 @@ const en = {
       "closed": "Studio closed that day",
       "inspection": "Need to see the car first",
       "no_service": "We don't do this",
-      "other": "Other"
+      "other": "Other",
+      "wrong_service": "Looks like the wrong service"
     },
     "offerTimes": "Offer other times",
     "offerHint": "up to 4",
@@ -3913,8 +4126,55 @@ const en = {
       },
       "offer": "We can offer: {{list}}. Reply with the time that suits you and we'll book it.",
       "other": "Please pick another time online or reply to this message.",
-      "sign": "{{studio}}"
-    }
+      "sign": "{{studio}}",
+      "wrong": "You picked “{{service}}”, but your comment is about {{topic}}. Did you mean “{{suggested}}”, or is it “{{service}}” after all? Reply and we'll confirm {{date}} at {{time}}.",
+      "wrongNoSuggest": "You picked “{{service}}”, but your comment is about {{topic}}. What exactly should we do? Then we'll confirm {{date}} at {{time}}."
+    },
+    "autoAccept": "The client's time is taken — picked the nearest free one: {{when}}. You can change it.",
+    "style": {
+      "std": "Standard",
+      "short": "Short",
+      "warm": "Warm"
+    },
+    "polish": "Polish with AI",
+    "aiOff": "AI isn't connected yet — use the ready versions",
+    "mismatch": "The comment is about {{topic}}, but “{{service}}” was chosen.",
+    "mismatchSuggest": "They may have meant “{{name}}”.",
+    "bookAs": "Book as “{{name}}”",
+    "bookAsOn": "Booking as “{{name}}”",
+    "askClient": "Ask the client",
+    "sendAsk": "Ask and send",
+    "doneAsked": "Question sent to {{name}}, the request waits for the answer",
+    "askedAt": "Asked about the service {{when}} — waiting for the client",
+    "topic": {
+      "interior": "cleaning the interior",
+      "ceramic": "a ceramic coating",
+      "ppf": "protection film",
+      "polish": "polishing",
+      "wash": "a wash",
+      "tint": "window tint",
+      "wheels": "the wheels",
+      "engine": "the engine bay",
+      "other": "another service"
+    },
+    "tplS": {
+      "wrong": "{{name}}, you picked “{{service}}” but wrote about {{topic}} — book “{{suggested}}” on {{date}} at {{time}} instead?",
+      "accept": "{{name}}, booked: {{service}}, {{date}} at {{time}}. See you!",
+      "moved": "{{name}}, your time was taken — booked {{date}} at {{time}} ({{service}}). OK?",
+      "decline": "{{name}}, {{date}} at {{time}} won't work — {{reason}}.",
+      "offer": "Free: {{list}}. Which suits you?",
+      "other": "Please pick another time."
+    },
+    "tplW": {
+      "hello": "Hi {{name}}, thank you for choosing us 🙏",
+      "accept": "Hi {{name}} 😊 Thank you for choosing us. All confirmed: {{service}}, {{date}} at {{time}}. We look forward to seeing you and your {{car}}! If plans change, just write.",
+      "moved": "Hi {{name}}, thanks for your request 🙌 Your time was fully booked, so we've reserved {{date}} at {{time}} for you — {{service}}. If it doesn't suit, write and we'll find another.",
+      "end": "We'd love to see you!"
+    },
+    "autoOffer_one": "Picked {{count}} nearest free time for the client",
+    "autoOffer_few": "Picked {{count}} nearest free times for the client",
+    "autoOffer_many": "Picked {{count}} nearest free times for the client",
+    "autoOffer_other": "Picked {{count}} nearest free times for the client"
   },
   "chat": {
     "sub": "WhatsApp, Instagram, Telegram, the Rekordo app, SMS and email — every client conversation in one place",
@@ -3963,12 +4223,70 @@ const en = {
       "accepted": "Request accepted",
       "declined": "Request declined",
       "reminder": "Reminder sent",
-      "ready": "Car ready"
+      "ready": "Car ready",
+      "moved": "Booking moved",
+      "booked": "New booking"
     },
     "subUnread_one": "{{count}} unread message",
     "subUnread_few": "{{count}} unread messages",
     "subUnread_many": "{{count}} unread messages",
-    "subUnread_other": "{{count}} unread messages"
+    "subUnread_other": "{{count}} unread messages",
+    "missing": {
+      "whatsapp": "No phone number",
+      "instagram": "No Instagram on the card",
+      "telegram": "No Telegram on the card",
+      "app": "No Rekordo app",
+      "sms": "No phone number",
+      "email": "No email"
+    },
+    "sug": {
+      "label": "Rekordo AI · don't forget",
+      "moveText": "Move agreed — move “{{service}}”:",
+      "bookText": "The client picked a time — book “{{service}}” for",
+      "booking": "booking",
+      "moveBtn": "Move it",
+      "bookBtn": "Book it",
+      "open": "Open booking",
+      "no": "Not needed",
+      "moved": "Booking moved to {{when}}"
+    },
+    "ai": {
+      "btn": "AI reply",
+      "off": "AI isn't connected yet — showing rule-based drafts.",
+      "lastVisit": "Last",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_few": "{{count}} days ago",
+      "daysAgo_many": "{{count}} days ago",
+      "daysAgo_other": "{{count}} days ago"
+    },
+    "kind": {
+      "ceramic": "ceramic coating",
+      "ppf": "PPF"
+    },
+    "kindN": {
+      "ceramic": "Ceramic",
+      "ppf": "PPF"
+    },
+    "dl": {
+      "yes": "Yes, safe to wash",
+      "yesSlots": "Yes + free times",
+      "wait": "Better wait",
+      "slots": "Free times",
+      "askWhen": "Ask what suits",
+      "status": "Car status",
+      "thanks": "Reply to thanks"
+    },
+    "dr": {
+      "washYes": "{{name}}, yes, it's fine now 👍 It's been {{days}} days since the {{what}}, so it has cured. Bird droppings are best removed right away: soak with a wet microfibre for 1–2 minutes and lift off without pressure. Would you like the first wash with us — it's free — or are you washing elsewhere?",
+      "washYesSlots": "{{name}}, yes — it's been {{days}} days since the {{what}}. Soak the dropping and lift it off without rubbing. We do the first wash for free, free times: {{list}}. Shall I book you?",
+      "washWait": "{{name}}, better wait {{left}} more days before washing — it's only been {{days}} since the {{what}}. Bird droppings are acidic, so for now just soak with a wet microfibre and lift off without rubbing or chemicals. We can do the first wash for free from {{date}} — shall I book it?",
+      "slots": "Great, {{name}}! Nearest free times: {{list}}. Which suits you?",
+      "askWhen": "Great, {{name}}! When would suit you? We'll find a time.",
+      "thanks": "You're welcome, {{name}}! Write any time 🙂",
+      "inWork": "{{name}}, your {{car}} is in progress ({{service}}), done around {{time}}. We'll message you when it's ready.",
+      "ready": "{{name}}, your {{car}} is ready — pick it up before 7 pm.",
+      "planned": "{{name}}, see you {{when}} — {{service}}."
+    }
   }
 };
 
@@ -5205,7 +5523,8 @@ const uk = {
       "closed": "Студія не працює",
       "inspection": "Спершу потрібен огляд",
       "no_service": "Не робимо цю послугу",
-      "other": "Інше"
+      "other": "Інше",
+      "wrong_service": "Схоже, не та послуга"
     },
     "offerTimes": "Запропонувати інший час",
     "offerHint": "до 4 варіантів",
@@ -5226,7 +5545,7 @@ const uk = {
       "yourCar": "ваше авто",
       "hello": "Вітаємо, {{name}}!",
       "accept": "Вітаємо, {{name}}! Підтверджуємо запис: {{service}}, {{date}} о {{time}}. Чекаємо на вас і {{car}}.",
-      "moved": "Вітаємо, {{name}}! На обраний час місць не було, тож записали вас на {{date}} о {{time}} — {{service}}. Якщо не підходить, відповідайте на це повідомлення.",
+      "moved": "Вітаємо, {{name}}! На обраний час місць не було, тож записали вас на інший час: {{date}}, {{time}} — {{service}}. Якщо не підходить, відповідайте на це повідомлення.",
       "reason": {
         "no_slots": "На жаль, {{date}} о {{time}} у нас немає вільного місця.",
         "no_staff": "На жаль, {{date}} о {{time}} немає вільного майстра на {{service}}.",
@@ -5237,8 +5556,55 @@ const uk = {
       },
       "offer": "Можемо запропонувати: {{list}}. Відповідайте, який час зручний — і ми запишемо.",
       "other": "Оберіть, будь ласка, інший час на сайті або відповідайте на це повідомлення.",
-      "sign": "{{studio}}"
-    }
+      "sign": "{{studio}}",
+      "wrong": "Під час запису обрано послугу «{{service}}», а в коментарі ви пишете про {{topic}}. Ви мали на увазі «{{suggested}}» чи все-таки «{{service}}»? Відповідайте — і ми підтвердимо запис: {{date}}, {{time}}.",
+      "wrongNoSuggest": "Обрано послугу «{{service}}», а в коментарі ви пишете про {{topic}}. Уточніть, будь ласка, що саме зробити — і ми підтвердимо запис: {{date}}, {{time}}."
+    },
+    "autoAccept": "Час клієнта зайнятий — обрали найближчий вільний: {{when}}. Можна змінити.",
+    "style": {
+      "std": "Стандарт",
+      "short": "Коротко",
+      "warm": "Тепло"
+    },
+    "polish": "Покращити з ШІ",
+    "aiOff": "ШІ ще не підключено — використовуйте готові варіанти",
+    "mismatch": "У коментарі клієнт пише про {{topic}}, а обрано послугу «{{service}}».",
+    "mismatchSuggest": "Можливо, малося на увазі «{{name}}».",
+    "bookAs": "Записати як «{{name}}»",
+    "bookAsOn": "Записуємо як «{{name}}»",
+    "askClient": "Уточнити в клієнта",
+    "sendAsk": "Запитати й надіслати",
+    "doneAsked": "Питання {{name}} надіслано, заявка чекає відповіді",
+    "askedAt": "Уточнили послугу {{when}} — чекаємо відповіді",
+    "topic": {
+      "interior": "чистку салону",
+      "ceramic": "кераміку",
+      "ppf": "захисну плівку",
+      "polish": "полірування",
+      "wash": "мийку",
+      "tint": "тонування",
+      "wheels": "диски",
+      "engine": "підкапотний простір",
+      "other": "іншу послугу"
+    },
+    "tplS": {
+      "wrong": "{{name}}, ви обрали «{{service}}», а пишете про {{topic}} — записати на «{{suggested}}»: {{date}}, {{time}}?",
+      "accept": "{{name}}, записали: {{service}}, {{date}} о {{time}}. Чекаємо!",
+      "moved": "{{name}}, ваш час був зайнятий — записали: {{date}}, {{time}} ({{service}}). Підходить?",
+      "decline": "{{name}}, {{date}} о {{time}} не вийде — {{reason}}.",
+      "offer": "Вільно: {{list}}. Який час зручний?",
+      "other": "Оберіть, будь ласка, інший час."
+    },
+    "tplW": {
+      "hello": "Вітаємо, {{name}}! Дякуємо, що обрали нас 🙏",
+      "accept": "Вітаємо, {{name}}! 😊 Дякуємо, що обрали нас. Усе підтверджено: {{service}}, {{date}} о {{time}}. Будемо раді бачити вас і {{car}}! Якщо плани зміняться — просто напишіть.",
+      "moved": "Вітаємо, {{name}}! Дякуємо за заявку 🙌 На обраний час, на жаль, усе зайнято, тож ми зарезервували для вас {{date}} о {{time}} — {{service}}. Якщо незручно, напишіть — підберемо інший.",
+      "end": "Будемо раді вас бачити!"
+    },
+    "autoOffer_one": "Підібрали {{count}} найближчий вільний час",
+    "autoOffer_few": "Підібрали {{count}} найближчі вільні часи",
+    "autoOffer_many": "Підібрали {{count}} найближчих вільних часів",
+    "autoOffer_other": "Підібрали {{count}} найближчі вільні часи"
   },
   "chat": {
     "sub": "WhatsApp, Instagram, Telegram, застосунок Rekordo, SMS і пошта — усі листування з клієнтами в одному місці",
@@ -5287,12 +5653,70 @@ const uk = {
       "accepted": "Заявку прийнято",
       "declined": "Заявку відхилено",
       "reminder": "Нагадування надіслано",
-      "ready": "Авто готове"
+      "ready": "Авто готове",
+      "moved": "Запис перенесено",
+      "booked": "Новий запис"
     },
     "subUnread_one": "{{count}} непрочитане повідомлення",
     "subUnread_few": "{{count}} непрочитані повідомлення",
     "subUnread_many": "{{count}} непрочитаних повідомлень",
-    "subUnread_other": "{{count}} непрочитані повідомлення"
+    "subUnread_other": "{{count}} непрочитані повідомлення",
+    "missing": {
+      "whatsapp": "Немає номера телефону",
+      "instagram": "Немає Instagram у картці",
+      "telegram": "Немає Telegram у картці",
+      "app": "Немає застосунку Rekordo",
+      "sms": "Немає номера телефону",
+      "email": "Немає email"
+    },
+    "sug": {
+      "label": "Rekordo AI · не забудьте",
+      "moveText": "Домовилися про перенесення — перенести «{{service}}»:",
+      "bookText": "Клієнт обрав час — записати «{{service}}» на",
+      "booking": "запис",
+      "moveBtn": "Перенести",
+      "bookBtn": "Записати",
+      "open": "Відкрити запис",
+      "no": "Не потрібно",
+      "moved": "Запис перенесено на {{when}}"
+    },
+    "ai": {
+      "btn": "Відповідь від ШІ",
+      "off": "ШІ ще не підключено — показано підказки за правилами.",
+      "lastVisit": "Останнє",
+      "daysAgo_one": "{{count}} день тому",
+      "daysAgo_few": "{{count}} дні тому",
+      "daysAgo_many": "{{count}} днів тому",
+      "daysAgo_other": "{{count}} дні тому"
+    },
+    "kind": {
+      "ceramic": "кераміки",
+      "ppf": "обклеювання плівкою"
+    },
+    "kindN": {
+      "ceramic": "Кераміка",
+      "ppf": "Плівка PPF"
+    },
+    "dl": {
+      "yes": "Так, можна мити",
+      "yesSlots": "Можна + вільні дати",
+      "wait": "Краще зачекати",
+      "slots": "Вільні дати",
+      "askWhen": "Запитати, коли зручно",
+      "status": "Статус авто",
+      "thanks": "Відповісти на дякую"
+    },
+    "dr": {
+      "washYes": "{{name}}, так, уже можна 👍 Після {{what}} минуло {{days}} днів — покриття набрало міцність. Послід краще прибрати одразу: розмочіть вологою мікрофіброю 1–2 хвилини й зніміть без натиску. Бажаєте записатися до нас на першу мийку — вона безкоштовна — чи плануєте мити деінде?",
+      "washYesSlots": "{{name}}, так, уже можна — після {{what}} минуло {{days}} днів. Послід розмочіть і зніміть без тертя. Першу мийку зробимо безкоштовно, вільно: {{list}}. Записати вас?",
+      "washWait": "{{name}}, мити краще зачекати ще {{left}} дн. — після {{what}} минуло лише {{days}}. Послід їдкий, тож зараз просто розмочіть його вологою мікрофіброю й зніміть без тертя. Першу мийку зробимо безкоштовно з {{date}} — записати?",
+      "slots": "Чудово, {{name}}! Найближчий вільний час: {{list}}. Який зручний?",
+      "askWhen": "Чудово, {{name}}! Коли вам зручно приїхати? Підберемо час.",
+      "thanks": "Будь ласка, {{name}}! Якщо що — пишіть, ми на зв'язку 🙂",
+      "inWork": "{{name}}, {{car}} зараз у роботі ({{service}}), закінчимо приблизно до {{time}}. Напишемо, як буде готове.",
+      "ready": "{{name}}, {{car}} готове — можна забирати до 19:00.",
+      "planned": "{{name}}, чекаємо на вас {{when}} — {{service}}."
+    }
   }
 };
 

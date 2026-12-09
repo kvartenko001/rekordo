@@ -97,7 +97,7 @@ export async function seedDemo(clients: ChatClient[], ru: boolean) {
   const withCar = clients.filter((c) => c.vehicles.length).slice(0, 8);
   const pool = withCar.length ? withCar : clients.slice(0, 8);
   const now = Date.now();
-  const { data: svcs } = await supabase.from("services").select("id, name, price, duration_minutes").eq("is_active", true).order("price", { ascending: false }).limit(6);
+  const { data: svcs } = await supabase.from("services").select("id, name, price, duration_minutes").eq("is_active", true).order("price", { ascending: false }).limit(20);
   const services = (svcs ?? []) as { id: number; name: string; price: number | null; duration_minutes: number | null }[];
 
   for (let i = 0; i < pool.length; i++) {
@@ -115,9 +115,11 @@ export async function seedDemo(clients: ChatClient[], ru: boolean) {
   const comments = ru
     ? ["Нужна керамика, машина новая, 600 км. Можно оставить на 2 дня?", "Сколы на капоте, хочу PPF на перед. Удобно с утра", "Салон после собаки 🙈 шерсть везде"]
     : ["Ceramic please, brand new car, 600 km. Can I leave it for 2 days?", "Chips on the bonnet, want PPF on the front. Mornings work", "Interior after the dog 🙈 hair everywhere"];
+  // the first two pick the service their comment is about; the third picked the wrong one (to show the check)
+  const pick = [/керам|ceramic|keramik/i, /ppf|пл[её]нк|film|folie/i, /ppf|пл[её]нк|film|folie/i];
   for (let i = 0; i < Math.min(3, pool.length, services.length || 3); i++) {
     const c = pool[(i + 3) % pool.length];
-    const svc = services[i % Math.max(1, services.length)];
+    const svc = services.find((s) => pick[i].test(s.name)) ?? services[i % Math.max(1, services.length)];
     const start = new Date(now + (i + 1) * D); start.setHours([10, 9, 13][i], [0, 30, 0][i], 0, 0);
     if (start.getDay() === 0) start.setDate(start.getDate() + 1);
     const mins = svc?.duration_minutes ?? 120;
